@@ -3,6 +3,66 @@
 // Sprint 1.2A Foundation
 // ============================================
 
+// ============================================
+// MICROSOFT AUTHENTICATION
+// ============================================
+
+const msalConfig = {
+
+    auth: {
+
+        clientId:
+            "40ab556a-57e0-4b8f-a544-368ba7ffcfb0",
+
+        authority:
+            "https://login.microsoftonline.com/common",
+
+        redirectUri:
+            "https://calcodes13.github.io/baseball-performance-command-centre/"
+    }
+};
+
+const msalInstance =
+    new msal.PublicClientApplication(
+        msalConfig
+    );
+
+const loginRequest = {
+
+    scopes: [
+        "User.Read"
+    ]
+};
+
+async function signIn() {
+
+    try {
+
+        const result =
+            await msalInstance.loginPopup(
+                loginRequest
+            );
+
+        document.getElementById(
+            "userDisplay"
+        ).textContent =
+            result.account.username;
+
+    }
+
+    catch (error) {
+
+        console.error(error);
+
+    }
+}
+
+document
+    .getElementById("loginButton")
+    ?.addEventListener(
+        "click",
+        signIn
+    );
 
 // ============================================
 // APPLICATION DATA MODEL
