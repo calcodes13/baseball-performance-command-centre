@@ -1,0 +1,1 @@
+Sprint 1.1 beta. Open index.html. Data auto-saves locally. Includes dashboard, weekly check-in, complete workout exercise logging, readiness score, compliance tracking, coach report.
