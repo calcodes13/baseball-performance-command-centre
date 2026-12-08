@@ -1,1 +1,178 @@
-<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BPCC Sprint 1.1</title><link rel="stylesheet" href="styles.css"></head><body><header><h1>⚾ Baseball Performance Command Centre</h1></header><nav><button onclick="showTab('dash')">Dashboard</button><button onclick="showTab('checkin')">Check-In</button><button onclick="showTab('workouts')">Workouts</button><button onclick="showTab('coach')">Coach Report</button><span id="saveStatus">Ready</span></nav><section id="dash" class="tab active"><div class="grid"><div class="card"><h3>Readiness</h3><div id="readiness">0</div></div><div class="card"><h3>Compliance %</h3><div id="compliance">0</div></div><div class="card"><h3>Weight</h3><div id="kpiWeight">-</div></div><div class="card"><h3>Shoulder</h3><div id="kpiShoulder">-</div></div><div class="card"><h3>Forearm</h3><div id="kpiForearm">-</div></div><div class="card"><h3>Opening Day</h3><div id="countdown"></div></div></div></section><section id="checkin" class="tab"><h2>Weekly Check-In</h2><input id="weight" placeholder="Weight"><input id="sleep" type="number" min="0" max="10" placeholder="Sleep 0-10"><input id="energy" type="number" min="0" max="10" placeholder="Energy 0-10"><input id="shoulder" type="number" min="0" max="10" placeholder="Shoulder 0-10"><input id="forearm" type="number" min="0" max="10" placeholder="Forearm 0-10"><textarea id="notes" placeholder="Notes"></textarea></section><section id="workouts" class="tab"></section><section id="coach" class="tab"><button onclick="generateReport()">Generate Report</button><textarea id="report"></textarea></section><script src="app.js"></script></body></html>
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>
+        Baseball Performance Command Centre
+    </title>
+
+    <link rel="stylesheet" href="styles.css">
+
+</head>
+
+<body>
+
+    <!-- ===================================== -->
+    <!-- HEADER -->
+    <!-- ===================================== -->
+
+    <header>
+
+        <h1>
+            ⚾ Baseball Performance Command Centre
+        </h1>
+
+    </header>
+
+
+
+    <!-- ===================================== -->
+    <!-- NAVIGATION -->
+    <!-- ===================================== -->
+
+    <nav>
+
+        <button onclick="showTab('dash')">
+            Dashboard
+        </button>
+
+        <button onclick="showTab('checkin')">
+            Check-In
+        </button>
+
+        <button onclick="showTab('workouts')">
+            Workouts
+        </button>
+
+        <button onclick="showTab('coach')">
+            Coach Report
+        </button>
+
+        <span id="saveStatus">
+            Ready
+        </span>
+
+    </nav>
+
+
+
+    <!-- ===================================== -->
+    <!-- DASHBOARD -->
+    <!-- ===================================== -->
+
+    <section id="dash" class="tab active">
+
+        <div class="grid">
+
+            <div class="card">
+                <h3>Readiness</h3>
+                <div id="readiness">0</div>
+            </div>
+
+            <div class="card">
+                <h3>Compliance %</h3>
+                <div id="compliance">0</div>
+            </div>
+
+            <div class="card">
+                <h3>Weight</h3>
+                <div id="kpiWeight">-</div>
+            </div>
+
+            <div class="card">
+                <h3>Shoulder</h3>
+                <div id="kpiShoulder">-</div>
+            </div>
+
+            <div class="card">
+                <h3>Forearm</h3>
+                <div id="kpiForearm">-</div>
+            </div>
+
+            <div class="card">
+                <h3>Opening Day</h3>
+                <div id="countdown"></div>
+            </div>
+
+        </div>
+
+    </section>
+
+
+
+    <!-- ===================================== -->
+    <!-- WEEKLY CHECK-IN -->
+    <!-- ===================================== -->
+
+    <section id="checkin" class="tab">
+
+        <h2>
+            Weekly Check-In
+        </h2>
+
+        <input id="weight" placeholder="Weight">
+
+        <input id="sleep" type="number" min="0" max="10" placeholder="Sleep (0-10)">
+
+        <input id="energy" type="number" min="0" max="10" placeholder="Energy (0-10)">
+
+        <input id="shoulder" type="number" min="0" max="10" placeholder="Shoulder Pain (0-10)">
+
+        <input id="forearm" type="number" min="0" max="10" placeholder="Forearm Pain (0-10)">
+
+        <textarea id="notes" placeholder="Notes"></textarea>
+
+    </section>
+
+
+
+    <!-- ===================================== -->
+    <!-- WORKOUTS -->
+    <!-- ===================================== -->
+
+    <section id="workouts" class="tab">
+
+        <!-- Workout cards are generated
+             automatically by app.js -->
+
+    </section>
+
+
+
+    <!-- ===================================== -->
+    <!-- COACH REPORT -->
+    <!-- ===================================== -->
+
+    <section id="coach" class="tab">
+
+        <button onclick="generateReport()">
+            Generate Report
+        </button>
+        <button onclick="exportData()">
+            Export Data
+        </button>
+        <button onclick="document.getElementById('importFile').click()">
+            Import Data
+        </button>
+
+        <input type="file" id="importFile" accept=".json" onchange="importData(event)" style="display:none;">
+        <textarea id="report"></textarea>
+
+    </section>
+
+
+
+    <!-- ===================================== -->
+    <!-- JAVASCRIPT -->
+    <!-- ===================================== -->
+
+    <script src="app.js"></script>
+
+</body>
+
+</html>

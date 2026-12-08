@@ -1,1 +1,437 @@
-body{margin:0;background:#0b1320;color:#fff;font-family:Arial}header,nav{background:#162031;padding:12px}button{background:#c8a35f;border:0;padding:8px 12px;margin:4px}.tab{display:none;padding:12px}.active{display:block}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.card{background:#162031;padding:12px;border-radius:10px}input,textarea{width:100%;margin:4px 0;padding:8px;background:#101927;color:#fff;border:1px solid #555}.exercise{background:#162031;margin:8px 0;padding:10px;border-radius:8px}
+/* ==========================================
+   GLOBAL STYLES
+========================================== */
+
+body {
+    margin: 0;
+    background: #0b1320;
+    color: #ffffff;
+    font-family: Arial, sans-serif;
+}
+
+
+/* ==========================================
+   LAYOUT
+========================================== */
+
+header,
+nav {
+    background: #162031;
+    padding: 12px;
+}
+
+
+/* ==========================================
+   BUTTONS
+========================================== */
+
+button {
+    background: #c8a35f;
+    border: 0;
+    padding: 8px 12px;
+    margin: 4px;
+    cursor: pointer;
+}
+
+
+/* ==========================================
+   TABS
+========================================== */
+
+.tab {
+    display: none;
+    padding: 12px;
+}
+
+.active {
+    display: block;
+}
+
+
+/* ==========================================
+   DASHBOARD GRID
+========================================== */
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit,
+            minmax(150px, 1fr));
+    gap: 10px;
+}
+
+
+/* ==========================================
+   DASHBOARD CARDS
+========================================== */
+
+.card {
+    background: #162031;
+    padding: 12px;
+    border-radius: 10px;
+}
+
+
+/* ==========================================
+   INPUTS
+========================================== */
+
+input,
+textarea {
+    width: 100%;
+    margin: 4px 0;
+    padding: 8px;
+
+    background: #101927;
+    color: #ffffff;
+
+    border: 1px solid #555555;
+
+    box-sizing: border-box;
+}
+
+
+/* ==========================================
+   EXERCISE CARDS
+========================================== */
+
+.exercise {
+    background: #162031;
+
+    margin: 8px 0;
+    padding: 10px;
+
+    border-radius: 8px;
+}
+
+/* ==========================================
+   EXERCISE CARD LAYOUT
+========================================== */
+
+.exercise-header {
+    margin-bottom: 14px;
+}
+
+.exercise-header h3 {
+    margin: 0 0 8px 0;
+}
+
+.exercise-instructions {
+    margin: 0 0 10px 0;
+    opacity: 0.9;
+}
+
+.exercise-meta {
+    font-size: 0.85rem;
+    color: #c8a35f;
+}
+
+.exercise-rpe {
+    margin: 15px 0;
+}
+
+.exercise-sets {
+    margin: 15px 0;
+}
+
+.exercise-notes {
+    margin-top: 15px;
+}
+
+.exercise-complete {
+    margin-top: 15px;
+    font-weight: bold;
+}
+
+
+/* ==========================================
+   VISUAL HIERARCHY
+========================================== */
+
+/* Workout Day Headers */
+
+details summary {
+    color: #d4af37;
+    font-size: 1.2rem;
+    font-weight: 700;
+    cursor: pointer;
+    padding: 10px 0;
+}
+
+
+/* Exercise Titles */
+
+.exercise-header h3 {
+    color: #ffffff;
+    font-size: 1.4rem;
+    font-weight: 700;
+}
+
+
+/* Exercise Instructions */
+
+.exercise-instructions {
+    color: #aeb8c7;
+    line-height: 1.5;
+}
+
+
+/* Target Sets */
+
+.exercise-meta {
+    color: #d4af37;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+
+/* Labels */
+
+.exercise-rpe label,
+.exercise-notes label {
+    color: #8ea3c2;
+    font-weight: 600;
+}
+
+
+/* Set Labels */
+
+.exercise-sets {
+    color: #d9e3f0;
+}
+
+
+/* Completion Area */
+
+.exercise-complete {
+    color: #8ea3c2;
+}
+
+
+/* Save Status */
+
+#saveStatus {
+    color: #7fc97f;
+    margin-left: 10px;
+    font-weight: 600;
+}
+
+
+/* ==========================================
+   CARD POLISH
+========================================== */
+
+.exercise {
+
+    background: #13213a;
+
+    border: 1px solid #23395d;
+
+    border-left: 4px solid #d4af37;
+
+    border-radius: 10px;
+
+    padding: 16px;
+
+    margin-bottom: 14px;
+
+    box-shadow:
+        0 2px 6px rgba(0, 0, 0, 0.25);
+}
+
+
+/* ==========================================
+   SECTION DIVIDERS
+========================================== */
+
+.exercise-rpe,
+.exercise-sets,
+.exercise-notes,
+.exercise-complete {
+
+    padding-top: 12px;
+
+    margin-top: 12px;
+
+    border-top:
+        1px solid rgba(255,255,255,0.08);
+}
+
+
+/* ==========================================
+   INPUT POLISH
+========================================== */
+
+.exercise input[type="text"],
+.exercise textarea {
+
+    border-radius: 6px;
+}
+
+.exercise textarea {
+
+    min-height: 75px;
+
+    resize: vertical;
+}
+
+
+/* ==========================================
+   SLIDERS
+========================================== */
+
+.exercise input[type="range"] {
+
+    width: 100%;
+
+    margin-top: 8px;
+}
+
+
+/* ==========================================
+   COMPLETE SECTION
+========================================== */
+
+.exercise-complete {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 8px;
+}
+
+
+/* ==========================================
+   DETAILS AREA
+========================================== */
+
+details {
+
+    margin-bottom: 20px;
+}
+
+details summary {
+
+    margin-bottom: 10px;
+}
+
+
+/* ==========================================
+   COLLAPSIBLE EXERCISES
+========================================== */
+
+.exercise-summary {
+
+    list-style: none;
+
+    cursor: pointer;
+
+    font-size: 1.1rem;
+
+    font-weight: 700;
+
+    color: #ffffff;
+
+    padding: 8px 0;
+}
+
+.exercise-summary::-webkit-details-marker {
+    display: none;
+}
+
+.exercise-summary::before {
+
+    content: "▶ ";
+
+    color: #d4af37;
+}
+
+.exercise-details[open] .exercise-summary::before {
+
+    content: "▼ ";
+}
+
+.exercise-content {
+
+    margin-top: 12px;
+}
+
+.collapse-button {
+
+    margin-top: 16px;
+
+    width: 100%;
+}
+
+
+/* ==========================================
+   RESPONSIVE NAVIGATION
+========================================== */
+
+nav {
+
+    display: flex;
+
+    flex-wrap: wrap;
+
+    align-items: center;
+
+    gap: 8px;
+}
+
+nav button {
+
+    flex: 0 0 auto;
+}
+
+
+/* ==========================================
+   MOBILE INPUTS
+========================================== */
+
+input,
+textarea,
+button {
+
+    font-size: 16px;
+}
+
+
+
+/* ==========================================
+   MOBILE BREAKPOINT
+========================================== */
+
+@media (max-width: 768px) {
+
+    body {
+        font-size: 14px;
+    }
+
+    .exercise {
+        padding: 12px;
+    }
+
+    .exercise-summary {
+        font-size: 1rem;
+    }
+
+    .exercise-header h3 {
+        font-size: 1.15rem;
+    }
+
+    .card {
+        padding: 10px;
+    }
+
+    nav {
+        gap: 4px;
+    }
+
+    nav button {
+
+        padding: 8px;
+        font-size: 0.9rem;
+    }
+}

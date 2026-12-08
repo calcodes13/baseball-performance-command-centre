@@ -1,7 +1,753 @@
-const model={profile:{},checkins:[],workouts:{monday:{},tuesday:{},thursday:{},saturday:{}}};const ex={monday:['Broad Jumps','Skater Bounds','Bulgarian Split Squats','Reverse Lunges','Single-Leg RDL','Step-Ups','Side Plank','Dead Bug','Pallof Press'],tuesday:['Pull-Ups','Chin-Ups','Band Rows','Push-Ups','Pike Push-Ups','Face Pulls','External Rotations','Pull-Aparts','Y-T-W Raises','Wrist Extensions','Wrist Flexion','Pronation','Supination'],thursday:['Conditioning','Mobility','Shoulder Rehab'],saturday:['10m Sprints','20m Sprints','30m Sprints','Lateral Shuffle','5-10-5 Shuttle','Drop Step','Crossover','Rotational Punches','Woodchops','Anti-Rotation Holds','Baseball Movement']};function showTab(id){document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));document.getElementById(id).classList.add('active')}function build(){let w=document.getElementById('workouts');Object.entries(ex).forEach(([day,list])=>{let d=document.createElement('details');d.innerHTML='<summary>'+day.toUpperCase()+'</summary>';list.forEach(e=>{let c=document.createElement('div');c.className='exercise';c.innerHTML='<b>'+e+'</b><br>Set1<input data-k="'+day+'_'+e+'_1">Set2<input data-k="'+day+'_'+e+'_2">Set3<input data-k="'+day+'_'+e+'_3">Notes<textarea data-k="'+day+'_'+e+'_notes"></textarea><label><input type="checkbox" data-k="'+day+'_'+e+'_done"> Complete</label>';d.appendChild(c)});w.appendChild(d)});load();document.querySelectorAll('input,textarea').forEach(el=>el.addEventListener('input',save))}function save(){document.querySelectorAll('[data-k],#weight,#sleep,#energy,#shoulder,#forearm,#notes').forEach(e=>localStorage.setItem(e.dataset?.k||e.id,e.type==='checkbox'?e.checked:e.value));document.getElementById('saveStatus').innerText='Saved';update()}function load(){document.querySelectorAll('[data-k],#weight,#sleep,#energy,#shoulder,#forearm,#notes').forEach(e=>{let v=localStorage.getItem(e.dataset?.k||e.id);if(v!==null){if(e.type==='checkbox')e.checked=v==='true';else e.value=v}});update()}function update(){let sleep=+sleepEl().value||0,en=+energy.value||0,sh=+shoulder.value||0,fo=+forearm.value||0;let r=Math.max(0,Math.round((sleep+en)*5-sh*3-fo*3+30));readiness.innerText=r;kpiWeight.innerText=weight.value||'-';kpiShoulder.innerText=sh;kpiForearm.innerText=fo;let total=document.querySelectorAll('[type=checkbox][data-k]').length;let done=[...document.querySelectorAll('[type=checkbox][data-k]')].filter(x=>x.checked).length;compliance.innerText=total?Math.round(done/total*100):0;let od=new Date('2027-04-01');countdown.innerText=Math.ceil((od-new Date())/86400000)+' days'}function sleepEl(){return document.getElementById('sleep')}function generateReport(){report.value=`BASEBALL PERFORMANCE REPORT
+// ============================================
+// BASEBALL PERFORMANCE COMMAND CENTRE
+// Sprint 1.2A Foundation
+// ============================================
+
+
+// ============================================
+// APPLICATION DATA MODEL
+// ============================================
+
+const model = {
+    profile: {},
+    checkins: [],
+    workouts: {
+        monday: {},
+        tuesday: {},
+        thursday: {},
+        saturday: {}
+    }
+};
+
+
+// ============================================
+// EXERCISE LIBRARY
+// ============================================
+
+const ex = {
+
+    monday: [
+
+        {
+            id: "broad_jumps",
+            name: "Broad Jumps",
+            instructions: "Explode forward as far as possible and stick the landing.",
+            sets: 5,
+            type: "reps"
+        },
+
+        {
+            id: "skater_bounds",
+            name: "Skater Bounds",
+            instructions: "Jump laterally and land under control on the opposite leg.",
+            sets: 3,
+            type: "reps"
+        },
+
+        {
+            id: "bulgarian_split_squat",
+            name: "Bulgarian Split Squat",
+            instructions: "Rear foot elevated. Lower under control and drive upward strongly.",
+            sets: 4,
+            type: "reps"
+        },
+
+        {
+            id: "reverse_lunge",
+            name: "Reverse Lunge",
+            instructions: "Step backward and lower under control before driving back to standing.",
+            sets: 3,
+            type: "reps"
+        },
+
+        {
+            id: "single_leg_rdl",
+            name: "Single-Leg RDL",
+            instructions: "Hinge at the hip while maintaining balance and a neutral spine.",
+            sets: 3,
+            type: "reps"
+        },
+
+        {
+            id: "step_ups",
+            name: "Step-Ups",
+            instructions: "Drive through the lead foot until fully upright.",
+            sets: 3,
+            type: "reps"
+        },
+
+        {
+            id: "side_plank",
+            name: "Side Plank",
+            instructions: "Hold a straight body position while bracing the core.",
+            sets: 3,
+            type: "time"
+        },
+
+        {
+            id: "dead_bug",
+            name: "Dead Bug",
+            instructions: "Maintain core tension while extending opposite arm and leg.",
+            sets: 3,
+            type: "reps"
+        },
+
+        {
+            id: "pallof_press",
+            name: "Pallof Press",
+            instructions: "Press away from the chest while resisting torso rotation.",
+            sets: 3,
+            type: "reps"
+        }
+
+    ],
+
+    tuesday: [
+
+        {
+            id: "pullups",
+            name: "Pull-Ups",
+            instructions: "Pull chest toward the bar using a full range of motion.",
+            sets: 5,
+            type: "reps"
+        },
+
+        {
+            id: "chinups",
+            name: "Chin-Ups",
+            instructions: "Underhand grip. Pull until chin clears the bar.",
+            sets: 3,
+            type: "reps"
+        },
+
+        {
+            id: "band_rows",
+            name: "Band Rows",
+            instructions: "Pull elbows back while squeezing the shoulder blades together.",
+            sets: 4,
+            type: "reps"
+        },
+
+        {
+            id: "pushups",
+            name: "Push-Ups",
+            instructions: "Maintain a straight body position while lowering under control.",
+            sets: 4,
+            type: "reps"
+        },
+
+        {
+            id: "pike_pushups",
+            name: "Pike Push-Ups",
+            instructions: "Push vertically through the shoulders from a pike position.",
+            sets: 3,
+            type: "reps"
+        },
+
+        {
+            id: "face_pulls",
+            name: "Face Pulls",
+            instructions: "Pull toward eye level while externally rotating the shoulders.",
+            sets: 3,
+            type: "reps"
+        },
+
+        {
+            id: "external_rotations",
+            name: "External Rotations",
+            instructions: "Rotate the forearm outward while maintaining elbow position.",
+            sets: 3,
+            type: "reps"
+        },
+
+        {
+            id: "pull_aparts",
+            name: "Band Pull-Aparts",
+            instructions: "Pull band apart while keeping arms straight.",
+            sets: 3,
+            type: "reps"
+        },
+
+        {
+            id: "ytw",
+            name: "Y-T-W Raises",
+            instructions: "Move through Y, T and W positions with controlled motion.",
+            sets: 3,
+            type: "reps"
+        },
+
+        {
+            id: "wrist_extension",
+            name: "Wrist Extensions",
+            instructions: "Extend the wrist through a controlled range of motion.",
+            sets: 2,
+            type: "reps"
+        },
+
+        {
+            id: "wrist_flexion",
+            name: "Wrist Flexion",
+            instructions: "Flex the wrist slowly through a full range.",
+            sets: 2,
+            type: "reps"
+        },
+
+        {
+            id: "pronation",
+            name: "Pronation",
+            instructions: "Rotate the forearm inward while maintaining control.",
+            sets: 2,
+            type: "reps"
+        },
+
+        {
+            id: "supination",
+            name: "Supination",
+            instructions: "Rotate the forearm outward while maintaining control.",
+            sets: 2,
+            type: "reps"
+        }
+
+    ],
+
+    thursday: [
+
+        {
+            id: "conditioning",
+            name: "Conditioning Session",
+            instructions: "Record the primary conditioning activity completed.",
+            sets: 1,
+            type: "activity"
+        },
+
+        {
+            id: "mobility",
+            name: "Mobility Work",
+            instructions: "Complete the prescribed mobility sequence.",
+            sets: 1,
+            type: "activity"
+        },
+
+        {
+            id: "shoulder_rehab",
+            name: "Shoulder Rehab",
+            instructions: "Complete all prescribed shoulder maintenance work.",
+            sets: 1,
+            type: "activity"
+        }
+
+    ],
+
+    saturday: [
+
+        {
+            id: "sprint10",
+            name: "10m Sprints",
+            instructions: "Accelerate maximally from a standing start.",
+            sets: 4,
+            type: "time"
+        },
+
+        {
+            id: "sprint20",
+            name: "20m Sprints",
+            instructions: "Accelerate aggressively while maintaining posture.",
+            sets: 4,
+            type: "time"
+        },
+
+        {
+            id: "sprint30",
+            name: "30m Sprints",
+            instructions: "Maintain acceleration through the full distance.",
+            sets: 4,
+            type: "time"
+        },
+
+        {
+            id: "lateral_shuffle",
+            name: "Lateral Shuffle",
+            instructions: "Move laterally while maintaining a low athletic position.",
+            sets: 3,
+            type: "reps"
+        },
+
+        {
+            id: "shuttle_5105",
+            name: "5-10-5 Shuttle",
+            instructions: "Change direction explosively while maintaining balance.",
+            sets: 5,
+            type: "time"
+        },
+
+        {
+            id: "drop_step",
+            name: "Drop Step Drill",
+            instructions: "Open the hips and move explosively from the defensive position.",
+            sets: 3,
+            type: "reps"
+        },
+
+        {
+            id: "crossover",
+            name: "Crossover Drill",
+            instructions: "Cross over efficiently while maintaining body control.",
+            sets: 3,
+            type: "reps"
+        },
+
+        {
+            id: "rotation_punch",
+            name: "Rotational Punches",
+            instructions: "Generate force through hip and torso rotation.",
+            sets: 3,
+            type: "reps"
+        },
+
+        {
+            id: "woodchops",
+            name: "Woodchops",
+            instructions: "Drive rotational movement through the core.",
+            sets: 3,
+            type: "reps"
+        },
+
+        {
+            id: "anti_rotation",
+            name: "Anti-Rotation Holds",
+            instructions: "Resist rotation while maintaining posture.",
+            sets: 3,
+            type: "time"
+        },
+
+        {
+            id: "baseball_movement",
+            name: "Baseball Movement Practice",
+            instructions: "Complete prescribed defensive movement drills.",
+            sets: 1,
+            type: "activity"
+        }
+
+    ]
+
+};
+
+
+// ============================================
+// TAB NAVIGATION
+// ============================================
+
+function showTab(id) {
+
+    document
+        .querySelectorAll(".tab")
+        .forEach(tab => tab.classList.remove("active"));
+
+    document
+        .getElementById(id)
+        .classList.add("active");
+}
+
+
+// ============================================
+// WORKOUT RENDERING
+// ============================================
+
+function build() {
+
+    const workoutContainer =
+        document.getElementById("workouts");
+
+    Object.entries(ex).forEach(([day, exercises]) => {
+
+        const daySection =
+            document.createElement("details");
+
+        daySection.innerHTML =
+            `<summary>${day.toUpperCase()}</summary>`;
+
+        exercises.forEach(exercise => {
+
+            const card =
+                document.createElement("div");
+
+            card.className = "exercise";
+
+            let setInputs = "";
+
+            for (let setNumber = 1; setNumber <= exercise.sets; setNumber++) {
+
+                setInputs += `
+        Set ${setNumber}
+        <input
+            data-k="${day}_${exercise.id}_${setNumber}"
+        >
+    `;
+            }
+
+            card.innerHTML = `
+
+    <details class="exercise-details">
+
+        <summary class="exercise-summary">
+
+            ${exercise.name}
+
+        </summary>
+
+        <div class="exercise-content">
+
+            <div class="exercise-header">
+
+                <p class="exercise-instructions">
+                    ${exercise.instructions}
+                </p>
+
+                <div class="exercise-meta">
+                    Target Sets: ${exercise.sets}
+                </div>
+
+            </div>
+
+            <div class="exercise-rpe">
+
+                <label>
+                    RPE (1–10)
+                </label>
+
+                <input
+                    type="range"
+                    min="1"
+                    max="10"
+                    value="5"
+                    data-k="${day}_${exercise.id}_rpe"
+                >
+
+            </div>
+
+            <div class="exercise-sets">
+
+                ${setInputs}
+
+            </div>
+
+            <div class="exercise-notes">
+
+                <label>
+                    Notes
+                </label>
+
+                <textarea
+                    data-k="${day}_${exercise.id}_notes"
+                ></textarea>
+
+            </div>
+
+            <div class="exercise-complete">
+
+                <label>
+
+                    <input
+                        type="checkbox"
+                        data-k="${day}_${exercise.id}_done"
+                    >
+
+                    Complete
+
+                </label>
+
+            </div>
+
+            <button
+                type="button"
+                class="collapse-button"
+                onclick="this.closest('details').removeAttribute('open')"
+            >
+                Collapse Exercise
+            </button>
+
+        </div>
+
+    </details>
+`;
+
+            daySection.appendChild(card);
+
+        });
+
+        workoutContainer.appendChild(daySection);
+
+    });
+
+    load();
+
+    document
+        .querySelectorAll("input, textarea")
+        .forEach(element =>
+            element.addEventListener("input", save)
+        );
+}
+
+
+// ============================================
+// LOCAL STORAGE - SAVE
+// ============================================
+
+function save() {
+
+    document
+        .querySelectorAll(
+            "[data-k], #weight, #sleep, #energy, #shoulder, #forearm, #notes"
+        )
+        .forEach(element => {
+
+            const key =
+                element.dataset?.k || element.id;
+
+            const value =
+                element.type === "checkbox"
+                    ? element.checked
+                    : element.value;
+
+            localStorage.setItem(key, value);
+
+        });
+
+    document.getElementById("saveStatus").innerText =
+        "Saved";
+
+    update();
+}
+
+
+// ============================================
+// LOCAL STORAGE - LOAD
+// ============================================
+
+function load() {
+
+    document
+        .querySelectorAll(
+            "[data-k], #weight, #sleep, #energy, #shoulder, #forearm, #notes"
+        )
+        .forEach(element => {
+
+            const key =
+                element.dataset?.k || element.id;
+
+            const value =
+                localStorage.getItem(key);
+
+            if (value !== null) {
+
+                if (element.type === "checkbox") {
+                    element.checked =
+                        value === "true";
+                } else {
+                    element.value =
+                        value;
+                }
+
+            }
+
+        });
+
+    update();
+}
+
+
+// ============================================
+// DASHBOARD CALCULATIONS
+// ============================================
+
+function update() {
+
+    const sleep =
+        Number(document.getElementById("sleep").value) || 0;
+
+    const energy =
+        Number(document.getElementById("energy").value) || 0;
+
+    const shoulder =
+        Number(document.getElementById("shoulder").value) || 0;
+
+    const forearm =
+        Number(document.getElementById("forearm").value) || 0;
+
+    const readiness =
+        Math.max(
+            0,
+            Math.round(
+                (sleep + energy) * 5
+                - shoulder * 3
+                - forearm * 3
+                + 30
+            )
+        );
+
+    document.getElementById("readiness").innerText =
+        readiness;
+
+    document.getElementById("kpiWeight").innerText =
+        document.getElementById("weight").value || "-";
+
+    document.getElementById("kpiShoulder").innerText =
+        shoulder;
+
+    document.getElementById("kpiForearm").innerText =
+        forearm;
+
+    const totalExercises =
+        document.querySelectorAll(
+            '[type="checkbox"][data-k]'
+        ).length;
+
+    const completedExercises =
+        [...document.querySelectorAll(
+            '[type="checkbox"][data-k]'
+        )].filter(box => box.checked).length;
+
+    document.getElementById("compliance").innerText =
+        totalExercises
+            ? Math.round(
+                completedExercises /
+                totalExercises *
+                100
+            )
+            : 0;
+
+    const openingDay =
+        new Date("2027-04-01");
+
+    const daysRemaining =
+        Math.ceil(
+            (openingDay - new Date()) /
+            86400000
+        );
+
+    document.getElementById("countdown").innerText =
+        `${daysRemaining} days`;
+}
+
+
+// ============================================
+// COACH REPORT
+// ============================================
+
+function generateReport() {
+
+    document.getElementById("report").value = `
+BASEBALL PERFORMANCE REPORT
+
 Weight: ${weight.value}
+
 Readiness: ${readiness.innerText}
+
 Compliance: ${compliance.innerText}%
+
 Shoulder: ${shoulder.value}/10
+
 Forearm: ${forearm.value}/10
-Notes: ${notes.value}`;}build();
+
+Notes:
+${notes.value}
+`.trim();
+
+}
+
+// ============================================
+// EXPORT DATA
+// ============================================
+
+function exportData() {
+
+    const data = {};
+
+    for (let i = 0; i < localStorage.length; i++) {
+
+        const key = localStorage.key(i);
+
+        data[key] = localStorage.getItem(key);
+
+    }
+
+    const json =
+        JSON.stringify(data, null, 2);
+
+    const blob =
+        new Blob(
+            [json],
+            { type: "application/json" }
+        );
+
+    const url =
+        URL.createObjectURL(blob);
+
+    const link =
+        document.createElement("a");
+
+    link.href = url;
+
+    link.download =
+        "bpcc-export.json";
+
+    document.body.appendChild(link);
+
+    link.click();
+
+    document.body.removeChild(link);
+
+    URL.revokeObjectURL(url);
+}
+
+
+// ============================================
+// IMPORT DATA
+// ============================================
+
+function importData(event) {
+
+    const file =
+        event.target.files[0];
+
+    if (!file) {
+        return;
+    }
+
+    const reader =
+        new FileReader();
+
+    reader.onload = function (e) {
+
+        const data =
+            JSON.parse(e.target.result);
+
+        localStorage.clear();
+
+        Object.entries(data).forEach(
+            ([key, value]) => {
+
+                localStorage.setItem(
+                    key,
+                    value
+                );
+
+            }
+        );
+
+        load();
+
+        alert(
+            "Import successful."
+        );
+    };
+
+    reader.readAsText(file);
+}
+
+
+// ============================================
+// APP STARTUP
+// ============================================
+
+build();
