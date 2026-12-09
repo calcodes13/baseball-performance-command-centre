@@ -1,0 +1,114 @@
+import './styles.css';
+import './app.js';
+
+import {
+    signIn,
+    getAccessToken
+} from './auth.js';
+
+document.addEventListener(
+    'DOMContentLoaded',
+    () => {
+                import('./auth.js').then(({ msalInstance }) => {
+
+            const accounts =
+                msalInstance.getAllAccounts();
+
+            if (accounts.length > 0) {
+
+                const userDisplay =
+                    document.getElementById(
+                        'userDisplay'
+                    );
+
+                if (userDisplay) {
+
+                    userDisplay.textContent =
+                        accounts[0].username;
+
+                }
+
+            }
+
+        });
+
+        const loginButton =
+            document.getElementById(
+                'loginButton'
+            );
+
+        if (loginButton) {
+
+            loginButton.addEventListener(
+                'click',
+                signIn
+            );
+
+        }
+
+    }
+);
+
+window.testGraph = async () => {
+
+    try {
+
+        const token =
+            await getAccessToken();
+
+        console.log(
+            'Access token acquired',
+            token
+        );
+
+    }
+
+    catch (error) {
+
+        console.error(
+            'Graph test failed',
+            error
+        );
+
+    }
+
+};
+
+window.testDrive = async () => {
+
+    try {
+
+        const token =
+            await getAccessToken();
+
+        const response =
+            await fetch(
+                'https://graph.microsoft.com/v1.0/me/drive',
+                {
+                    headers: {
+                        Authorization:
+                            `Bearer ${token}`
+                    }
+                }
+            );
+
+        const data =
+            await response.json();
+
+        console.log(
+            'Drive response',
+            data
+        );
+
+    }
+
+    catch (error) {
+
+        console.error(
+            'Drive test failed',
+            error
+        );
+
+    }
+
+};

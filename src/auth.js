@@ -1,0 +1,101 @@
+import {
+    PublicClientApplication
+} from "@azure/msal-browser";
+
+const msalConfig = {
+    auth: {
+        clientId:
+            "40ab556a-57e0-4b8f-a544-368ba7ffcfb0",
+
+        authority:
+            "https://login.microsoftonline.com/common",
+
+        redirectUri:
+    window.location.origin + "/auth.html"
+    }
+};
+
+export const msalInstance =
+    new PublicClientApplication(
+        msalConfig
+    );
+
+await msalInstance.initialize();
+
+export const loginRequest = {
+    scopes: [
+        "User.Read",
+        "Files.ReadWrite.AppFolder"
+    ]
+};
+
+export async function signIn() {
+    
+
+    try {
+
+        const result =
+            await msalInstance.loginPopup(
+                loginRequest
+            );
+
+        const userDisplay =
+            document.getElementById(
+                'userDisplay'
+            );
+
+        if (userDisplay) {
+
+            userDisplay.textContent =
+                result.account.username;
+
+        }
+
+        console.log(
+            'Login successful',
+            result
+        );
+
+    }
+
+    
+    
+    catch (error) {
+
+        console.error(
+            'Login failed',
+            error
+        );
+
+    }
+
+}
+export async function getAccessToken() {
+
+    const accounts =
+        msalInstance.getAllAccounts();
+
+    if (accounts.length === 0) {
+
+        throw new Error(
+            'No signed-in account found.'
+        );
+
+    }
+
+    const response =
+        await msalInstance.acquireTokenSilent({
+
+            scopes: [
+                "User.Read",
+                "Files.ReadWrite.AppFolder"
+            ],
+
+            account:
+                accounts[0]
+
+        });
+
+    return response.accessToken;
+
+}

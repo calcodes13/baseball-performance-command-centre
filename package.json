@@ -1,0 +1,28 @@
+{
+  "name": "baseballperformancecommandcentre",
+  "version": "1.0.0",
+  "description": "Sprint 1.1 beta. Open index.html. Data auto-saves locally. Includes dashboard, weekly check-in, complete workout exercise logging, readiness score, compliance tracking, coach report.",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/calcodes13/baseball-performance-command-centre.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/calcodes13/baseball-performance-command-centre/issues"
+  },
+  "homepage": "https://github.com/calcodes13/baseball-performance-command-centre#readme",
+  "devDependencies": {
+    "vite": "^8.4.2"
+  },
+  "dependencies": {
+    "@azure/msal-browser": "^5.31.1"
+  }
+}
