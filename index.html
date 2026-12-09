@@ -1,33 +1,66 @@
 <!DOCTYPE html>
 <html lang="en">
 
-<head>
+<!-- ===================================== -->
+<!-- HEADER -->
+<!-- ===================================== -->
 
-    <meta charset="UTF-8">
 
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<header class="hero">
 
-    <title>
-        Baseball Performance Command Centre
-    </title>
+    <div class="hero-left">
 
-    <link rel="stylesheet" href="styles.css">
+        <div class="hero-kicker">
+            ATHLETE COMMAND CENTRE
+        </div>
 
-</head>
+        <h1>
+            Baseball Performance Command Centre
+        </h1>
+
+        <div class="hero-status">
+            READY TO TRAIN
+        </div>
+
+    </div>
+
+    <div class="hero-right">
+
+        <div class="hero-metric">
+
+            <span>
+                READINESS
+            </span>
+
+            <strong id="heroReadiness">
+                30
+            </strong>
+
+        </div>
+
+        <div class="hero-metric">
+
+            <span>
+                OPENING DAY
+            </span>
+
+            <strong id="heroCountdown">
+                113
+            </strong>
+
+            <small>
+                DAYS
+            </small>
+
+        </div>
+
+    </div>
+
+</header>
 
 <body>
 
-    <!-- ===================================== -->
-    <!-- HEADER -->
-    <!-- ===================================== -->
 
-    <header>
-
-        <h1>
-            ⚾ Baseball Performance Command Centre
-        </h1>
-
-    </header>
 
 
 
@@ -66,6 +99,34 @@
     <!-- ===================================== -->
 
     <section id="dash" class="tab active">
+
+        <div class="quick-actions">
+
+            <h2>
+                Quick Actions
+            </h2>
+
+            <div class="quick-action-buttons">
+
+                <button onclick="showTab('checkin')">
+                    Daily Check-In
+                </button>
+
+                <button onclick="showTab('workouts')">
+                    Log Workout
+                </button>
+
+                <button onclick="showTab('coach')">
+                    Coach Report
+                </button>
+
+                <button onclick="showTab('dash')">
+                    View Dashboard
+                </button>
+
+            </div>
+
+        </div>
 
         <div class="grid">
 
@@ -165,17 +226,17 @@
 
     </section>
 
-<div id="authArea">
+    <div id="authArea">
 
-    <button id="loginButton">
-        Sign in with Microsoft
-    </button>
+        <button id="loginButton">
+            Sign in with Microsoft
+        </button>
 
-    <span id="userDisplay">
-        Not signed in
-    </span>
+        <span id="userDisplay">
+            Not signed in
+        </span>
 
-</div>
+    </div>
 
     <!-- ===================================== -->
     <!-- JAVASCRIPT -->

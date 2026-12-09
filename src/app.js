@@ -353,6 +353,7 @@ function showTab(id) {
         .classList.add("active");
 }
 
+window.showTab = showTab;
 
 // ============================================
 // WORKOUT RENDERING

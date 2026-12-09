@@ -65,9 +65,18 @@ button {
 ========================================== */
 
 .card {
+
     background: #162031;
-    padding: 12px;
-    border-radius: 10px;
+
+    padding: 18px;
+
+    border-radius: 12px;
+
+    border: 1px solid #23395d;
+
+    box-shadow:
+        0 2px 6px rgba(0, 0, 0, 0.25);
+
 }
 
 
@@ -434,4 +443,241 @@ button {
         padding: 8px;
         font-size: 0.9rem;
     }
+}
+
+/* ==========================================
+   QUICK ACTIONS
+========================================== */
+
+.quick-actions {
+
+    background: #13213a;
+
+    border: 1px solid #23395d;
+
+    border-left: 4px solid #d4af37;
+
+    border-radius: 10px;
+
+    padding: 14px;
+
+    margin-bottom: 20px;
+
+    box-shadow:
+        0 2px 6px rgba(0, 0, 0, 0.25);
+
+}
+
+.quick-actions h2 {
+
+    margin: 0 0 12px 0;
+
+    color: #d4af37;
+
+    font-size: 1.1rem;
+
+    font-weight: 600;
+
+    text-transform: uppercase;
+
+    letter-spacing: 0.08em;
+
+}
+
+.quick-action-buttons {
+
+    display: flex;
+
+    flex-wrap: wrap;
+
+    gap: 10px;
+
+}
+
+.quick-action-buttons button {
+
+    flex: 1 1 180px;
+
+    min-height: 48px;
+
+    font-weight: 600;
+
+}
+
+.card h3 {
+
+    margin-top: 0;
+
+    margin-bottom: 14px;
+
+    color: #d9e3f0;
+
+    font-size: 1rem;
+
+    font-weight: 600;
+
+}
+
+.card div {
+
+    font-size: 2rem;
+
+    font-weight: 700;
+
+}
+
+#readiness {
+    color: #7fc97f;
+}
+
+#countdown {
+    color: #d4af37;
+}
+
+#kpiShoulder,
+#kpiForearm {
+    color: #ff9e57;
+}
+
+.card {
+
+    transition:
+        transform 0.15s ease,
+        box-shadow 0.15s ease;
+
+}
+
+.card:hover {
+
+    transform: translateY(-3px);
+
+    box-shadow:
+        0 6px 14px rgba(0,0,0,0.35);
+
+}
+
+/* ==========================================
+   HERO
+========================================== */
+
+.hero {
+
+    display: flex;
+
+    justify-content: space-between;
+
+    align-items: center;
+
+    gap: 30px;
+
+    padding: 30px;
+
+    background:
+        linear-gradient(
+            135deg,
+            #13213a 0%,
+            #0f1d34 100%
+        );
+
+    border-bottom:
+        1px solid #23395d;
+
+}
+
+.hero-left {
+
+    flex: 1;
+
+}
+
+.hero-kicker {
+
+    color: #d4af37;
+
+    font-size: 0.85rem;
+
+    font-weight: 700;
+
+    letter-spacing: 0.12em;
+
+    margin-bottom: 10px;
+
+}
+
+.hero h1 {
+
+    margin: 0;
+
+    font-size: 3rem;
+
+    line-height: 1.05;
+
+}
+
+.hero-status {
+
+    margin-top: 18px;
+
+    display: inline-block;
+
+    padding: 8px 14px;
+
+    background: rgba(127,201,127,0.15);
+
+    border: 1px solid #7fc97f;
+
+    border-radius: 999px;
+
+    color: #7fc97f;
+
+    font-weight: 700;
+
+}
+
+.hero-right {
+
+    display: flex;
+
+    gap: 24px;
+
+}
+
+.hero-metric {
+
+    text-align: center;
+
+    min-width: 140px;
+
+}
+
+.hero-metric span {
+
+    display: block;
+
+    color: #aeb8c7;
+
+    font-size: 0.8rem;
+
+    letter-spacing: 0.08em;
+
+    margin-bottom: 6px;
+
+}
+
+.hero-metric strong {
+
+    display: block;
+
+    font-size: 3rem;
+
+    color: #ffffff;
+
+}
+
+.hero-metric small {
+
+    color: #d4af37;
+
+    font-weight: 700;
+
 }
