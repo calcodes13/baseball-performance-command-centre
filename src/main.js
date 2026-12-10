@@ -82,18 +82,19 @@ window.testDrive = async () => {
             await getAccessToken();
 
         const response =
-            await fetch(
-                'https://graph.microsoft.com/v1.0/me/drive',
-                {
-                    headers: {
-                        Authorization:
-                            `Bearer ${token}`
-                    }
-                }
-            );
+    await fetch(
+        'https://graph.microsoft.com/v1.0/me/drive/special/approot:/bpcc-test.txt:/content',
+        {
+            headers: {
+                Authorization:
+                    `Bearer ${token}`
+            }
+        }
+    );
 
         const data =
-            await response.json();
+    await response.text();
+
 
         console.log(
             'Drive response',
