@@ -355,6 +355,15 @@ function showTab(id) {
 
 window.showTab = showTab;
 
+window.generateReport =
+    generateReport;
+
+window.exportData =
+    exportData;
+
+window.importData =
+    importData;
+
 // ============================================
 // WORKOUT RENDERING
 // ============================================
@@ -584,7 +593,15 @@ function update() {
         );
 
     document.getElementById("readiness").innerText =
-        readiness;
+        `${readiness}%`;
+
+    const heroReadiness =
+        document.getElementById("heroReadiness");
+
+    if (heroReadiness) {
+        heroReadiness.innerText =
+            `${readiness}%`;
+    }
 
     document.getElementById("kpiWeight").innerText =
         document.getElementById("weight").value || "-";
