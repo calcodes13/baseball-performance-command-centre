@@ -372,7 +372,7 @@ function build() {
         daySection.innerHTML =
             `<summary>${day.toUpperCase()}</summary>`;
 
-        exercises.forEach(exercise => {
+        exercises.forEach((exercise, index) => {
 
             const card =
                 document.createElement("div");
@@ -391,90 +391,80 @@ function build() {
     `;
             }
 
+            const variantClass =
+                `variant-${index % 4}`;
+
             card.innerHTML = `
+<details class="exercise-details">
 
-    <details class="exercise-details">
+    <summary class="exercise-summary ${variantClass}">
+        ${exercise.name}
+    </summary>
 
-        <summary class="exercise-summary">
+    <div class="exercise-identity ${variantClass}">
 
-            ${exercise.name}
+        <div class="exercise-instructions">
+            ${exercise.instructions}
+        </div>
 
-        </summary>
+        <div class="exercise-meta">
+            Target Sets: ${exercise.sets}
+        </div>
 
-        <div class="exercise-content">
+    </div>
 
-            <div class="exercise-header">
+    <div class="exercise-data">
 
-                <p class="exercise-instructions">
-                    ${exercise.instructions}
-                </p>
+        <div class="exercise-rpe">
 
-                <div class="exercise-meta">
-                    Target Sets: ${exercise.sets}
-                </div>
+            <label>
+                RPE (1–10)
+            </label>
 
-            </div>
-
-            <div class="exercise-rpe">
-
-                <label>
-                    RPE (1–10)
-                </label>
-
-                <input
-                    type="range"
-                    min="1"
-                    max="10"
-                    value="5"
-                    data-k="${day}_${exercise.id}_rpe"
-                >
-
-            </div>
-
-            <div class="exercise-sets">
-
-                ${setInputs}
-
-            </div>
-
-            <div class="exercise-notes">
-
-                <label>
-                    Notes
-                </label>
-
-                <textarea
-                    data-k="${day}_${exercise.id}_notes"
-                ></textarea>
-
-            </div>
-
-            <div class="exercise-complete">
-
-                <label>
-
-                    <input
-                        type="checkbox"
-                        data-k="${day}_${exercise.id}_done"
-                    >
-
-                    Complete
-
-                </label>
-
-            </div>
-
-            <button
-                type="button"
-                class="collapse-button"
-                onclick="this.closest('details').removeAttribute('open')"
+            <input
+                type="range"
+                min="1"
+                max="10"
+                value="5"
+                data-k="${day}_${exercise.id}_rpe"
             >
-                Collapse Exercise
-            </button>
 
         </div>
 
-    </details>
+        <div class="exercise-sets">
+            ${setInputs}
+        </div>
+
+        <div class="exercise-notes">
+
+            <label>
+                Notes
+            </label>
+
+            <textarea
+                data-k="${day}_${exercise.id}_notes"
+            ></textarea>
+
+        </div>
+
+        <div class="exercise-complete">
+
+            <label>
+
+                <input
+                    type="checkbox"
+                    data-k="${day}_${exercise.id}_done"
+                >
+
+                Complete
+
+            </label>
+
+        </div>
+
+    </div>
+
+</details>
 `;
 
             daySection.appendChild(card);

@@ -231,21 +231,13 @@ details summary {
 ========================================== */
 
 .exercise {
-
-    background: #13213a;
-
-    border: 1px solid #23395d;
-
-    border-left: 4px solid #d4af37;
-
-    border-radius: 10px;
-
-    padding: 16px;
-
+    background: transparent;
+    border: none;
+    border-left: none;
+    border-radius: 0;
+    padding: 0;
     margin-bottom: 14px;
-
-    box-shadow:
-        0 2px 6px rgba(0, 0, 0, 0.25);
+    box-shadow: none;
 }
 
 
@@ -263,7 +255,7 @@ details summary {
     margin-top: 12px;
 
     border-top:
-        1px solid rgba(255,255,255,0.08);
+        1px solid rgba(255, 255, 255, 0.08);
 }
 
 
@@ -327,22 +319,31 @@ details summary {
 
 
 /* ==========================================
-   COLLAPSIBLE EXERCISES
+   EXERCISE CARD V3
 ========================================== */
 
+.exercise-details {
+    margin: 0;
+}
+
 .exercise-summary {
-
     list-style: none;
-
     cursor: pointer;
 
-    font-size: 1.1rem;
-
-    font-weight: 700;
+   background: inherit;
 
     color: #ffffff;
 
-    padding: 8px 0;
+    font-size: 1.4rem;
+    font-weight: 700;
+
+    padding: 26px 22px;
+
+    border-left: 4px solid #d4af37;
+
+    border-radius: 10px 10px 0 0;
+
+    margin: 0;
 }
 
 .exercise-summary::-webkit-details-marker {
@@ -350,27 +351,111 @@ details summary {
 }
 
 .exercise-summary::before {
-
     content: "▶ ";
-
     color: #d4af37;
 }
 
-.exercise-details[open] .exercise-summary::before {
+.exercise-details[open] .exercise-summary {
+    border-radius: 10px 10px 0 0;
+}
 
+.exercise-details[open] .exercise-summary::before {
     content: "▼ ";
 }
 
-.exercise-content {
+.exercise-identity {
 
-    margin-top: 12px;
+    background: inherit;
+
+    border-left: 4px solid #d4af37;
+
+    border-radius: 0 0 10px 10px;
+
+    padding: 4px 20px 18px 20px;
+
+    box-shadow:
+        inset 0 1px 0 rgba(255,255,255,0.04);
 }
 
-.collapse-button {
+.variant-0 {
+    background: #13213a;
+}
 
-    margin-top: 16px;
+.variant-1 {
+    background: #183053;
+}
 
-    width: 100%;
+.variant-2 {
+    background: #1b3f6a;
+}
+
+.variant-3 {
+    background: #2c4f7f;
+}
+
+.exercise-instructions {
+    color: #d9e3f0;
+
+    line-height: 1.6;
+
+    font-size: 0.95rem;
+
+    margin-bottom: 18px;
+}
+
+.exercise-meta {
+    color: #d4af37;
+
+    font-size: 0.8rem;
+
+    font-weight: 700;
+
+    text-transform: uppercase;
+
+    letter-spacing: 0.08em;
+
+    margin-top: 18px;
+}
+
+.exercise-data {
+    background: #162031;
+
+    border: 1px solid #23395d;
+
+    border-radius: 10px;
+
+    padding: 16px;
+
+    margin-top: 10px;
+}
+
+.exercise-rpe,
+.exercise-sets,
+.exercise-notes,
+.exercise-complete {
+    padding-top: 12px;
+    margin-top: 12px;
+
+    border-top:
+        1px solid rgba(255, 255, 255, 0.08);
+}
+
+.exercise-rpe {
+    padding-top: 0;
+    margin-top: 0;
+    border-top: none;
+}
+
+.exercise-rpe label,
+.exercise-notes label {
+    color: #8ea3c2;
+    font-weight: 600;
+}
+
+.exercise-complete {
+    display: flex;
+    align-items: center;
+    gap: 8px;
 }
 
 
@@ -552,7 +637,7 @@ button {
     transform: translateY(-3px);
 
     box-shadow:
-        0 6px 14px rgba(0,0,0,0.35);
+        0 6px 14px rgba(0, 0, 0, 0.35);
 
 }
 
@@ -573,11 +658,9 @@ button {
     padding: 30px;
 
     background:
-        linear-gradient(
-            135deg,
+        linear-gradient(135deg,
             #13213a 0%,
-            #0f1d34 100%
-        );
+            #0f1d34 100%);
 
     border-bottom:
         1px solid #23395d;
@@ -622,7 +705,7 @@ button {
 
     padding: 8px 14px;
 
-    background: rgba(127,201,127,0.15);
+    background: rgba(127, 201, 127, 0.15);
 
     border: 1px solid #7fc97f;
 
