@@ -417,19 +417,21 @@ function build() {
 
         <div class="exercise-rpe">
 
-            <label>
-                RPE (1–10)
-            </label>
+    <label>
+        RPE (1–10):
+        <span class="rpe-value">5</span>
+    </label>
 
-            <input
-                type="range"
-                min="1"
-                max="10"
-                value="5"
-                data-k="${day}_${exercise.id}_rpe"
-            >
+    <input
+        type="range"
+        min="1"
+        max="10"
+        value="5"
+        data-k="${day}_${exercise.id}_rpe"
+        class="rpe-slider"
+    >
 
-        </div>
+</div>
 
         <div class="exercise-sets">
             ${setInputs}
@@ -741,9 +743,97 @@ function importData(event) {
     reader.readAsText(file);
 }
 
+// ============================================
+// SLIDER VALUE DISPLAY
+// ============================================
+
+function updateSliderValues() {
+
+    const sleep =
+        document.getElementById("sleep");
+
+    const energy =
+        document.getElementById("energy");
+
+    const shoulder =
+        document.getElementById("shoulder");
+
+    const forearm =
+        document.getElementById("forearm");
+
+    if (sleep) {
+        document.getElementById(
+            "sleepValue"
+        ).innerText = sleep.value;
+    }
+
+    if (energy) {
+        document.getElementById(
+            "energyValue"
+        ).innerText = energy.value;
+    }
+
+    if (shoulder) {
+        document.getElementById(
+            "shoulderValue"
+        ).innerText = shoulder.value;
+    }
+
+    if (forearm) {
+        document.getElementById(
+            "forearmValue"
+        ).innerText = forearm.value;
+    }
+
+    document
+        .querySelectorAll(".rpe-slider")
+        .forEach(slider => {
+
+            const valueDisplay =
+                slider
+                    .closest(".exercise-rpe")
+                    .querySelector(".rpe-value");
+
+            if (valueDisplay) {
+                valueDisplay.innerText =
+                    slider.value;
+            }
+
+        });
+}
 
 // ============================================
 // APP STARTUP
 // ============================================
 
 build();
+
+updateSliderValues();
+
+document
+    .querySelectorAll(".rpe-slider")
+    .forEach(slider => {
+
+        slider.addEventListener(
+            "input",
+            updateSliderValues
+        );
+
+    });
+
+["sleep", "energy", "shoulder", "forearm"]
+    .forEach(id => {
+
+        const slider =
+            document.getElementById(id);
+
+        if (slider) {
+
+            slider.addEventListener(
+                "input",
+                updateSliderValues
+            );
+
+        }
+
+    });
