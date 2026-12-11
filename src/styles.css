@@ -764,3 +764,40 @@ button {
     font-weight: 700;
 
 }
+
+/* ==========================================
+   CHECK-IN UX POLISH
+========================================== */
+
+.checkin-group-title {
+    color: #d4af37;
+
+    font-size: 0.85rem;
+
+    font-weight: 700;
+
+    letter-spacing: 0.12em;
+
+    margin-top: 28px;
+    margin-bottom: 14px;
+
+    text-transform: uppercase;
+}
+
+#checkin label {
+    display: block;
+
+    color: #d9e3f0;
+
+    font-weight: 600;
+
+    margin-bottom: 6px;
+}
+
+#checkin input[type="range"] {
+    margin-bottom: 18px;
+}
+
+#checkin textarea {
+    margin-top: 18px;
+}
