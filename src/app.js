@@ -564,6 +564,144 @@ function load() {
 
 
 // ============================================
+// TRAINING READINESS ENGINE
+// ============================================
+
+function evaluateTrainingState(context) {
+
+    const result = {
+
+        state: "RECOVERY DAY",
+
+        colour: "yellow",
+
+        action: "Complete Recovery Session",
+
+        workoutType: context.workoutType,
+
+        workflow: {
+            tab: "checkin",
+            target: null
+        },
+
+        rationale: [],
+
+        restrictions: [],
+
+        recommendations: []
+
+    };
+
+
+    if (context.workoutType === "lower") {
+
+        result.state =
+            "LOWER BODY READY";
+
+        result.colour =
+            "green";
+
+        result.action =
+            "Log Workout";
+
+        result.rationale.push(
+            "Monday lower body session scheduled"
+        );
+
+        result.workflow = {
+            tab: "workouts",
+            target: "monday"
+        };
+
+    }
+
+    if (context.workoutType === "upper") {
+
+        result.state =
+            "UPPER BODY READY";
+
+        result.colour =
+            "green";
+
+        result.action =
+            "Log Workout";
+
+        result.rationale.push(
+            "Tuesday upper body session scheduled"
+        );
+
+        result.workflow = {
+            tab: "workouts",
+            target: "tuesday"
+        };
+
+        if (
+            context.shoulder >= 7 ||
+            context.forearm >= 7
+        ) {
+
+            result.state =
+                "UPPER BODY NOT ADVISED";
+
+            result.colour =
+                "red";
+
+            result.action =
+                "Review Recovery Plan";
+
+            result.rationale.push(
+                "Shoulder or forearm discomfort exceeds threshold"
+            );
+
+            result.workflow = {
+                tab: "checkin",
+                target: null
+            };
+
+        }
+
+    }
+
+    if (context.workoutType === "speed") {
+
+        result.state =
+            "SPEED DEVELOPMENT";
+
+        result.colour =
+            "green";
+
+        result.action =
+            "Log Workout";
+
+        result.rationale.push(
+            "Saturday speed development session scheduled"
+        );
+
+        result.workflow = {
+            tab: "workouts",
+            target: "saturday"
+        };
+
+    }
+
+    if (
+        context.workoutType === "none" &&
+        result.rationale.length === 0
+    ) {
+
+        result.rationale.push(
+            "No scheduled workout today"
+        );
+
+    }
+
+    return result;
+
+}
+
+
+
+// ============================================
 // DASHBOARD CALCULATIONS
 // ============================================
 
@@ -592,8 +730,151 @@ function update() {
             )
         );
 
+    const dayOfWeek =
+        new Date()
+            .toLocaleDateString(
+                "en-CA",
+                { weekday: "long" }
+            )
+            .toLowerCase();
+
+    const workoutTypes = {
+        monday: "lower",
+        tuesday: "upper",
+        thursday: "recovery",
+        saturday: "speed"
+    };
+
+    const trainingContext = {
+
+        dayOfWeek,
+
+        workoutType:
+            workoutTypes[dayOfWeek] ??
+            "none",
+
+        readiness,
+
+        shoulder,
+
+        forearm
+
+    };
+
+    const trainingState =
+        evaluateTrainingState(
+            trainingContext
+        );
+
+    const heroStatus =
+        document.querySelector(
+            ".hero-status"
+        );
+
+    if (heroStatus) {
+
+        heroStatus.innerText =
+            trainingState.state;
+
+        const heroRationale =
+            document.getElementById(
+                "heroRationale"
+            );
+
+        if (
+            heroRationale &&
+            trainingState.rationale.length > 0
+        ) {
+
+            heroRationale.innerText =
+                trainingState.rationale[0];
+
+        }
+
+        heroStatus.classList.remove(
+            "hero-status-green",
+            "hero-status-yellow",
+            "hero-status-red"
+        );
+
+        heroStatus.classList.add(
+            `hero-status-${trainingState.colour}`
+        );
+
+    }
+
+    window.trainingState =
+        trainingState;
+
+    window.executeTrainingWorkflow =
+        function () {
+
+            if (!window.trainingState) {
+                return;
+            }
+
+            const workflow =
+                window.trainingState.workflow;
+
+            if (!workflow) {
+                return;
+            }
+
+            showTab(
+                workflow.tab
+            );
+
+            console.log(
+                "Workflow Executed:",
+                workflow
+            );
+
+        };
+
     document.getElementById("readiness").innerText =
         `${readiness}%`;
+
+    const readinessCard =
+        document.getElementById(
+            "readiness"
+        );
+
+    if (readinessCard) {
+
+        readinessCard.classList.remove(
+            "readiness-green",
+            "readiness-yellow",
+            "readiness-orange",
+            "readiness-red"
+        );
+
+        if (readiness >= 80) {
+
+            readinessCard.classList.add(
+                "readiness-green"
+            );
+
+        } else if (readiness >= 60) {
+
+            readinessCard.classList.add(
+                "readiness-yellow"
+            );
+
+        } else if (readiness >= 40) {
+
+            readinessCard.classList.add(
+                "readiness-orange"
+            );
+
+        } else {
+
+            readinessCard.classList.add(
+                "readiness-red"
+            );
+
+        }
+
+    }
 
     const heroReadiness =
         document.getElementById("heroReadiness");
