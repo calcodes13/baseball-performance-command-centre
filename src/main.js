@@ -9,7 +9,7 @@ import {
 document.addEventListener(
     'DOMContentLoaded',
     () => {
-                import('./auth.js').then(({ msalInstance }) => {
+        import('./auth.js').then(({ msalInstance }) => {
 
             const accounts =
                 msalInstance.getAllAccounts();
@@ -25,6 +25,18 @@ document.addEventListener(
 
                     userDisplay.textContent =
                         accounts[0].username;
+
+                    const userDisplayHeader =
+                        document.getElementById(
+                            "userDisplayHeader"
+                        );
+
+                    if (userDisplayHeader) {
+
+                        userDisplayHeader.textContent =
+                            accounts[0].username;
+
+                    }
 
                 }
 
@@ -82,18 +94,18 @@ window.testDrive = async () => {
             await getAccessToken();
 
         const response =
-    await fetch(
-        'https://graph.microsoft.com/v1.0/me/drive/special/approot:/bpcc-test.txt:/content',
-        {
-            headers: {
-                Authorization:
-                    `Bearer ${token}`
-            }
-        }
-    );
+            await fetch(
+                'https://graph.microsoft.com/v1.0/me/drive/special/approot:/bpcc-test.txt:/content',
+                {
+                    headers: {
+                        Authorization:
+                            `Bearer ${token}`
+                    }
+                }
+            );
 
         const data =
-    await response.text();
+            await response.text();
 
 
         console.log(

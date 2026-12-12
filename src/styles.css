@@ -875,33 +875,67 @@ button {
 ========================================== */
 
 .dashboard-header {
+
     display: flex;
+
     justify-content: space-between;
+
     align-items: center;
 
-    margin-bottom: 28px;
+    padding: 14px 24px;
 
-    padding: 16px 20px;
+    margin-bottom: 18px;
 
-    background: #13213a;
+    background: #0f1d34;
 
-    border: 1px solid #23395d;
+    border-bottom: 1px solid #23395d;
 
-    border-radius: 10px;
 }
 
 .dashboard-title {
-    font-size: 1.25rem;
+
+    font-size: 1rem;
+
     font-weight: 700;
 
-    color: #ffffff;
+    letter-spacing: 0.06em;
+
+    text-transform: uppercase;
+
+    color: #d9e3f0;
+
 }
 
 .dashboard-context {
+
     display: flex;
-    gap: 24px;
+
+    align-items: center;
+
+    gap: 28px;
+
+    font-size: 0.85rem;
 
     color: #aeb8c7;
+
+}
+
+.dashboard-context div {
+
+    display: flex;
+
+    flex-direction: column;
+
+    align-items: flex-end;
+
+}
+
+.dashboard-context span {
+
+    color: #d4af37;
+
+    font-weight: 700;
+
 }
 
 .dashboard-hero {

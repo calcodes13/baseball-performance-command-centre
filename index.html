@@ -6,67 +6,32 @@
 <!-- ===================================== -->
 
 
-<header class="hero">
 
-    <div class="hero-left">
-
-        <div class="hero-kicker">
-            ATHLETE COMMAND CENTRE
-        </div>
-
-        <h1>
-            Baseball Performance Command Centre
-        </h1>
-
-        <div class="hero-status" onclick="executeTrainingWorkflow()">
-            READY TO TRAIN
-        </div>
-
-        <div id="heroRationale" class="hero-rationale">
-            Loading rationale...
-        </div>
-
-    </div>
-
-    <div class="hero-right">
-
-        <div class="hero-metric">
-
-            <span>
-                READINESS
-            </span>
-
-            <strong id="heroReadiness">
-                30
-            </strong>
-
-        </div>
-
-        <div class="hero-metric">
-
-            <span>
-                OPENING DAY
-            </span>
-
-            <strong id="heroCountdown">
-                113
-            </strong>
-
-            <small>
-                DAYS
-            </small>
-
-        </div>
-
-    </div>
-
-</header>
 
 <body>
 
 
 
+    <div class="dashboard-header">
 
+        <div class="dashboard-title">
+            Baseball Performance Command Centre
+        </div>
+
+        <div class="dashboard-context">
+
+            <div>
+                Opening Day:
+                <span id="countdown"></span>
+            </div>
+
+            <div id="userDisplayHeader">
+                Not signed in
+            </div>
+
+        </div>
+
+    </div>
 
     <!-- ===================================== -->
     <!-- NAVIGATION -->
@@ -104,146 +69,123 @@
 
     <section id="dash" class="tab active">
 
-    <div class="dashboard-header">
 
-        <div class="dashboard-title">
-            Baseball Performance Command Centre
-        </div>
 
-        <div class="dashboard-context">
+        <div class="dashboard-hero">
 
-            <div>
-                Opening Day:
-                <span id="countdown"></span>
-            </div>
+            <div class="hero-wrapper">
 
-            <div id="userDisplayDashboard">
-                Not signed in
-            </div>
+                <div class="hero-status" onclick="executeTrainingWorkflow()">
+                    READY TO TRAIN
+                </div>
 
-        </div>
+                <div id="heroRationale" class="hero-rationale">
+                    Loading rationale...
+                </div>
 
-    </div>
+                <div class="dashboard-readiness">
 
-    <div class="dashboard-hero">
+                    <div class="card">
 
-        <div class="hero-wrapper">
+                        <h3>
+                            Readiness
+                        </h3>
 
-            <div
-                class="hero-status"
-                onclick="executeTrainingWorkflow()"
-            >
-                READY TO TRAIN
-            </div>
+                        <div id="readiness">
+                            0%
+                        </div>
 
-            <div
-                id="heroRationale"
-                class="hero-rationale"
-            >
-                Loading rationale...
+                    </div>
+
+                </div>
+
             </div>
 
         </div>
 
-    </div>
 
-    <div class="dashboard-readiness">
 
-        <div class="card">
+        <div class="dashboard-health">
 
-            <h3>
-                Readiness
-            </h3>
+            <div class="card">
 
-            <div id="readiness">
-                0%
+                <h3>
+                    Shoulder
+                </h3>
+
+                <div id="kpiShoulder">
+                    -
+                </div>
+
+            </div>
+
+            <div class="card">
+
+                <h3>
+                    Forearm
+                </h3>
+
+                <div id="kpiForearm">
+                    -
+                </div>
+
+            </div>
+
+            <div class="card">
+
+                <h3>
+                    Compliance
+                </h3>
+
+                <div id="compliance">
+                    0
+                </div>
+
+            </div>
+
+            <div class="card">
+
+                <h3>
+                    Weight
+                </h3>
+
+                <div id="kpiWeight">
+                    -
+                </div>
+
             </div>
 
         </div>
 
-    </div>
+        <div class="quick-actions">
 
-    <div class="dashboard-health">
+            <h2>
+                Quick Actions
+            </h2>
 
-        <div class="card">
+            <div class="quick-action-buttons">
 
-            <h3>
-                Shoulder
-            </h3>
+                <button onclick="showTab('checkin')">
+                    Daily Check-In
+                </button>
 
-            <div id="kpiShoulder">
-                -
+                <button onclick="showTab('workouts')">
+                    Log Workout
+                </button>
+
+                <button onclick="showTab('coach')">
+                    Coach Report
+                </button>
+
+                <button onclick="showTab('dash')">
+                    View Dashboard
+                </button>
+
             </div>
 
         </div>
 
-        <div class="card">
-
-            <h3>
-                Forearm
-            </h3>
-
-            <div id="kpiForearm">
-                -
-            </div>
-
-        </div>
-
-        <div class="card">
-
-            <h3>
-                Compliance
-            </h3>
-
-            <div id="compliance">
-                0
-            </div>
-
-        </div>
-
-        <div class="card">
-
-            <h3>
-                Weight
-            </h3>
-
-            <div id="kpiWeight">
-                -
-            </div>
-
-        </div>
-
-    </div>
-
-    <div class="quick-actions">
-
-        <h2>
-            Quick Actions
-        </h2>
-
-        <div class="quick-action-buttons">
-
-            <button onclick="showTab('checkin')">
-                Daily Check-In
-            </button>
-
-            <button onclick="showTab('workouts')">
-                Log Workout
-            </button>
-
-            <button onclick="showTab('coach')">
-                Coach Report
-            </button>
-
-            <button onclick="showTab('dash')">
-                View Dashboard
-            </button>
-
-        </div>
-
-    </div>
-
-</section>
+    </section>
 
 
 
