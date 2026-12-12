@@ -869,3 +869,66 @@ button {
 .readiness-red {
     color: #dc4444;
 }
+
+/* ==========================================
+   SPRINT 6 DASHBOARD ARCHITECTURE
+========================================== */
+
+.dashboard-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    margin-bottom: 28px;
+
+    padding: 16px 20px;
+
+    background: #13213a;
+
+    border: 1px solid #23395d;
+
+    border-radius: 10px;
+}
+
+.dashboard-title {
+    font-size: 1.25rem;
+    font-weight: 700;
+
+    color: #ffffff;
+}
+
+.dashboard-context {
+    display: flex;
+    gap: 24px;
+
+    color: #aeb8c7;
+}
+
+.dashboard-hero {
+    margin-bottom: 24px;
+}
+
+.hero-wrapper {
+    background: #13213a;
+
+    border: 1px solid #23395d;
+
+    border-radius: 12px;
+
+    padding: 20px;
+}
+
+.dashboard-readiness {
+    margin-bottom: 24px;
+}
+
+.dashboard-health {
+    display: grid;
+
+    grid-template-columns:
+        repeat(auto-fit, minmax(180px, 1fr));
+
+    gap: 12px;
+
+    margin-bottom: 24px;
+}
