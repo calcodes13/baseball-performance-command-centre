@@ -973,6 +973,7 @@ button {
 }
 
 .dashboard-health {
+
     display: grid;
 
     grid-template-columns:
@@ -980,7 +981,10 @@ button {
 
     gap: 12px;
 
+    margin-top: 32px;
+
     margin-bottom: 24px;
+
 }
 
 /* ==========================================
@@ -1074,4 +1078,27 @@ button {
     font-size: 3rem;
 
     font-weight: 700;
+}
+
+/* ==========================================
+   HEALTH INDICATORS
+========================================== */
+
+
+.health-status {
+
+    text-align: center;
+
+    margin-bottom: 10px;
+
+    font-size: 0.85rem;
+
+    font-weight: 700;
+
+    letter-spacing: 0.08em;
+
+    text-transform: uppercase;
+
+    color: #aeb8c7;
+
 }

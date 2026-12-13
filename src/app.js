@@ -934,7 +934,7 @@ function update() {
         rgba(255,255,255,0.08) 360deg
     )`;
 
-        
+
 
     }
 
@@ -953,11 +953,75 @@ function update() {
     document.getElementById("kpiWeight").innerText =
         document.getElementById("weight").value || "-";
 
-    document.getElementById("kpiShoulder").innerText =
-        shoulder;
+    const shoulderStatus =
+        document.getElementById(
+            "shoulderStatus"
+        );
 
-    document.getElementById("kpiForearm").innerText =
-        forearm;
+    const forearmStatus =
+        document.getElementById(
+            "forearmStatus"
+        );
+
+    if (shoulderStatus) {
+
+        if (shoulder >= 7) {
+
+            shoulderStatus.innerText =
+                "HIGH RISK";
+
+            shoulderStatus.style.color =
+                "#dc4444";
+
+        } else if (shoulder >= 4) {
+
+            shoulderStatus.innerText =
+                "CAUTION";
+
+            shoulderStatus.style.color =
+                "#d4af37";
+
+        } else {
+
+            shoulderStatus.innerText =
+                "HEALTHY";
+
+            shoulderStatus.style.color =
+                "#7fc97f";
+
+        }
+
+    }
+
+    if (forearmStatus) {
+
+        if (forearm >= 7) {
+
+            forearmStatus.innerText =
+                "HIGH RISK";
+
+            forearmStatus.style.color =
+                "#dc4444";
+
+        } else if (forearm >= 4) {
+
+            forearmStatus.innerText =
+                "CAUTION";
+
+            forearmStatus.style.color =
+                "#d4af37";
+
+        } else {
+
+            forearmStatus.innerText =
+                "HEALTHY";
+
+            forearmStatus.style.color =
+                "#7fc97f";
+
+        }
+
+    }
 
     const totalExercises =
         document.querySelectorAll(
