@@ -876,12 +876,78 @@ function update() {
 
     }
 
-    const heroReadiness =
-        document.getElementById("heroReadiness");
+    const readinessRing =
+        document.getElementById(
+            "readinessRingFill"
+        );
 
-    if (heroReadiness) {
-        heroReadiness.innerText =
+
+
+    if (readinessRing) {
+
+        const degrees =
+            Math.round(
+                readiness * 3.6
+            );
+
+        let ringColour =
+            "#dc4444";
+
+        let ringGradientEnd =
+            "#ff6666";
+
+        if (readiness >= 80) {
+
+            ringColour =
+                "#7fc97f";
+
+            ringGradientEnd =
+                "#98e398";
+
+        } else if (
+            readiness >= 60
+        ) {
+
+            ringColour =
+                "#d4af37";
+
+            ringGradientEnd =
+                "#f0c94f";
+
+        } else if (
+            readiness >= 40
+        ) {
+
+            ringColour =
+                "#ff9e57";
+
+            ringGradientEnd =
+                "#ffb770";
+
+        }
+
+        readinessRing.style.background =
+            `conic-gradient(
+        ${ringColour} 0deg,
+        ${ringGradientEnd} ${degrees}deg,
+        rgba(255,255,255,0.08) ${degrees}deg,
+        rgba(255,255,255,0.08) 360deg
+    )`;
+
+        
+
+    }
+
+    const headerReadiness =
+        document.getElementById(
+            "headerReadiness"
+        );
+
+    if (headerReadiness) {
+
+        headerReadiness.innerText =
             `${readiness}%`;
+
     }
 
     document.getElementById("kpiWeight").innerText =

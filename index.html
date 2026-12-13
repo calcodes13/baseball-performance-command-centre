@@ -21,8 +21,21 @@
         <div class="dashboard-context">
 
             <div>
-                Opening Day:
+
+                Ready
+
+                <span id="headerReadiness">
+                    0%
+                </span>
+
+            </div>
+
+            <div>
+
+                Opening Day
+
                 <span id="countdown"></span>
+
             </div>
 
             <div id="userDisplayHeader">
@@ -75,24 +88,36 @@
 
             <div class="hero-wrapper">
 
-                <div class="hero-status" onclick="executeTrainingWorkflow()">
-                    READY TO TRAIN
-                </div>
+                <div class="hero-content">
 
-                <div id="heroRationale" class="hero-rationale">
-                    Loading rationale...
+                    <div class="hero-status" onclick="executeTrainingWorkflow()">
+                        READY TO TRAIN
+                    </div>
+
+                    <div id="heroRationale" class="hero-rationale">
+                        Loading rationale...
+                    </div>
+
                 </div>
 
                 <div class="dashboard-readiness">
 
-                    <div class="card">
+                    <div class="readiness-ring-card">
 
-                        <h3>
-                            Readiness
-                        </h3>
+                        <div class="readiness-label">
+                            READINESS
+                        </div>
 
-                        <div id="readiness">
-                            0%
+                        <div id="readinessRingFill" class="readiness-ring">
+
+                            <div class="readiness-ring-fill">
+
+                                <div id="readiness" class="readiness-score">
+                                    0%
+                                </div>
+
+                            </div>
+
                         </div>
 
                     </div>
@@ -101,89 +126,87 @@
 
             </div>
 
-        </div>
 
 
+            <div class="dashboard-health">
 
-        <div class="dashboard-health">
+                <div class="card">
 
-            <div class="card">
+                    <h3>
+                        Shoulder
+                    </h3>
 
-                <h3>
-                    Shoulder
-                </h3>
+                    <div id="kpiShoulder">
+                        -
+                    </div>
 
-                <div id="kpiShoulder">
-                    -
+                </div>
+
+                <div class="card">
+
+                    <h3>
+                        Forearm
+                    </h3>
+
+                    <div id="kpiForearm">
+                        -
+                    </div>
+
+                </div>
+
+                <div class="card">
+
+                    <h3>
+                        Compliance
+                    </h3>
+
+                    <div id="compliance">
+                        0
+                    </div>
+
+                </div>
+
+                <div class="card">
+
+                    <h3>
+                        Weight
+                    </h3>
+
+                    <div id="kpiWeight">
+                        -
+                    </div>
+
                 </div>
 
             </div>
 
-            <div class="card">
+            <div class="quick-actions">
 
-                <h3>
-                    Forearm
-                </h3>
+                <h2>
+                    Quick Actions
+                </h2>
 
-                <div id="kpiForearm">
-                    -
+                <div class="quick-action-buttons">
+
+                    <button onclick="showTab('checkin')">
+                        Daily Check-In
+                    </button>
+
+                    <button onclick="showTab('workouts')">
+                        Log Workout
+                    </button>
+
+                    <button onclick="showTab('coach')">
+                        Coach Report
+                    </button>
+
+                    <button onclick="showTab('dash')">
+                        View Dashboard
+                    </button>
+
                 </div>
 
             </div>
-
-            <div class="card">
-
-                <h3>
-                    Compliance
-                </h3>
-
-                <div id="compliance">
-                    0
-                </div>
-
-            </div>
-
-            <div class="card">
-
-                <h3>
-                    Weight
-                </h3>
-
-                <div id="kpiWeight">
-                    -
-                </div>
-
-            </div>
-
-        </div>
-
-        <div class="quick-actions">
-
-            <h2>
-                Quick Actions
-            </h2>
-
-            <div class="quick-action-buttons">
-
-                <button onclick="showTab('checkin')">
-                    Daily Check-In
-                </button>
-
-                <button onclick="showTab('workouts')">
-                    Log Workout
-                </button>
-
-                <button onclick="showTab('coach')">
-                    Coach Report
-                </button>
-
-                <button onclick="showTab('dash')">
-                    View Dashboard
-                </button>
-
-            </div>
-
-        </div>
 
     </section>
 

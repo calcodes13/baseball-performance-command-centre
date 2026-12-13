@@ -943,13 +943,29 @@ button {
 }
 
 .hero-wrapper {
+
+    display: flex;
+
+    justify-content: space-between;
+
+    align-items: center;
+
+    gap: 40px;
+
     background: #13213a;
 
     border: 1px solid #23395d;
 
     border-radius: 12px;
 
-    padding: 20px;
+    padding: 24px;
+
+}
+
+.hero-content {
+
+    flex: 1;
+
 }
 
 .dashboard-readiness {
@@ -965,4 +981,97 @@ button {
     gap: 12px;
 
     margin-bottom: 24px;
+}
+
+/* ==========================================
+   READINESS RING
+========================================== */
+
+.readiness-ring-card {
+
+    display: flex;
+
+    flex-direction: column;
+
+    align-items: center;
+
+    gap: 14px;
+
+    padding: 24px 0;
+
+}
+
+.readiness-label {
+
+    color: #aeb8c7;
+
+    font-size: 0.85rem;
+
+    font-weight: 700;
+
+    letter-spacing: 0.12em;
+
+    text-transform: uppercase;
+
+}
+
+.readiness-ring {
+
+    width: 220px;
+
+    height: 220px;
+
+    border-radius: 50%;
+
+    position: relative;
+
+    background:
+        conic-gradient(rgba(255, 255, 255, 0.06) 0deg,
+            rgba(255, 255, 255, 0.06) 360deg);
+
+    box-shadow:
+        inset 0 0 25px rgba(255, 255, 255, 0.03);
+
+    display: flex;
+
+    justify-content: center;
+
+    align-items: center;
+
+}
+
+
+
+.readiness-ring-fill {
+
+    width: 170px;
+
+    height: 170px;
+
+    border-radius: 50%;
+
+    background:
+        radial-gradient(circle at top left,
+            #183053,
+            #10213c 70%);
+
+    border:
+        1px solid rgba(255, 255, 255, 0.05);
+
+    box-shadow:
+        inset 0 0 25px rgba(255, 255, 255, 0.04);
+
+    display: flex;
+
+    justify-content: center;
+
+    align-items: center;
+
+}
+
+.readiness-score {
+
+    font-size: 3rem;
+
+    font-weight: 700;
 }
