@@ -20,9 +20,25 @@
 
         <div class="dashboard-context">
 
+            <button onclick="showTab('dash')">
+                Dashboard
+            </button>
+
+            <button onclick="showTab('checkin')">
+                Check-In
+            </button>
+
+            <button onclick="showTab('workouts')">
+                Workouts
+            </button>
+
+            <button onclick="showTab('coach')">
+                Coach Report
+            </button>
+
             <div>
 
-                Ready
+                Readiness
 
                 <span id="headerReadiness">
                     0%
@@ -38,42 +54,13 @@
 
             </div>
 
-            <div id="userDisplayHeader">
-                Not signed in
+            <div id="userDisplayHeader" class="account-status">
+                ●
             </div>
 
         </div>
 
     </div>
-
-    <!-- ===================================== -->
-    <!-- NAVIGATION -->
-    <!-- ===================================== -->
-
-    <nav>
-
-        <button onclick="showTab('dash')">
-            Dashboard
-        </button>
-
-        <button onclick="showTab('checkin')">
-            Check-In
-        </button>
-
-        <button onclick="showTab('workouts')">
-            Workouts
-        </button>
-
-        <button onclick="showTab('coach')">
-            Coach Report
-        </button>
-
-        <span id="saveStatus">
-            Ready
-        </span>
-
-    </nav>
-
 
 
     <!-- ===================================== -->
@@ -89,6 +76,10 @@
             <div class="hero-wrapper">
 
                 <div class="hero-content">
+
+                    <div class="hero-label">
+                        TRAINING STATE
+                    </div>
 
                     <div class="hero-status" onclick="executeTrainingWorkflow()">
                         READY TO TRAIN
@@ -139,7 +130,7 @@
                     <div id="shoulderStatus" class="health-status">
                         HEALTHY
                     </div>
-        
+
                 </div>
 
                 <div class="card">
@@ -152,7 +143,7 @@
                         HEALTHY
                     </div>
 
-                    
+
 
                 </div>
 

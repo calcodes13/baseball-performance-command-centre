@@ -34,7 +34,13 @@ document.addEventListener(
                     if (userDisplayHeader) {
 
                         userDisplayHeader.textContent =
+                            "●";
+
+                        userDisplayHeader.title =
                             accounts[0].username;
+
+                        userDisplayHeader.style.color =
+                            "#7fc97f";
 
                     }
 
