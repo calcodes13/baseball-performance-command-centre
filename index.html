@@ -14,29 +14,46 @@
 
     <div class="dashboard-header">
 
-        <div class="dashboard-title">
-            Baseball Performance Command Centre
+        <div class="dashboard-title" onclick="showTab('dash')">
+
+            <div class="bpcc-logo">
+                BPCC
+            </div>
+
+            <div class="bpcc-branding">
+
+                <div class="bpcc-name">
+                    Baseball Performance
+                    Command Centre
+                </div>
+
+                <div class="bpcc-subtitle">
+                    Athlete Management Platform
+                </div>
+
+            </div>
+
         </div>
 
-        <div class="dashboard-context">
-
-            <button onclick="showTab('dash')">
-                Dashboard
-            </button>
+        <div class="header-nav">
 
             <button onclick="showTab('checkin')">
                 Check-In
             </button>
 
             <button onclick="showTab('workouts')">
-                Workouts
+                Workout
             </button>
 
             <button onclick="showTab('coach')">
-                Coach Report
+                Analytics
             </button>
 
-            <div>
+        </div>
+
+        <div class="header-status-area">
+
+            <div class="header-metric">
 
                 Readiness
 
@@ -46,7 +63,7 @@
 
             </div>
 
-            <div>
+            <div class="header-metric">
 
                 Opening Day
 
@@ -54,7 +71,7 @@
 
             </div>
 
-            <div id="userDisplayHeader" class="account-status">
+            <div id="userDisplayHeader" class="account-status" title="Account Status">
                 ●
             </div>
 

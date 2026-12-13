@@ -879,11 +879,14 @@ button {
 
 .dashboard-header {
 
-    display: flex;
+    display: grid;
 
-    justify-content: space-between;
+    grid-template-columns:
+        auto 1fr auto;
 
     align-items: center;
+
+    gap: 32px;
 
     padding: 16px 24px;
 
@@ -902,15 +905,18 @@ button {
 
 .dashboard-title {
 
-    font-size: 1.05rem;
+    display: flex;
 
-    font-weight: 700;
+    align-items: center;
 
-    letter-spacing: 0.08em;
+    gap: 14px;
 
-    text-transform: uppercase;
+    cursor: pointer;
 
-    color: #ffffff;
+    padding-right: 24px;
+
+    border-right:
+        1px solid rgba(255, 255, 255, 0.08);
 
 }
 
@@ -1177,5 +1183,140 @@ button {
 .dashboard-context button:hover {
 
     color: #ffffff;
+
+}
+
+/* ==========================================
+   BPCC BRANDING
+========================================== */
+
+.bpcc-logo {
+
+    width: 42px;
+
+    height: 42px;
+
+    border-radius: 10px;
+
+    display: flex;
+
+    justify-content: center;
+
+    align-items: center;
+
+    background:
+        linear-gradient(135deg,
+            #183053,
+            #2c4f7f);
+
+    color: #ffffff;
+
+    font-size: 0.8rem;
+
+    font-weight: 700;
+
+    letter-spacing: 0.08em;
+
+}
+
+.bpcc-branding {
+
+    display: flex;
+
+    flex-direction: column;
+
+}
+
+.bpcc-name {
+
+    color: #ffffff;
+
+    font-size: 1rem;
+
+    font-weight: 700;
+
+    line-height: 1.15;
+
+}
+
+.bpcc-subtitle {
+
+    color: #8ea3c2;
+
+    font-size: 0.72rem;
+
+    letter-spacing: 0.12em;
+
+    text-transform: uppercase;
+
+}
+
+/* ==========================================
+   HEADER SHELL
+========================================== */
+
+.header-nav {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 8px;
+
+}
+
+.header-nav button {
+
+    background: transparent;
+
+    border: none;
+
+    color: #c7d3e3;
+
+    padding: 8px 12px;
+
+    margin: 0;
+
+    font-weight: 600;
+
+    cursor: pointer;
+
+}
+
+.header-nav button:hover {
+
+    color: #ffffff;
+
+}
+
+.header-status-area {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 18px;
+
+}
+
+.header-metric {
+
+    display: flex;
+
+    flex-direction: column;
+
+    align-items: center;
+
+    font-size: 0.75rem;
+
+    color: #8ea3c2;
+
+}
+
+.header-metric span {
+
+    color: #ffffff;
+
+    font-weight: 700;
 
 }
