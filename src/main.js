@@ -182,6 +182,9 @@ export async function saveBPCCDocument(
 window.saveBPCCDocument =
     saveBPCCDocument;
 
+window.loadBPCCDocument =
+    loadBPCCDocument;
+
 export async function loadBPCCDocument() {
 
     const token =
@@ -203,6 +206,11 @@ export async function loadBPCCDocument() {
         return null;
 
     }
+
+    console.log(
+        "BPCC.json loaded from OneDrive",
+        await response.clone().text()
+    );
 
     return await response.json();
 

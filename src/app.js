@@ -656,16 +656,30 @@ function save() {
 
 async function load() {
 
+    console.log(
+        "LOAD FUNCTION STARTED"
+    );
+
     let cloudDocument = null;
 
     if (
-        window.loadBPCCDocument
+        typeof window.loadBPCCDocument ===
+        "function"
     ) {
+
+        console.log(
+            "Attempting OneDrive load"
+        );
 
         try {
 
             cloudDocument =
                 await window.loadBPCCDocument();
+
+            console.log(
+                "OneDrive document received",
+                cloudDocument
+            );
 
         }
         catch (error) {
