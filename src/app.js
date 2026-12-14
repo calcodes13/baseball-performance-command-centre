@@ -1469,34 +1469,38 @@ function updateSliderValues() {
 // APP STARTUP
 // ============================================
 
-await build();
+setTimeout(async () => {
 
-updateSliderValues();
+    await build();
 
-document
-    .querySelectorAll(".rpe-slider")
-    .forEach(slider => {
+    updateSliderValues();
 
-        slider.addEventListener(
-            "input",
-            updateSliderValues
-        );
-
-    });
-
-["sleep", "energy", "shoulder", "forearm"]
-    .forEach(id => {
-
-        const slider =
-            document.getElementById(id);
-
-        if (slider) {
+    document
+        .querySelectorAll(".rpe-slider")
+        .forEach(slider => {
 
             slider.addEventListener(
                 "input",
                 updateSliderValues
             );
 
-        }
+        });
 
-    });
+    ["sleep", "energy", "shoulder", "forearm"]
+        .forEach(id => {
+
+            const slider =
+                document.getElementById(id);
+
+            if (slider) {
+
+                slider.addEventListener(
+                    "input",
+                    updateSliderValues
+                );
+
+            }
+
+        });
+
+}, 250);
