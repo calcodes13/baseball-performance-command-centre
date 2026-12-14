@@ -11,7 +11,7 @@ const msalConfig = {
             "https://login.microsoftonline.com/common",
 
         redirectUri:
-    window.location.origin + "/auth.html"
+            window.location.origin + "/auth.html"
     }
 };
 
@@ -26,11 +26,13 @@ export const loginRequest = {
     scopes: [
         "User.Read",
         "Files.ReadWrite.AppFolder"
-    ]
+    ],
+
+    prompt: "select_account"
 };
 
 export async function signIn() {
-    
+
 
     try {
 
@@ -58,8 +60,8 @@ export async function signIn() {
 
     }
 
-    
-    
+
+
     catch (error) {
 
         console.error(
