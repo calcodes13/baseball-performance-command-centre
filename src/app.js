@@ -654,7 +654,7 @@ function save() {
 // LOCAL STORAGE - LOAD
 // ============================================
 
-async function load() {
+window.load = async function load() {
 
     console.log(
         "LOAD FUNCTION STARTED"

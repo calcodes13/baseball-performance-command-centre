@@ -81,6 +81,13 @@ export async function signIn() {
             result
         );
 
+        if (
+            typeof window.load ===
+            "function"
+        ) {
+            await window.load();
+        }
+
     }
 
 
