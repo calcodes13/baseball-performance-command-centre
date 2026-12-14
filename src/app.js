@@ -520,8 +520,17 @@ function save() {
 
         });
 
-    document.getElementById("saveStatus").innerText =
-        "Saved";
+    const saveStatus =
+        document.getElementById(
+            "saveStatus"
+        );
+
+    if (saveStatus) {
+
+        saveStatus.innerText =
+            "Saved";
+
+    }
 
     update();
 }
