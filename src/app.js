@@ -683,7 +683,6 @@ window.load = async function load() {
 
             console.log(
                 "OneDrive document received",
-                cloudDocument
             );
 
         }
