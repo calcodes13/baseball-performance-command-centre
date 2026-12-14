@@ -444,7 +444,7 @@ window.importData =
 // WORKOUT RENDERING
 // ============================================
 
-function build() {
+async function build() {
 
     const workoutContainer =
         document.getElementById("workouts");
@@ -562,7 +562,7 @@ function build() {
 
     });
 
-    load();
+    await load();
 
     document
         .querySelectorAll("input, textarea")
@@ -654,35 +654,108 @@ function save() {
 // LOCAL STORAGE - LOAD
 // ============================================
 
-function load() {
+async function load() {
 
-    document
-        .querySelectorAll(
-            "[data-k], #weight, #sleep, #energy, #shoulder, #forearm, #notes"
-        )
-        .forEach(element => {
+    let cloudDocument = null;
 
-            const key =
-                element.dataset?.k || element.id;
+    if (
+        window.loadBPCCDocument
+    ) {
 
-            const value =
-                localStorage.getItem(key);
+        try {
 
-            if (value !== null) {
+            cloudDocument =
+                await window.loadBPCCDocument();
 
-                if (element.type === "checkbox") {
-                    element.checked =
-                        value === "true";
-                } else {
-                    element.value =
-                        value;
+        }
+        catch (error) {
+
+            console.error(
+                "OneDrive load failed",
+                error
+            );
+
+        }
+
+    }
+
+    if (
+        cloudDocument &&
+        cloudDocument.checkin
+    ) {
+
+        document.getElementById(
+            "weight"
+        ).value =
+            cloudDocument.profile?.weight || "";
+
+        document.getElementById(
+            "sleep"
+        ).value =
+            cloudDocument.checkin.sleep || "";
+
+        document.getElementById(
+            "energy"
+        ).value =
+            cloudDocument.checkin.energy || "";
+
+        document.getElementById(
+            "shoulder"
+        ).value =
+            cloudDocument.checkin.shoulder || "";
+
+        document.getElementById(
+            "forearm"
+        ).value =
+            cloudDocument.checkin.forearm || "";
+
+        document.getElementById(
+            "notes"
+        ).value =
+            cloudDocument.checkin.notes || "";
+
+    } else {
+
+        document
+            .querySelectorAll(
+                "[data-k], #weight, #sleep, #energy, #shoulder, #forearm, #notes"
+            )
+            .forEach(element => {
+
+                const key =
+                    element.dataset?.k ||
+                    element.id;
+
+                const value =
+                    localStorage.getItem(
+                        key
+                    );
+
+                if (value !== null) {
+
+                    if (
+                        element.type ===
+                        "checkbox"
+                    ) {
+
+                        element.checked =
+                            value === "true";
+
+                    } else {
+
+                        element.value =
+                            value;
+
+                    }
+
                 }
 
-            }
+            });
 
-        });
+    }
 
     update();
+
 }
 
 
@@ -1377,7 +1450,7 @@ function updateSliderValues() {
 // APP STARTUP
 // ============================================
 
-build();
+await build();
 
 updateSliderValues();
 

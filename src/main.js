@@ -207,3 +207,6 @@ export async function loadBPCCDocument() {
     return await response.json();
 
 }
+
+window.loadBPCCDocument =
+    loadBPCCDocument;
