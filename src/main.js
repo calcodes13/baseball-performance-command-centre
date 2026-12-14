@@ -131,3 +131,67 @@ window.testDrive = async () => {
     }
 
 };
+
+/* ==========================================
+   BPCC ONEDRIVE STORAGE
+========================================== */
+
+export async function saveBPCCDocument(
+    documentData
+) {
+
+    const token =
+        await getAccessToken();
+
+    await fetch(
+        "https://graph.microsoft.com/v1.0/me/drive/special/approot:/BPCC.json:/content",
+        {
+            method: "PUT",
+
+            headers: {
+                Authorization:
+                    `Bearer ${token}`,
+
+                "Content-Type":
+                    "application/json"
+            },
+
+            body:
+                JSON.stringify(
+                    documentData,
+                    null,
+                    2
+                )
+        }
+    );
+
+}
+
+window.saveBPCCDocument =
+    saveBPCCDocument;
+
+export async function loadBPCCDocument() {
+
+    const token =
+        await getAccessToken();
+
+    const response =
+        await fetch(
+            "https://graph.microsoft.com/v1.0/me/drive/special/approot:/BPCC.json:/content",
+            {
+                headers: {
+                    Authorization:
+                        `Bearer ${token}`
+                }
+            }
+        );
+
+    if (!response.ok) {
+
+        return null;
+
+    }
+
+    return await response.json();
+
+}

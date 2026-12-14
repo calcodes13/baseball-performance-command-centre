@@ -91,6 +91,7 @@ export async function signIn() {
     }
 
 }
+
 export async function getAccessToken() {
 
     const accounts =
@@ -99,24 +100,43 @@ export async function getAccessToken() {
     if (accounts.length === 0) {
 
         throw new Error(
-            'No signed-in account found.'
+            "No signed-in account found."
         );
 
     }
 
-    const response =
-        await msalInstance.acquireTokenSilent({
+    try {
 
-            scopes: [
-                "User.Read",
-                "Files.ReadWrite.AppFolder"
-            ],
+        const response =
+            await msalInstance.acquireTokenSilent({
 
-            account:
-                accounts[0]
+                scopes: [
+                    "User.Read",
+                    "Files.ReadWrite.AppFolder"
+                ],
 
-        });
+                account:
+                    accounts[0]
 
-    return response.accessToken;
+            });
+
+        return response.accessToken;
+
+    }
+    catch {
+
+        const response =
+            await msalInstance.acquireTokenPopup({
+
+                scopes: [
+                    "User.Read",
+                    "Files.ReadWrite.AppFolder"
+                ]
+
+            });
+
+        return response.accessToken;
+
+    }
 
 }

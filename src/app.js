@@ -14,15 +14,91 @@
 // ============================================
 
 const model = {
+
+    version: "1.0",
+
+    lastModified: null,
+
     profile: {},
-    checkins: [],
+
+    checkin: {},
+
     workouts: {
         monday: {},
         tuesday: {},
         thursday: {},
         saturday: {}
     }
+
 };
+
+function buildBPCCDocument() {
+
+    const documentData = {
+
+        version: "1.0",
+
+        lastModified:
+            new Date().toISOString(),
+
+        profile: {
+
+            weight:
+                document.getElementById(
+                    "weight"
+                )?.value || ""
+
+        },
+
+        checkin: {
+
+            sleep:
+                document.getElementById(
+                    "sleep"
+                )?.value || "",
+
+            energy:
+                document.getElementById(
+                    "energy"
+                )?.value || "",
+
+            shoulder:
+                document.getElementById(
+                    "shoulder"
+                )?.value || "",
+
+            forearm:
+                document.getElementById(
+                    "forearm"
+                )?.value || "",
+
+            notes:
+                document.getElementById(
+                    "notes"
+                )?.value || ""
+
+        },
+
+        workouts: {}
+
+    };
+
+    document
+        .querySelectorAll("[data-k]")
+        .forEach(element => {
+
+            documentData.workouts[
+                element.dataset.k
+            ] =
+                element.type === "checkbox"
+                    ? element.checked
+                    : element.value;
+
+        });
+
+    return documentData;
+
+}
 
 
 // ============================================
@@ -529,6 +605,35 @@ function save() {
 
         saveStatus.innerText =
             "Saved";
+
+    }
+
+    const bpccDocument =
+        buildBPCCDocument();
+
+    if (
+        window.saveBPCCDocument
+    ) {
+
+        window
+            .saveBPCCDocument(
+                bpccDocument
+            )
+            .then(() => {
+
+                console.log(
+                    "BPCC.json saved to OneDrive"
+                );
+
+            })
+            .catch(error => {
+
+                console.error(
+                    "OneDrive save failed",
+                    error
+                );
+
+            });
 
     }
 
