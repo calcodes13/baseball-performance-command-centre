@@ -831,8 +831,17 @@ function update() {
 
         };
 
-    document.getElementById("readiness").innerText =
-        `${readiness}%`;
+    const readinessElement =
+        document.getElementById(
+            "readiness"
+        );
+
+    if (readinessElement) {
+
+        readinessElement.innerText =
+            `${readiness}%`;
+
+    }
 
     const readinessCard =
         document.getElementById(

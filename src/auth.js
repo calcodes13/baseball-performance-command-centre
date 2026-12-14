@@ -54,6 +54,24 @@ export async function signIn() {
 
         }
 
+        const userDisplayHeader =
+            document.getElementById(
+                "userDisplayHeader"
+            );
+
+        if (userDisplayHeader) {
+
+            userDisplayHeader.textContent =
+                "●";
+
+            userDisplayHeader.title =
+                result.account.username;
+
+            userDisplayHeader.style.color =
+                "#7fc97f";
+
+        }
+
         console.log(
             'Login successful',
             result
