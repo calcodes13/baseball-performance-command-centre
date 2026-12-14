@@ -11,7 +11,8 @@ const msalConfig = {
             "https://login.microsoftonline.com/common",
 
         redirectUri:
-            window.location.origin + "/auth.html"
+            window.location.origin +
+            "/baseball-performance-command-centre/"
     }
 };
 
