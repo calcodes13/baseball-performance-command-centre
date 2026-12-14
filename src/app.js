@@ -959,8 +959,19 @@ function update() {
 
     }
 
-    document.getElementById("kpiWeight").innerText =
-        document.getElementById("weight").value || "-";
+    const kpiWeight =
+        document.getElementById(
+            "kpiWeight"
+        );
+
+    if (kpiWeight) {
+
+        kpiWeight.innerText =
+            document.getElementById(
+                "weight"
+            ).value || "-";
+
+    }
 
     const shoulderStatus =
         document.getElementById(
