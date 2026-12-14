@@ -12,7 +12,7 @@ const msalConfig = {
 
         redirectUri:
             window.location.origin +
-            "/baseball-performance-command-centre/"
+            "/baseball-performance-command-centre/auth.html"
     }
 };
 
