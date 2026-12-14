@@ -608,34 +608,43 @@ function save() {
 
     }
 
-    const bpccDocument =
-        buildBPCCDocument();
+    clearTimeout(
+        window.bpccSyncTimer
+    );
 
-    if (
-        window.saveBPCCDocument
-    ) {
+    window.bpccSyncTimer =
+        setTimeout(() => {
 
-        window
-            .saveBPCCDocument(
-                bpccDocument
-            )
-            .then(() => {
+            const bpccDocument =
+                buildBPCCDocument();
 
-                console.log(
-                    "BPCC.json saved to OneDrive"
-                );
+            if (
+                window.saveBPCCDocument
+            ) {
 
-            })
-            .catch(error => {
+                window
+                    .saveBPCCDocument(
+                        bpccDocument
+                    )
+                    .then(() => {
 
-                console.error(
-                    "OneDrive save failed",
-                    error
-                );
+                        console.log(
+                            "BPCC.json saved to OneDrive"
+                        );
 
-            });
+                    })
+                    .catch(error => {
 
-    }
+                        console.error(
+                            "OneDrive save failed",
+                            error
+                        );
+
+                    });
+
+            }
+
+        }, 2000);
 
     update();
 }

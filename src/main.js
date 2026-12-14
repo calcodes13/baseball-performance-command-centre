@@ -143,27 +143,39 @@ export async function saveBPCCDocument(
     const token =
         await getAccessToken();
 
-    await fetch(
-        "https://graph.microsoft.com/v1.0/me/drive/special/approot:/BPCC.json:/content",
-        {
-            method: "PUT",
+    const response =
+        await fetch(
+            "https://graph.microsoft.com/v1.0/me/drive/special/approot:/BPCC.json:/content",
+            {
+                method: "PUT",
 
-            headers: {
-                Authorization:
-                    `Bearer ${token}`,
+                headers: {
+                    Authorization:
+                        `Bearer ${token}`,
 
-                "Content-Type":
-                    "application/json"
-            },
+                    "Content-Type":
+                        "application/json"
+                },
 
-            body:
-                JSON.stringify(
-                    documentData,
-                    null,
-                    2
-                )
-        }
-    );
+                body:
+                    JSON.stringify(
+                        documentData,
+                        null,
+                        2
+                    )
+            }
+        );
+
+    if (!response.ok) {
+
+        const errorText =
+            await response.text();
+
+        throw new Error(
+            `OneDrive save failed: ${response.status} ${errorText}`
+        );
+
+    }
 
 }
 

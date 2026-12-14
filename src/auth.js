@@ -42,6 +42,10 @@ export async function signIn() {
                 loginRequest
             );
 
+        msalInstance.setActiveAccount(
+            result.account
+        );
+
         const userDisplay =
             document.getElementById(
                 'userDisplay'
@@ -94,49 +98,42 @@ export async function signIn() {
 
 export async function getAccessToken() {
 
-    const accounts =
-        msalInstance.getAllAccounts();
+    let account =
+        msalInstance.getActiveAccount();
 
-    if (accounts.length === 0) {
+    if (!account) {
 
-        throw new Error(
-            "No signed-in account found."
+        const accounts =
+            msalInstance.getAllAccounts();
+
+        if (accounts.length === 0) {
+
+            throw new Error(
+                "No signed-in account found."
+            );
+
+        }
+
+        account = accounts[0];
+
+        msalInstance.setActiveAccount(
+            account
         );
 
     }
 
-    try {
+    const response =
+        await msalInstance.acquireTokenSilent({
 
-        const response =
-            await msalInstance.acquireTokenSilent({
+            scopes: [
+                "User.Read",
+                "Files.ReadWrite.AppFolder"
+            ],
 
-                scopes: [
-                    "User.Read",
-                    "Files.ReadWrite.AppFolder"
-                ],
+            account
 
-                account:
-                    accounts[0]
+        });
 
-            });
-
-        return response.accessToken;
-
-    }
-    catch {
-
-        const response =
-            await msalInstance.acquireTokenPopup({
-
-                scopes: [
-                    "User.Read",
-                    "Files.ReadWrite.AppFolder"
-                ]
-
-            });
-
-        return response.accessToken;
-
-    }
+    return response.accessToken;
 
 }
