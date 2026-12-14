@@ -662,6 +662,11 @@ async function load() {
 
     let cloudDocument = null;
 
+    console.log(
+        "loadBPCCDocument type:",
+        typeof window.loadBPCCDocument
+    );
+
     if (
         typeof window.loadBPCCDocument ===
         "function"
