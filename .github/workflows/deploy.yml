@@ -3,7 +3,7 @@ name: Deploy BPCC to GitHub Pages
 on:
   push:
     branches:
-      - sprint-7-v1-deployment
+      - bpcc-active
 
 permissions:
   contents: read
