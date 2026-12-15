@@ -1379,3 +1379,75 @@ button {
             255,
             0.08);
 }
+
+/* ==========================================
+   ACCOUNT EXPERIENCE
+========================================== */
+
+.header-status-area {
+    position: relative;
+}
+
+.account-status {
+    font-size: 2rem;
+    font-weight: 700;
+    cursor: pointer;
+    user-select: none;
+}
+
+#accountPanel {
+    position: absolute;
+    top: 60px;
+    right: 0;
+
+    background:
+        linear-gradient(
+            135deg,
+            #13213a 0%,
+            #183053 100%
+        );
+
+    border:
+        1px solid rgba(
+            255,
+            255,
+            255,
+            0.08
+        );
+
+    border-radius: 14px;
+
+    padding: 18px;
+
+    min-width: 260px;
+
+    z-index: 1000;
+
+    box-shadow:
+        0 10px 24px rgba(
+            0,
+            0,
+            0,
+            0.35
+        );
+}
+
+.account-panel-title {
+    color: #8ea3c2;
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+}
+
+#accountPanelEmail {
+    color: #ffffff;
+    font-weight: 600;
+    margin-bottom: 18px;
+    word-break: break-word;
+}
+
+#signOutButton {
+    width: 100%;
+}

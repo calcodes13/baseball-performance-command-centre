@@ -3,6 +3,7 @@ import './app.js';
 
 import {
     signIn,
+    signOut,
     getAccessToken
 } from './auth.js';
 
@@ -49,6 +50,18 @@ document.addEventListener(
 
                     userDisplay.textContent =
                         accounts[0].username;
+
+                    const accountPanelEmail =
+                        document.getElementById(
+                            "accountPanelEmail"
+                        );
+
+                    if (accountPanelEmail) {
+
+                        accountPanelEmail.textContent =
+                            accounts[0].username;
+
+                    }
 
                     const userDisplayHeader =
                         document.getElementById(
@@ -97,6 +110,80 @@ document.addEventListener(
             loginButton.addEventListener(
                 'click',
                 signIn
+            );
+
+        }
+
+        /* ==========================================
+           ACCOUNT PANEL BEHAVIOUR
+        ========================================== */
+
+        const accountIndicator =
+            document.getElementById(
+                "userDisplayHeader"
+            );
+
+        const accountPanel =
+            document.getElementById(
+                "accountPanel"
+            );
+
+        if (accountPanel) {
+            accountPanel.style.display =
+                "none";
+        }
+
+        if (
+            accountIndicator &&
+            accountPanel
+        ) {
+
+            accountIndicator.addEventListener(
+                "click",
+                event => {
+
+                    event.stopPropagation();
+
+                    if (
+                        accountPanel.style.display ===
+                        "none"
+                    ) {
+
+                        accountPanel.style.display =
+                            "block";
+
+                    } else {
+
+                        accountPanel.style.display =
+                            "none";
+
+                    }
+
+                }
+            );
+
+            document.addEventListener(
+                "click",
+                () => {
+
+                    accountPanel.style.display =
+                        "none";
+
+                }
+            );
+
+        }
+
+        const signOutButton =
+            document.getElementById(
+                "signOutButton"
+            );
+
+        if (signOutButton) {
+
+            signOutButton.addEventListener(
+                "click",
+                signOut
             );
 
         }

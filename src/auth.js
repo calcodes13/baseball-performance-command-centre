@@ -58,6 +58,18 @@ export async function signIn() {
 
         }
 
+        const accountPanelEmail =
+            document.getElementById(
+                "accountPanelEmail"
+            );
+
+        if (accountPanelEmail) {
+
+            accountPanelEmail.textContent =
+                result.account.username;
+
+        }
+
         const userDisplayHeader =
             document.getElementById(
                 "userDisplayHeader"
@@ -122,6 +134,83 @@ export async function signIn() {
     }
 
 }
+
+// ============================================
+// SIGN OUT
+// ============================================
+
+export function signOut() {
+
+    msalInstance.setActiveAccount(
+        null
+    );
+
+    const welcomeScreen =
+        document.getElementById(
+            "welcomeScreen"
+        );
+
+    const dashboardShell =
+        document.getElementById(
+            "dashboardShell"
+        );
+
+    const accountPanel =
+        document.getElementById(
+            "accountPanel"
+        );
+
+    const accountPanelEmail =
+        document.getElementById(
+            "accountPanelEmail"
+        );
+
+    const userDisplay =
+        document.getElementById(
+            "userDisplay"
+        );
+
+    const userDisplayHeader =
+        document.getElementById(
+            "userDisplayHeader"
+        );
+
+    if (welcomeScreen) {
+        welcomeScreen.style.display =
+            "flex";
+    }
+
+    if (dashboardShell) {
+        dashboardShell.style.display =
+            "none";
+    }
+
+    if (accountPanel) {
+        accountPanel.style.display =
+            "none";
+    }
+
+    if (accountPanelEmail) {
+        accountPanelEmail.textContent =
+            "Not signed in";
+    }
+
+    if (userDisplay) {
+        userDisplay.textContent =
+            "Not signed in";
+    }
+
+    if (userDisplayHeader) {
+
+        userDisplayHeader.title =
+            "Account Status";
+
+        userDisplayHeader.style.color =
+            "#dc4444";
+    }
+
+}
+
 
 export async function getAccessToken() {
 
