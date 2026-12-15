@@ -12,116 +12,153 @@
 
 
 
-    <div class="dashboard-header">
+    <!-- ===================================== -->
+    <!-- Welcome Screen -->
+    <!-- ===================================== -->
 
-        <div class="dashboard-title" onclick="showTab('dash')">
+    <div id="welcomeScreen">
 
-            <div class="bpcc-logo">
+        <div class="welcome-card">
+
+            <div class="welcome-logo">
                 BPCC
             </div>
 
-            <div class="bpcc-branding">
-
-                <div class="bpcc-name">
-                    Baseball Performance
-                    Command Centre
-                </div>
-
-                <div class="bpcc-subtitle">
-                    Athlete Management Platform
-                </div>
-
+            <div class="welcome-title">
+                Baseball Performance
+                Command Centre
             </div>
 
-        </div>
-
-        <div class="header-nav">
-
-            <button onclick="showTab('checkin')">
-                Check-In
-            </button>
-
-            <button onclick="showTab('workouts')">
-                Workout
-            </button>
-
-            <button onclick="showTab('coach')">
-                Analytics
-            </button>
-
-        </div>
-
-        <div class="header-status-area">
-
-            <div class="header-metric">
-
-                Readiness
-
-                <span id="headerReadiness">
-                    0%
-                </span>
-
+            <div class="welcome-subtitle">
+                Athlete Management Platform
             </div>
 
-            <div class="header-metric">
+            <button id="loginButton">
+                Sign in with Microsoft
+            </button>
 
-                Opening Day
-
-                <span id="countdown"></span>
-
-            </div>
-
-            <div id="userDisplayHeader" class="account-status" title="Account Status">
-                ●
+            <div class="welcome-version">
+                Version 1.0.0
             </div>
 
         </div>
 
     </div>
 
+    <div id="dashboardShell">
 
-    <!-- ===================================== -->
-    <!-- DASHBOARD -->
-    <!-- ===================================== -->
+        <div class="dashboard-header">
 
-    <section id="dash" class="tab active">
+            <div class="dashboard-title" onclick="showTab('dash')">
 
+                <div class="bpcc-logo">
+                    BPCC
+                </div>
 
+                <div class="bpcc-branding">
 
-        <div class="dashboard-hero">
-
-            <div class="hero-wrapper">
-
-                <div class="hero-content">
-
-                    <div class="hero-label">
-                        TRAINING STATE
+                    <div class="bpcc-name">
+                        Baseball Performance
+                        Command Centre
                     </div>
 
-                    <div class="hero-status" onclick="executeTrainingWorkflow()">
-                        READY TO TRAIN
-                    </div>
-
-                    <div id="heroRationale" class="hero-rationale">
-                        Loading rationale...
+                    <div class="bpcc-subtitle">
+                        Athlete Management Platform
                     </div>
 
                 </div>
 
-                <div class="dashboard-readiness">
+            </div>
 
-                    <div class="readiness-ring-card">
+            <div class="header-nav">
 
-                        <div class="readiness-label">
-                            READINESS
+                <button onclick="showTab('checkin')">
+                    Check-In
+                </button>
+
+                <button onclick="showTab('workouts')">
+                    Workout
+                </button>
+
+                <button onclick="showTab('coach')">
+                    Analytics
+                </button>
+
+            </div>
+
+            <div class="header-status-area">
+
+                <div class="header-metric">
+
+                    Readiness
+
+                    <span id="headerReadiness">
+                        0%
+                    </span>
+
+                </div>
+
+                <div class="header-metric">
+
+                    Opening Day
+
+                    <span id="countdown"></span>
+
+                </div>
+
+                <div id="userDisplayHeader" class="account-status" title="Account Status">
+                    ●
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- ===================================== -->
+        <!-- DASHBOARD -->
+        <!-- ===================================== -->
+
+        <section id="dash" class="tab active">
+
+
+
+            <div class="dashboard-hero">
+
+                <div class="hero-wrapper">
+
+                    <div class="hero-content">
+
+                        <div class="hero-label">
+                            TRAINING STATE
                         </div>
 
-                        <div id="readinessRingFill" class="readiness-ring">
+                        <div class="hero-status" onclick="executeTrainingWorkflow()">
+                            READY TO TRAIN
+                        </div>
 
-                            <div class="readiness-ring-fill">
+                        <div id="heroRationale" class="hero-rationale">
+                            Loading rationale...
+                        </div>
 
-                                <div id="readiness" class="readiness-score">
-                                    0%
+                    </div>
+
+                    <div class="dashboard-readiness">
+
+                        <div class="readiness-ring-card">
+
+                            <div class="readiness-label">
+                                READINESS
+                            </div>
+
+                            <div id="readinessRingFill" class="readiness-ring">
+
+                                <div class="readiness-ring-fill">
+
+                                    <div id="readiness" class="readiness-score">
+                                        0%
+                                    </div>
+
                                 </div>
 
                             </div>
@@ -132,199 +169,206 @@
 
                 </div>
 
-            </div>
+
+
+                <div class="dashboard-health">
+
+                    <div class="card">
+
+                        <h3>
+                            Shoulder
+                        </h3>
+
+                        <div id="shoulderStatus" class="health-status">
+                            HEALTHY
+                        </div>
+
+                    </div>
+
+                    <div class="card">
+
+                        <h3>
+                            Forearm
+                        </h3>
+
+                        <div id="forearmStatus" class="health-status">
+                            HEALTHY
+                        </div>
 
 
 
-            <div class="dashboard-health">
+                    </div>
 
-                <div class="card">
+                    <div class="card">
 
-                    <h3>
-                        Shoulder
-                    </h3>
+                        <h3>
+                            Compliance
+                        </h3>
 
-                    <div id="shoulderStatus" class="health-status">
-                        HEALTHY
+                        <div id="compliance">
+                            0
+                        </div>
+
+                    </div>
+
+                    <div class="card">
+
+                        <h3>
+                            Weight
+                        </h3>
+
+                        <div id="kpiWeight">
+                            -
+                        </div>
+
                     </div>
 
                 </div>
 
-                <div class="card">
+                <div class="quick-actions">
 
-                    <h3>
-                        Forearm
-                    </h3>
+                    <h2>
+                        Quick Actions
+                    </h2>
 
-                    <div id="forearmStatus" class="health-status">
-                        HEALTHY
-                    </div>
+                    <div class="quick-action-buttons">
 
+                        <button onclick="showTab('checkin')">
+                            Daily Check-In
+                        </button>
 
+                        <button onclick="showTab('workouts')">
+                            Log Workout
+                        </button>
 
-                </div>
+                        <button onclick="showTab('coach')">
+                            Coach Report
+                        </button>
 
-                <div class="card">
+                        <button onclick="showTab('dash')">
+                            View Dashboard
+                        </button>
 
-                    <h3>
-                        Compliance
-                    </h3>
-
-                    <div id="compliance">
-                        0
-                    </div>
-
-                </div>
-
-                <div class="card">
-
-                    <h3>
-                        Weight
-                    </h3>
-
-                    <div id="kpiWeight">
-                        -
                     </div>
 
                 </div>
 
-            </div>
-
-            <div class="quick-actions">
-
-                <h2>
-                    Quick Actions
-                </h2>
-
-                <div class="quick-action-buttons">
-
-                    <button onclick="showTab('checkin')">
-                        Daily Check-In
-                    </button>
-
-                    <button onclick="showTab('workouts')">
-                        Log Workout
-                    </button>
-
-                    <button onclick="showTab('coach')">
-                        Coach Report
-                    </button>
-
-                    <button onclick="showTab('dash')">
-                        View Dashboard
-                    </button>
-
-                </div>
-
-            </div>
-
-    </section>
+        </section>
 
 
 
-    <!-- ===================================== -->
-    <!-- WEEKLY CHECK-IN -->
-    <!-- ===================================== -->
+        <!-- ===================================== -->
+        <!-- WEEKLY CHECK-IN -->
+        <!-- ===================================== -->
 
-    <section id="checkin" class="tab">
+        <section id="checkin" class="tab">
 
-        <h2>
-            Weekly Check-In
-        </h2>
+            <h2>
+                Weekly Check-In
+            </h2>
 
-        <input id="weight" placeholder="Weight">
+            <input id="weight" placeholder="Weight">
 
-        <h3 class="checkin-group-title">
-            RECOVERY
-        </h3>
+            <h3 class="checkin-group-title">
+                RECOVERY
+            </h3>
 
-        <label>
-            Sleep:
-            <span id="sleepValue">5</span>
-        </label>
+            <label>
+                Sleep:
+                <span id="sleepValue">5</span>
+            </label>
 
-        <input id="sleep" type="range" min="0" max="10" value="5">
+            <input id="sleep" type="range" min="0" max="10" value="5">
 
-        <label>
-            Energy:
-            <span id="energyValue">5</span>
-        </label>
+            <label>
+                Energy:
+                <span id="energyValue">5</span>
+            </label>
 
-        <input id="energy" type="range" min="0" max="10" value="5">
+            <input id="energy" type="range" min="0" max="10" value="5">
 
-        <h3 class="checkin-group-title">
-            HEALTH
-        </h3>
+            <h3 class="checkin-group-title">
+                HEALTH
+            </h3>
 
-        <label>
-            Shoulder Pain:
-            <span id="shoulderValue">0</span>
-        </label>
+            <label>
+                Shoulder Pain:
+                <span id="shoulderValue">0</span>
+            </label>
 
-        <input id="shoulder" type="range" min="0" max="10" value="0">
+            <input id="shoulder" type="range" min="0" max="10" value="0">
 
-        <label>
-            Forearm Pain:
-            <span id="forearmValue">0</span>
-        </label>
+            <label>
+                Forearm Pain:
+                <span id="forearmValue">0</span>
+            </label>
 
-        <input id="forearm" type="range" min="0" max="10" value="0">
+            <input id="forearm" type="range" min="0" max="10" value="0">
 
-        <textarea id="notes" placeholder="Notes"></textarea>
+            <textarea id="notes" placeholder="Notes"></textarea>
 
-    </section>
+        </section>
 
 
 
-    <!-- ===================================== -->
-    <!-- WORKOUTS -->
-    <!-- ===================================== -->
+        <!-- ===================================== -->
+        <!-- WORKOUTS -->
+        <!-- ===================================== -->
 
-    <section id="workouts" class="tab">
+        <section id="workouts" class="tab">
 
-        <!-- Workout cards are generated
+            <!-- Workout cards are generated
              automatically by app.js -->
 
-    </section>
+        </section>
 
 
 
-    <!-- ===================================== -->
-    <!-- COACH REPORT -->
-    <!-- ===================================== -->
+        <!-- ===================================== -->
+        <!-- COACH REPORT -->
+        <!-- ===================================== -->
 
-    <section id="coach" class="tab">
+        <section id="coach" class="tab">
 
-        <button onclick="generateReport()">
-            Generate Report
-        </button>
-        <button onclick="exportData()">
-            Export Data
-        </button>
-        <button onclick="document.getElementById('importFile').click()">
-            Import Data
-        </button>
+            <button onclick="generateReport()">
+                Generate Report
+            </button>
+            <button onclick="exportData()">
+                Export Data
+            </button>
+            <button onclick="document.getElementById('importFile').click()">
+                Import Data
+            </button>
 
-        <input type="file" id="importFile" accept=".json" onchange="importData(event)" style="display:none;">
-        <textarea id="report"></textarea>
+            <input type="file" id="importFile" accept=".json" onchange="importData(event)" style="display:none;">
+            <textarea id="report"></textarea>
+        </section>
 
-    </section>
+        <!-- ===================================== -->
+        <!-- APPLICATION FOOTER -->
+        <!-- ===================================== -->
 
-    <div id="authArea">
+        <footer class="app-footer">
 
-        <button id="loginButton">
-            Sign in with Microsoft
-        </button>
+            Version 1.0.0
 
-        <span id="userDisplay">
-            Not signed in
-        </span>
+        </footer>
+
+        <div id="authArea">
+
+            <span id="userDisplay">
+
+                Not signed in
+
+            </span>
+
+        </div>
+
+        <!-- ===================================== -->
+        <!-- JAVASCRIPT -->
+        <!-- ===================================== -->
 
     </div>
-
-    <!-- ===================================== -->
-    <!-- JAVASCRIPT -->
-    <!-- ===================================== -->
 
     <script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@3/dist/msal-browser.min.js"></script>
 

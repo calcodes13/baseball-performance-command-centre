@@ -14,7 +14,31 @@ document.addEventListener(
             const accounts =
                 msalInstance.getAllAccounts();
 
+            /* ==========================================
+               AUTHENTICATION VISIBILITY
+            ========================================== */
+
+            const welcomeScreen =
+                document.getElementById(
+                    "welcomeScreen"
+                );
+
+            const dashboardShell =
+                document.getElementById(
+                    "dashboardShell"
+                );
+
             if (accounts.length > 0) {
+
+                if (welcomeScreen) {
+                    welcomeScreen.style.display =
+                        "none";
+                }
+
+                if (dashboardShell) {
+                    dashboardShell.style.display =
+                        "block";
+                }
 
                 const userDisplay =
                     document.getElementById(
@@ -44,6 +68,19 @@ document.addEventListener(
 
                     }
 
+                }
+
+            }
+            else {
+
+                if (welcomeScreen) {
+                    welcomeScreen.style.display =
+                        "flex";
+                }
+
+                if (dashboardShell) {
+                    dashboardShell.style.display =
+                        "none";
                 }
 
             }

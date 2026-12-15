@@ -81,6 +81,26 @@ export async function signIn() {
             result
         );
 
+        const welcomeScreen =
+            document.getElementById(
+                "welcomeScreen"
+            );
+
+        const dashboardShell =
+            document.getElementById(
+                "dashboardShell"
+            );
+
+        if (welcomeScreen) {
+            welcomeScreen.style.display =
+                "none";
+        }
+
+        if (dashboardShell) {
+            dashboardShell.style.display =
+                "block";
+        }
+
         if (
             typeof window.load ===
             "function"
