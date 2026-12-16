@@ -75,17 +75,27 @@ export async function signIn() {
                 "userDisplayHeader"
             );
 
-        if (userDisplayHeader) {
+        const mobileUserDisplayHeader =
+            document.getElementById(
+                "mobileUserDisplayHeader"
+            );
 
+        if (userDisplayHeader) {
             userDisplayHeader.textContent =
                 "●";
-
             userDisplayHeader.title =
                 result.account.username;
-
             userDisplayHeader.style.color =
                 "#7fc97f";
+        }
 
+        if (mobileUserDisplayHeader) {
+            mobileUserDisplayHeader.textContent =
+                "●";
+            mobileUserDisplayHeader.title =
+                result.account.username;
+            mobileUserDisplayHeader.style.color =
+                "#7fc97f";
         }
 
         console.log(
@@ -175,6 +185,11 @@ export function signOut() {
             "userDisplayHeader"
         );
 
+    const mobileUserDisplayHeader =
+        document.getElementById(
+            "mobileUserDisplayHeader"
+        );
+
     if (welcomeScreen) {
         welcomeScreen.style.display =
             "flex";
@@ -207,6 +222,17 @@ export function signOut() {
 
         userDisplayHeader.style.color =
             "#dc4444";
+
+    }
+
+    if (mobileUserDisplayHeader) {
+
+        mobileUserDisplayHeader.title =
+            "Account Status";
+
+        mobileUserDisplayHeader.style.color =
+            "#dc4444";
+
     }
 
 }

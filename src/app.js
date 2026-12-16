@@ -1166,9 +1166,21 @@ function update() {
             "headerReadiness"
         );
 
+    const mobileHeaderReadiness =
+        document.getElementById(
+            "mobileHeaderReadiness"
+        );
+
     if (headerReadiness) {
 
         headerReadiness.innerText =
+            `${readiness}%`;
+
+    }
+
+    if (mobileHeaderReadiness) {
+
+        mobileHeaderReadiness.innerText =
             `${readiness}%`;
 
     }
@@ -1285,8 +1297,18 @@ function update() {
             86400000
         );
 
-    document.getElementById("countdown").innerText =
-        `${daysRemaining} days`;
+    const countdownElement =
+        document.getElementById(
+            "heroCountdown"
+        );
+
+    if (countdownElement) {
+
+        countdownElement.innerText =
+            `${daysRemaining} days`;
+
+    }
+
 }
 
 

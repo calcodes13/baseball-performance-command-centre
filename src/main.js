@@ -47,40 +47,46 @@ document.addEventListener(
                     );
 
                 if (userDisplay) {
-
                     userDisplay.textContent =
                         accounts[0].username;
+                }
 
-                    const accountPanelEmail =
-                        document.getElementById(
-                            "accountPanelEmail"
-                        );
+                const accountPanelEmail =
+                    document.getElementById(
+                        "accountPanelEmail"
+                    );
 
-                    if (accountPanelEmail) {
+                if (accountPanelEmail) {
+                    accountPanelEmail.textContent =
+                        accounts[0].username;
+                }
 
-                        accountPanelEmail.textContent =
-                            accounts[0].username;
+                const userDisplayHeader =
+                    document.getElementById(
+                        "userDisplayHeader"
+                    );
 
-                    }
+                const mobileUserDisplayHeader =
+                    document.getElementById(
+                        "mobileUserDisplayHeader"
+                    );
 
-                    const userDisplayHeader =
-                        document.getElementById(
-                            "userDisplayHeader"
-                        );
+                if (userDisplayHeader) {
+                    userDisplayHeader.textContent =
+                        "●";
+                    userDisplayHeader.title =
+                        accounts[0].username;
+                    userDisplayHeader.style.color =
+                        "#7fc97f";
+                }
 
-                    if (userDisplayHeader) {
-
-                        userDisplayHeader.textContent =
-                            "●";
-
-                        userDisplayHeader.title =
-                            accounts[0].username;
-
-                        userDisplayHeader.style.color =
-                            "#7fc97f";
-
-                    }
-
+                if (mobileUserDisplayHeader) {
+                    mobileUserDisplayHeader.textContent =
+                        "●";
+                    mobileUserDisplayHeader.title =
+                        accounts[0].username;
+                    mobileUserDisplayHeader.style.color =
+                        "#7fc97f";
                 }
 
             }
@@ -123,6 +129,11 @@ document.addEventListener(
                 "userDisplayHeader"
             );
 
+        const mobileAccountIndicator =
+            document.getElementById(
+                "mobileUserDisplayHeader"
+            );
+
         const accountPanel =
             document.getElementById(
                 "accountPanel"
@@ -134,12 +145,10 @@ document.addEventListener(
         }
 
         if (
-            accountIndicator &&
             accountPanel
         ) {
 
-            accountIndicator.addEventListener(
-                "click",
+            const toggleAccountPanel =
                 event => {
 
                     event.stopPropagation();
@@ -159,8 +168,25 @@ document.addEventListener(
 
                     }
 
-                }
-            );
+                };
+
+            if (accountIndicator) {
+
+                accountIndicator.addEventListener(
+                    "click",
+                    toggleAccountPanel
+                );
+
+            }
+
+            if (mobileAccountIndicator) {
+
+                mobileAccountIndicator.addEventListener(
+                    "click",
+                    toggleAccountPanel
+                );
+
+            }
 
             document.addEventListener(
                 "click",

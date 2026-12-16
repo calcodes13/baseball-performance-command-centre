@@ -1,6 +1,12 @@
 <!DOCTYPE html>
 <html lang="en">
 
+<head>
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+</head>
+
 <!-- ===================================== -->
 <!-- HEADER -->
 <!-- ===================================== -->
@@ -47,7 +53,36 @@
 
     <div id="dashboardShell">
 
+        <!-- ===================================== -->
+        <!-- MOBILE HEADER -->
+        <!-- ===================================== -->
+        <div class="mobile-header">
+
+            <div class="mobile-header-status">
+                <div class="header-metric">
+                    Readiness
+                    <span id="mobileHeaderReadiness">
+                        0%
+                    </span>
+                </div>
+            </div>
+
+            <div class="mobile-header-brand" onclick="showTab('dash')">
+                <div class="bpcc-logo">
+                    BPCC
+                </div>
+            </div>
+
+            <div class="mobile-header-account">
+                <div id="mobileUserDisplayHeader" class="account-status" title="Account Status">
+                    ●
+                </div>
+            </div>
+
+        </div>
+
         <div class="dashboard-header">
+
 
             <div class="dashboard-title" onclick="showTab('dash')">
 
@@ -98,45 +133,17 @@
 
                 </div>
 
-                <div class="header-metric">
-
-                    Opening Day
-
-                    <span id="countdown"></span>
-
-                </div>
-
                 <!-- ===================================== -->
                 <!-- ACCOUNT EXPERIENCE -->
                 <!-- ===================================== -->
 
-                <div id="userDisplayHeader" class="account-status" title="Account Status">
-
-                    ●
-
+                <div class="desktop-account-indicator">
+                    <div id="userDisplayHeader" class="account-status" title="Account Status">
+                        ●
+                    </div>
                 </div>
 
-                <div id="accountPanel">
-
-                    <div class="account-panel-title">
-
-                        Signed In
-
-                    </div>
-
-                    <div id="accountPanelEmail">
-
-                        Not signed in
-
-                    </div>
-
-                    <button id="signOutButton">
-
-                        Sign Out
-
-                    </button>
-
-                </div>
+                <!-- ACCOUNT PANEL MOVED TO SHARED LAYOUT -->
 
             </div>
 
@@ -144,9 +151,33 @@
 
 
         <!-- ===================================== -->
+        <!-- ACCOUNT PANEL -->
+        <!-- ===================================== -->
+        <div id="accountPanel">
+
+            <div class="account-panel-title">
+
+                Signed In
+
+            </div>
+
+            <div id="accountPanelEmail">
+
+                Not signed in
+
+            </div>
+
+            <button id="signOutButton">
+
+                Sign Out
+
+            </button>
+
+        </div>
+
+        <!-- ===================================== -->
         <!-- DASHBOARD -->
         <!-- ===================================== -->
-
         <section id="dash" class="tab active">
 
 
@@ -167,6 +198,17 @@
 
                         <div id="heroRationale" class="hero-rationale">
                             Loading rationale...
+                        </div>
+
+                        <!-- ===================================== -->
+                        <!-- OPENING DAY COUNTDOWN -->
+                        <!-- ===================================== -->
+
+                        <div id="heroOpeningDay" class="hero-opening-day">
+
+                            Opening Day:
+                            <span id="heroCountdown"></span>
+
                         </div>
 
                     </div>
@@ -374,6 +416,23 @@
         </section>
 
         <!-- ===================================== -->
+        <!-- MOBILE NAVIGATION -->
+        <!-- ===================================== -->
+        <div class="mobile-nav">
+            <button onclick="showTab('checkin')">
+                Check-In
+            </button>
+
+            <button onclick="showTab('workouts')">
+                Workout
+            </button>
+
+            <button onclick="showTab('coach')">
+                Analytics
+            </button>
+        </div>
+
+        <!-- ===================================== -->
         <!-- APPLICATION FOOTER -->
         <!-- ===================================== -->
 
@@ -383,15 +442,7 @@
 
         </footer>
 
-        <div id="authArea">
 
-            <span id="userDisplay">
-
-                Not signed in
-
-            </span>
-
-        </div>
 
         <!-- ===================================== -->
         <!-- JAVASCRIPT -->
