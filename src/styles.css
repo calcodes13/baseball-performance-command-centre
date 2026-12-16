@@ -793,21 +793,26 @@ button {
 
 /* ==========================================
    CHECK-IN UX POLISH
+   SPRINT 11.1E
 ========================================== */
 
 .checkin-group-title {
-    color: #d4af37;
-
+    color: #20d9c2;
     font-size: 0.85rem;
-
     font-weight: 700;
-
     letter-spacing: 0.12em;
-
     margin-top: 28px;
     margin-bottom: 14px;
-
     text-transform: uppercase;
+}
+
+/* ==========================================
+   CHECK-IN SLIDER COLOUR SYSTEM
+========================================== */
+
+#checkin input[type="range"] {
+    accent-color: #ff285f;
+    cursor: pointer;
 }
 
 #checkin label {
@@ -1788,12 +1793,9 @@ button {
 
 .checkin-gauge-label {
     color: #aeb8c7;
-
     font-size: 0.75rem;
     font-weight: 700;
-
     letter-spacing: 0.06em;
-
     margin-bottom: 12px;
 }
 
@@ -1917,7 +1919,10 @@ button {
 
     .checkin-gauge-label {
         font-size: 0.58rem;
+        font-weight: 900;
         letter-spacing: 0;
+        color: #e3edf9;
+        text-shadow: 0 0 0.4px currentColor;
     }
 
     .checkin-gauge-dial {
