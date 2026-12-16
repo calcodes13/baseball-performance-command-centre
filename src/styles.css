@@ -342,18 +342,82 @@ details summary {
     margin-bottom: 18px;
 }
 
+/* ==========================================
+   SPRINT 11.2D
+   EXERCISE METADATA PILLS
+========================================== */
+
 .exercise-meta {
-    color: #d4af37;
-
-    font-size: 0.8rem;
-
-    font-weight: 700;
-
-    text-transform: uppercase;
-
-    letter-spacing: 0.08em;
-
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 9px;
     margin-top: 18px;
+}
+
+/* SHARED PILL STRUCTURE */
+
+.exercise-meta-pill {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: 6px;
+
+    max-width: 100%;
+    box-sizing: border-box;
+
+    padding: 9px 12px;
+    border-radius: 999px;
+
+    background: #13213a;
+    border: 1px solid #49617d;
+
+    font-size: 0.75rem;
+    line-height: 1.25;
+}
+
+/* MUTED LABELS */
+
+.exercise-meta-label {
+    color: #b6c8dd;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+/* PRIMARY VALUES */
+
+.exercise-meta-value {
+    color: #ffffff;
+    font-size: 0.875rem;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+/* INDEPENDENT TARGET UNIT */
+
+.exercise-meta-unit {
+    color: #ffffff;
+    font-size: 0.875rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+/* TARGET PILL */
+
+.exercise-target-pill {
+    background: #13213a;
+    border-color: #49617d;
+}
+
+/* DURATION PILL */
+
+.exercise-duration-pill {
+    background: rgba(32, 217, 194, 0.08);
+    border-color: rgba(32, 217, 194, 0.4);
+}
+
+.exercise-duration-pill .exercise-meta-value {
+    color: #20d9c2;
 }
 
 .exercise-data {
@@ -1937,4 +2001,191 @@ button {
     .checkin-hero-readiness {
         margin-bottom: 18px;
     }
+}
+
+/* ==========================================
+   SPRINT 11.2B
+   WORKOUT MISSION BRIEF
+========================================== */
+
+.workout-hero {
+    --performance-cherry: #ff285f;
+    --electric-teal: #20d9c2;
+
+    background:
+        linear-gradient(135deg,
+            #14284a 0%,
+            #101d34 100%);
+
+    border: 1px solid #2b4f7a;
+    border-radius: 16px;
+
+    padding: 28px;
+    margin-bottom: 24px;
+
+    box-shadow:
+        0 8px 24px rgba(0, 0, 0, 0.25);
+}
+
+/* MISSION HEADING */
+
+.workout-hero-header {
+    margin-bottom: 22px;
+}
+
+.workout-hero-label {
+    color: #8ea3c2;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    margin-bottom: 10px;
+}
+
+.workout-hero-title {
+    color: #ffffff;
+    font-size: 2rem;
+    font-weight: 800;
+    line-height: 1.15;
+    margin: 0;
+}
+
+/* FOCUS PILLS */
+
+.workout-hero-focus {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 22px;
+}
+
+.workout-hero-focus[hidden] {
+    display: none;
+}
+
+.workout-focus-pill {
+    display: inline-flex;
+    align-items: center;
+
+    padding: 7px 12px;
+    border-radius: 999px;
+
+    background: rgba(32, 217, 194, 0.08);
+    border: 1px solid rgba(32, 217, 194, 0.35);
+
+    color: var(--electric-teal);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+}
+
+/* SESSION METRICS */
+
+.workout-hero-metrics {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.workout-hero-metric {
+    background: #13213a;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 10px;
+
+    padding: 10px 14px;
+
+    color: #ffffff;
+    font-size: 0.95rem;
+    font-weight: 700;
+}
+
+/* MISSION DESCRIPTION */
+
+.workout-hero-description {
+    color: #c7d3e3;
+    font-size: 0.95rem;
+    line-height: 1.5;
+    margin: 0 0 24px;
+    max-width: 640px;
+}
+
+/* PRIMARY ACTION */
+
+.workout-hero-action {
+    display: block;
+    width: 100%;
+    min-height: 48px;
+    margin: 0;
+
+    background: var(--performance-cherry);
+    border: 1px solid var(--performance-cherry);
+    border-radius: 10px;
+
+    color: #ffffff;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.workout-hero-action:disabled {
+    opacity: 0.55;
+    cursor: default;
+    transform: none;
+    box-shadow: none;
+}
+
+/* MOBILE SCALING */
+
+@media (max-width: 768px) {
+
+    .workout-hero {
+        padding: 20px 16px;
+        margin-bottom: 20px;
+    }
+
+    .workout-hero-header {
+        margin-bottom: 18px;
+    }
+
+    .workout-hero-label {
+        font-size: 0.7rem;
+        margin-bottom: 8px;
+    }
+
+    .workout-hero-title {
+        font-size: 1.5rem;
+    }
+
+    .workout-hero-focus {
+        gap: 6px;
+        margin-bottom: 18px;
+    }
+
+    .workout-focus-pill {
+        padding: 6px 10px;
+        font-size: 0.7rem;
+    }
+
+    .workout-hero-metrics {
+        gap: 8px;
+    }
+
+    .workout-hero-metric {
+        padding: 9px 12px;
+        font-size: 0.85rem;
+    }
+
+    .workout-hero-description {
+        font-size: 0.85rem;
+        margin-bottom: 20px;
+    }
+}
+
+/* ==========================================
+   SPRINT 11.2C
+   HIDE EMPTY WORKOUT METRICS
+========================================== */
+
+.workout-hero-metric:empty {
+    display: none;
 }

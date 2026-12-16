@@ -413,6 +413,276 @@ const ex = {
 
 };
 
+// ============================================
+// SPRINT 11.2D
+// WORKOUT DURATION ESTIMATION ENGINE
+// ============================================
+
+// Provisional estimation assumptions.
+// These values estimate duration only.
+// They do not prescribe training tempo or rest.
+
+const durationProfiles = {
+    strength: {
+        secondsPerRep: 4,
+        restSeconds: 120
+    },
+
+    controlled: {
+        secondsPerRep: 5,
+        restSeconds: 120
+    },
+
+    accessory: {
+        secondsPerRep: 4,
+        restSeconds: 90
+    },
+
+    explosive: {
+        secondsPerRep: 2,
+        restSeconds: 180
+    },
+
+    core: {
+        secondsPerRep: 4,
+        restSeconds: 60
+    }
+};
+
+// Explicit exercise classifications.
+
+const exerciseDurationMetadata = {
+    broad_jumps: { category: "explosive" },
+    skater_bounds: {
+        category: "explosive",
+        unilateral: true
+    },
+
+    bulgarian_split_squat: {
+        category: "strength",
+        unilateral: true
+    },
+
+    reverse_lunge: {
+        category: "strength",
+        unilateral: true
+    },
+
+    single_leg_rdl: {
+        category: "controlled",
+        unilateral: true
+    },
+
+    step_ups: {
+        category: "strength",
+        unilateral: true
+    },
+
+    dead_bug: { category: "core" },
+    pallof_press: { category: "core" },
+
+    pullups: { category: "strength" },
+    chinups: { category: "strength" },
+    band_rows: { category: "accessory" },
+    pushups: { category: "strength" },
+    pike_pushups: { category: "strength" },
+
+    face_pulls: { category: "accessory" },
+    external_rotations: { category: "accessory" },
+    pull_aparts: { category: "accessory" },
+    ytw: { category: "accessory" },
+
+    wrist_extension: { category: "accessory" },
+    wrist_flexion: { category: "accessory" },
+    pronation: { category: "accessory" },
+    supination: { category: "accessory" },
+
+    lateral_shuffle: { category: "explosive" },
+    drop_step: { category: "explosive" },
+    crossover: { category: "explosive" },
+    rotation_punch: { category: "explosive" },
+    woodchops: { category: "core" },
+
+    // Timed exercises:
+    // workSeconds represents estimated work per set.
+
+    side_plank: {
+        workSeconds: 60,
+        restSeconds: 60
+    },
+
+    sprint10: {
+        workSeconds: 10,
+        restSeconds: 180
+    },
+
+    sprint20: {
+        workSeconds: 15,
+        restSeconds: 180
+    },
+
+    sprint30: {
+        workSeconds: 20,
+        restSeconds: 180
+    },
+
+    shuttle_5105: {
+        workSeconds: 20,
+        restSeconds: 180
+    },
+
+    anti_rotation: {
+        workSeconds: 60,
+        restSeconds: 60
+    },
+
+    // Activity estimates:
+    // Fixed provisional durations in seconds.
+
+    conditioning: {
+        fixedSeconds: 900
+    },
+
+    mobility: {
+        fixedSeconds: 600
+    },
+
+    shoulder_rehab: {
+        fixedSeconds: 600
+    },
+
+    baseball_movement: {
+        fixedSeconds: 900
+    }
+};
+
+// ============================================
+// ESTIMATE ONE EXERCISE
+// ============================================
+
+function estimateExerciseSeconds(exercise) {
+
+    const metadata =
+        exerciseDurationMetadata[exercise.id];
+
+    if (!metadata) {
+        return null;
+    }
+
+    const sets = Math.max(
+        1,
+        Number(exercise.sets) || 1
+    );
+
+    if (metadata.fixedSeconds !== undefined) {
+        return metadata.fixedSeconds;
+    }
+
+    if (metadata.workSeconds !== undefined) {
+
+        const workTime =
+            sets * metadata.workSeconds;
+
+        const restTime =
+            Math.max(0, sets - 1) *
+            metadata.restSeconds;
+
+        return workTime + restTime;
+    }
+
+    const profile =
+        durationProfiles[metadata.category];
+
+    if (!profile) {
+        return null;
+    }
+
+    const repsPerSet = 8;
+
+    const totalReps =
+        repsPerSet *
+        (metadata.unilateral ? 2 : 1);
+
+    const workTime =
+        sets *
+        totalReps *
+        profile.secondsPerRep;
+
+    const restTime =
+        Math.max(0, sets - 1) *
+        profile.restSeconds;
+
+    return workTime + restTime;
+}
+
+// ============================================
+// ESTIMATE COMPLETE WORKOUT
+// ============================================
+
+function estimateWorkoutSeconds(exercises) {
+
+    if (!exercises || exercises.length === 0) {
+        return null;
+    }
+
+    let totalSeconds = 0;
+
+    for (const exercise of exercises) {
+
+        const estimate =
+            estimateExerciseSeconds(exercise);
+
+        if (estimate === null) {
+            return null;
+        }
+
+        totalSeconds += estimate;
+    }
+
+    // One minute between consecutive exercises.
+    // No transition is added after the final exercise.
+
+    const transitionSeconds =
+        Math.max(0, exercises.length - 1) * 60;
+
+    return totalSeconds + transitionSeconds;
+}
+
+// ============================================
+// FORMAT APPROXIMATE DURATION
+// ============================================
+
+function formatEstimatedDuration(seconds) {
+
+    if (
+        !Number.isFinite(seconds) ||
+        seconds < 0
+    ) {
+        return "Estimate unavailable";
+    }
+
+    const totalMinutes =
+        Math.max(1, Math.ceil(seconds / 60));
+
+    if (totalMinutes < 60) {
+        return `~${totalMinutes} min`;
+    }
+
+    const roundedMinutes =
+        Math.round(totalMinutes / 5) * 5;
+
+    const hours =
+        Math.floor(roundedMinutes / 60);
+
+    const minutes =
+        roundedMinutes % 60;
+
+    if (minutes === 0) {
+        return `~${hours} hr`;
+    }
+
+    return `~${hours} hr ${minutes} min`;
+}
 
 // ============================================
 // TAB NAVIGATION
@@ -492,9 +762,39 @@ async function build() {
             ${exercise.instructions}
         </div>
 
-        <div class="exercise-meta">
-            Target Sets: ${exercise.sets}
-        </div>
+       <div class="exercise-meta">
+
+    <div class="exercise-meta-pill exercise-target-pill">
+
+        <span class="exercise-meta-label">
+            TARGET
+        </span>
+
+        <span class="exercise-meta-value">
+            ${exercise.targetValue ?? exercise.sets}
+        </span>
+
+        <span class="exercise-meta-unit">
+            ${exercise.targetUnit ?? "sets"}
+        </span>
+
+    </div>
+
+    <div class="exercise-meta-pill exercise-duration-pill">
+
+        <span class="exercise-meta-label">
+            DURATION
+        </span>
+
+        <span class="exercise-meta-value">
+            ${formatEstimatedDuration(
+                estimateExerciseSeconds(exercise)
+            )}
+        </span>
+
+    </div>
+
+</div>
 
     </div>
 
@@ -559,8 +859,179 @@ async function build() {
         });
 
         workoutContainer.appendChild(daySection);
-
     });
+
+    // ============================================
+    // SPRINT 11.2C
+    // DYNAMIC WORKOUT MISSION BRIEF
+    // ============================================
+
+    const today =
+        new Date()
+            .toLocaleDateString(
+                "en-CA",
+                { weekday: "long" }
+            )
+            .toLowerCase();
+
+    const workoutMissions = {
+        monday: {
+            title: "LOWER BODY DEVELOPMENT",
+            focus: [
+                "Power",
+                "Stability",
+                "Movement Quality"
+            ],
+            description:
+                "Develop explosive lower-body power, balance and athletic movement quality."
+        },
+
+        tuesday: {
+            title: "UPPER BODY DEVELOPMENT",
+            focus: [
+                "Strength",
+                "Stability",
+                "Arm Care"
+            ],
+            description:
+                "Develop upper-body strength while supporting shoulder and forearm health."
+        },
+
+        thursday: {
+            title: "CONDITIONING & RECOVERY",
+            focus: [
+                "Conditioning",
+                "Mobility",
+                "Recovery"
+            ],
+            description:
+                "Build conditioning capacity while maintaining mobility and recovery."
+        },
+
+        saturday: {
+            title: "SPEED DEVELOPMENT",
+            focus: [
+                "Acceleration",
+                "Agility",
+                "Baseball Movement"
+            ],
+            description:
+                "Develop acceleration, change of direction and baseball-specific movement."
+        }
+    };
+
+    const mission =
+        workoutMissions[today];
+
+    const scheduledExercises =
+        ex[today] || [];
+
+    const heroTitle =
+        document.getElementById(
+            "workoutHeroTitle"
+        );
+
+    const heroFocus =
+        document.getElementById(
+            "workoutHeroFocus"
+        );
+
+    const heroCount =
+        document.getElementById(
+            "workoutHeroCount"
+        );
+
+    const heroDuration =
+        document.getElementById(
+            "workoutHeroDuration"
+        );
+
+    const heroDescription =
+        document.getElementById(
+            "workoutHeroDescription"
+        );
+
+    if (mission) {
+
+        if (heroTitle) {
+            heroTitle.textContent =
+                mission.title;
+        }
+
+        if (heroFocus) {
+
+            heroFocus.replaceChildren();
+
+            mission.focus.forEach(
+                focusArea => {
+
+                    const pill =
+                        document.createElement(
+                            "span"
+                        );
+
+                    pill.className =
+                        "workout-focus-pill";
+
+                    pill.textContent =
+                        focusArea;
+
+                    heroFocus.appendChild(
+                        pill
+                    );
+                }
+            );
+
+            heroFocus.hidden = false;
+        }
+
+        if (heroCount) {
+            heroCount.textContent =
+                `${scheduledExercises.length} Exercises`;
+        }
+
+        if (heroDuration) {
+            const estimatedSeconds =
+                estimateWorkoutSeconds(
+                    scheduledExercises
+                );
+
+            heroDuration.textContent =
+                formatEstimatedDuration(
+                    estimatedSeconds
+                );
+        }
+
+        if (heroDescription) {
+            heroDescription.textContent =
+                mission.description;
+        }
+
+    } else {
+
+        if (heroTitle) {
+            heroTitle.textContent =
+                "NO SCHEDULED TRAINING";
+        }
+
+        if (heroFocus) {
+            heroFocus.replaceChildren();
+            heroFocus.hidden = true;
+        }
+
+        if (heroCount) {
+            heroCount.textContent = "";
+        }
+
+        if (heroDuration) {
+            heroDuration.textContent = "";
+        }
+
+        if (heroDescription) {
+            heroDescription.textContent =
+                "No workout is scheduled today. You can still access any workout below.";
+        }
+    }
 
     await load();
 
