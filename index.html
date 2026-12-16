@@ -330,12 +330,104 @@
         <!-- ===================================== -->
         <!-- WEEKLY CHECK-IN -->
         <!-- ===================================== -->
-
         <section id="checkin" class="tab">
 
-            <h2>
-                Weekly Check-In
-            </h2>
+            <!-- =====================================
+         SPRINT 11.1 CHECK-IN HERO
+    ===================================== -->
+
+            <div class="checkin-hero">
+
+                <div class="checkin-hero-header">
+                    <div class="checkin-hero-title">
+                        PHYSICAL STATUS
+                    </div>
+
+                    <div class="checkin-hero-subtitle">
+                        Weekly Check-In
+                    </div>
+                </div>
+
+                <!-- =====================================
+             PERFORMANCE GAUGE CLUSTER
+        ===================================== -->
+
+                <div class="checkin-gauge-cluster">
+
+                    <div class="checkin-gauge">
+                        <div class="checkin-gauge-label">
+                            SLEEP
+                        </div>
+
+                        <div class="checkin-gauge-dial" id="sleepGaugeDial"></div>
+
+                        <div class="checkin-gauge-value" id="sleepGaugeValue">
+                            5 / 10
+                        </div>
+                    </div>
+
+                    <div class="checkin-gauge">
+                        <div class="checkin-gauge-label">
+                            ENERGY
+                        </div>
+
+                        <div class="checkin-gauge-dial" id="energyGaugeDial"></div>
+
+                        <div class="checkin-gauge-value" id="energyGaugeValue">
+                            5 / 10
+                        </div>
+                    </div>
+
+                    <div class="checkin-gauge">
+                        <div class="checkin-gauge-label">
+                            SHOULDER
+                        </div>
+
+                        <div class="checkin-gauge-dial" id="shoulderGaugeDial"></div>
+
+                        <div class="checkin-gauge-value" id="shoulderGaugeValue">
+                            0 / 10
+                        </div>
+                    </div>
+
+                    <div class="checkin-gauge">
+                        <div class="checkin-gauge-label">
+                            FOREARM
+                        </div>
+
+                        <div class="checkin-gauge-dial" id="forearmGaugeDial"></div>
+
+                        <div class="checkin-gauge-value" id="forearmGaugeValue">
+                            0 / 10
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- =====================================
+             SUPPORTING READINESS
+        ===================================== -->
+
+                <div class="checkin-hero-readiness">
+                    Readiness:
+                    <span id="checkinHeroReadiness">
+                        0%
+                    </span>
+                </div>
+
+                <!-- =====================================
+             PRIMARY ACTION
+        ===================================== -->
+
+                <button type="button" id="beginCheckinButton" class="checkin-hero-action">
+                    Begin Check-In
+                </button>
+
+            </div>
+
+            <!-- =====================================
+         EXISTING CHECK-IN FORM
+    ===================================== -->
 
             <input id="weight" placeholder="Weight">
 

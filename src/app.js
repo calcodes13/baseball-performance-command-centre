@@ -944,6 +944,141 @@ function update() {
             )
         );
 
+    // ============================================
+    // SPRINT 11.1C
+    // CHECK-IN LIVE TELEMETRY
+    // ============================================
+
+    const gaugeColours = {
+        green: "#7fc97f",
+        yellow: "#d4af37",
+        orange: "#ff9e57",
+        red: "#dc4444"
+    };
+
+    function getGaugeColour(value, isPain) {
+
+        if (isPain) {
+
+            if (value <= 3) {
+                return gaugeColours.green;
+            }
+
+            if (value <= 5) {
+                return gaugeColours.yellow;
+            }
+
+            if (value <= 7) {
+                return gaugeColours.orange;
+            }
+
+            return gaugeColours.red;
+        }
+
+        if (value <= 3) {
+            return gaugeColours.red;
+        }
+
+        if (value <= 5) {
+            return gaugeColours.orange;
+        }
+
+        if (value <= 7) {
+            return gaugeColours.yellow;
+        }
+
+        return gaugeColours.green;
+    }
+
+    function updateCheckinGauge(id, value, isPain) {
+
+        const gaugeValue =
+            document.getElementById(
+                `${id}GaugeValue`
+            );
+
+        const gaugeDial =
+            document.getElementById(
+                `${id}GaugeDial`
+            );
+
+        const safeValue =
+            Math.max(
+                0,
+                Math.min(10, Number(value) || 0)
+            );
+
+        if (gaugeValue) {
+            gaugeValue.textContent =
+                `${safeValue} / 10`;
+        }
+
+        if (gaugeDial) {
+
+            const colour =
+                getGaugeColour(
+                    safeValue,
+                    isPain
+                );
+
+            gaugeDial.style.setProperty(
+                "--gauge-progress",
+                `${safeValue * 10}%`
+            );
+
+            gaugeDial.style.setProperty(
+                "--gauge-colour",
+                colour
+            );
+        }
+    }
+
+    // ============================================
+    // UPDATE ALL CHECK-IN GAUGES
+    // ============================================
+
+    updateCheckinGauge(
+        "sleep",
+        sleep,
+        false
+    );
+
+    updateCheckinGauge(
+        "energy",
+        energy,
+        false
+    );
+
+    updateCheckinGauge(
+        "shoulder",
+        shoulder,
+        true
+    );
+
+    updateCheckinGauge(
+        "forearm",
+        forearm,
+        true
+    );
+
+    // ============================================
+    // SUPPORTING READINESS DISPLAY
+    // ============================================
+
+    const checkinHeroReadiness =
+        document.getElementById(
+            "checkinHeroReadiness"
+        );
+
+    if (checkinHeroReadiness) {
+        checkinHeroReadiness.textContent =
+            `${readiness}%`;
+    }
+
+    // ============================================
+    // EXISTING DASHBOARD LOGIC CONTINUES
+    // ============================================
+
     const dayOfWeek =
         new Date()
             .toLocaleDateString(

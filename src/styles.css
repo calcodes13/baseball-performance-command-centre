@@ -1702,3 +1702,234 @@ button {
     margin-left: 6px;
 
 }
+
+/* ==========================================
+   SPRINT 11.1
+   CHECK-IN PERFORMANCE GAUGE CLUSTER
+========================================== */
+
+.checkin-hero {
+    --cherry-pink: #ff285f;
+    --electric-teal: #20d9c2;
+
+    background:
+        linear-gradient(135deg,
+            #14284a 0%,
+            #101d34 100%);
+
+    border: 1px solid #2b4f7a;
+    border-radius: 16px;
+
+    padding: 28px;
+    margin-bottom: 28px;
+
+    box-shadow:
+        0 8px 24px rgba(0, 0, 0, 0.25);
+}
+
+/* ==========================================
+   HERO HEADER
+========================================== */
+
+.checkin-hero-header {
+    text-align: center;
+    margin-bottom: 24px;
+}
+
+.checkin-hero-title {
+    color: #ffffff;
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+}
+
+.checkin-hero-subtitle {
+    color: #8ea3c2;
+    font-size: 0.85rem;
+    margin-top: 6px;
+}
+
+/* ==========================================
+   GAUGE CLUSTER
+========================================== */
+
+.checkin-gauge-cluster {
+    display: grid;
+
+    grid-template-columns:
+        repeat(4, minmax(0, 1fr));
+
+    gap: 14px;
+    margin-bottom: 24px;
+}
+
+/* ==========================================
+   INDIVIDUAL GAUGES
+========================================== */
+
+.checkin-gauge {
+    min-width: 0;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    background: #13213a;
+
+    border:
+        1px solid rgba(255, 255, 255, 0.08);
+
+    border-radius: 12px;
+
+    padding: 16px 8px;
+
+    text-align: center;
+}
+
+.checkin-gauge-label {
+    color: #aeb8c7;
+
+    font-size: 0.75rem;
+    font-weight: 700;
+
+    letter-spacing: 0.06em;
+
+    margin-bottom: 12px;
+}
+
+/* ==========================================
+   TELEMETRY DIALS
+========================================== */
+
+.checkin-gauge-dial {
+    --gauge-progress: 0%;
+    --gauge-colour: var(--electric-teal);
+
+    width: 62px;
+    height: 62px;
+
+    max-width: 100%;
+    aspect-ratio: 1;
+
+    border-radius: 50%;
+
+    background:
+        conic-gradient(var(--gauge-colour) 0% var(--gauge-progress),
+
+            #253854 var(--gauge-progress) 100%);
+
+    mask:
+        radial-gradient(farthest-side,
+            transparent 72%,
+            black 74%);
+
+    -webkit-mask:
+        radial-gradient(farthest-side,
+            transparent 72%,
+            black 74%);
+
+    margin-bottom: 12px;
+}
+
+.checkin-gauge:nth-child(2) .checkin-gauge-dial {
+    --gauge-colour: var(--cherry-pink);
+}
+
+.checkin-gauge-value {
+    color: #ffffff;
+
+    font-size: 1.1rem;
+    font-weight: 700;
+}
+
+/* ==========================================
+   SUPPORTING READINESS
+========================================== */
+
+.checkin-hero-readiness {
+    text-align: center;
+
+    color: #8ea3c2;
+
+    font-size: 0.9rem;
+
+    margin-bottom: 22px;
+}
+
+#checkinHeroReadiness {
+    color: #ffffff;
+    font-weight: 700;
+    margin-left: 6px;
+}
+
+/* ==========================================
+   PRIMARY ACTION
+========================================== */
+
+.checkin-hero-action {
+    display: block;
+
+    width: 100%;
+    min-height: 48px;
+
+    margin: 0;
+
+    background: var(--cherry-pink);
+
+    border: 1px solid var(--cherry-pink);
+    border-radius: 10px;
+
+    color: #ffffff;
+
+    font-size: 1rem;
+    font-weight: 700;
+
+    cursor: pointer;
+}
+
+/* ==========================================
+   MOBILE RESPONSIVENESS
+========================================== */
+
+@media (max-width: 768px) {
+
+    .checkin-hero {
+        padding: 18px 12px;
+        margin-bottom: 20px;
+    }
+
+    .checkin-hero-header {
+        margin-bottom: 18px;
+    }
+
+    .checkin-hero-title {
+        font-size: 1.2rem;
+    }
+
+    .checkin-gauge-cluster {
+        gap: 6px;
+        margin-bottom: 18px;
+    }
+
+    .checkin-gauge {
+        padding: 12px 3px;
+    }
+
+    .checkin-gauge-label {
+        font-size: 0.58rem;
+        letter-spacing: 0;
+    }
+
+    .checkin-gauge-dial {
+        width: 46px;
+        height: 46px;
+    }
+
+    .checkin-gauge-value {
+        font-size: 0.85rem;
+    }
+
+    .checkin-hero-readiness {
+        margin-bottom: 18px;
+    }
+}
