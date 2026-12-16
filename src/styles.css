@@ -140,14 +140,21 @@ textarea {
    VISUAL HIERARCHY
 ========================================== */
 
-/* Workout Day Headers */
+/* ==========================================
+   SPRINT 11.2E
+   WORKOUT DAY HEADERS
+========================================== */
 
-details summary {
-    color: #d4af37;
+#workouts>details>summary {
+    color: #20d9c2;
     font-size: 1.2rem;
     font-weight: 700;
     cursor: pointer;
     padding: 10px 0;
+}
+
+#workouts>details>summary::marker {
+    color: #ff285f;
 }
 
 

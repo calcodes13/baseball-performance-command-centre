@@ -1033,6 +1033,69 @@ async function build() {
         }
     }
 
+    // ============================================
+    // SPRINT 11.2E
+    // START WORKOUT BEHAVIOUR
+    // ============================================
+
+    const startWorkoutButton =
+        document.getElementById(
+            "startWorkoutButton"
+        );
+
+    const todayWorkoutSection =
+        Array.from(workoutContainer.children)
+            .find(section => {
+
+                if (section.tagName !== "DETAILS") {
+                    return false;
+                }
+
+                const summary =
+                    section.querySelector(
+                        ":scope > summary"
+                    );
+
+                return (
+                    summary?.textContent
+                        .trim()
+                        .toLowerCase() === today
+                );
+            });
+
+    if (startWorkoutButton) {
+
+        // Only enable the button when today's
+        // scheduled workout exists.
+
+        startWorkoutButton.disabled =
+            !todayWorkoutSection;
+
+        startWorkoutButton.addEventListener(
+            "click",
+            () => {
+
+                if (!todayWorkoutSection) {
+                    return;
+                }
+
+                // Expand today's workout.
+                todayWorkoutSection.open = true;
+
+                // Scroll to its heading.
+                todayWorkoutSection.scrollIntoView({
+                    behavior: "smooth",
+                    block: "start"
+                });
+
+            }
+        );
+    }
+
+    // ============================================
+    // EXISTING DATA LOADING AND SAVING
+    // ============================================
+
     await load();
 
     document
