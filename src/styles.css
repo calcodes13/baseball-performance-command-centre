@@ -1599,9 +1599,21 @@ button {
         display: none;
     }
 
+    /* RESERVE SPACE FOR FIXED NAVIGATION */
+
+    #dashboardShell {
+        padding-bottom:
+            calc(84px + env(safe-area-inset-bottom, 0px));
+    }
+
+    /* PERSISTENT VIEWPORT-LOCKED NAVIGATION */
+
     .mobile-nav {
-        position: sticky;
+        position: fixed;
+
         bottom: 0;
+        left: 0;
+        right: 0;
 
         display: grid;
         grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -1612,7 +1624,8 @@ button {
         width: 100%;
         box-sizing: border-box;
 
-        padding: 8px 6px;
+        padding:
+            8px 6px calc(8px + env(safe-area-inset-bottom, 0px));
 
         background: #0b1d36;
 
@@ -1695,6 +1708,72 @@ button {
         outline: 2px solid #20d9c2;
         outline-offset: -3px;
     }
+}
+
+/* ==========================================
+   SPRINT 12.2B
+   MOBILE NAVIGATION ACTIVE STATE
+   AND STRUCTURAL DIVIDER
+========================================== */
+
+@media (max-width: 768px) {
+
+    /* SUBTLY BACKLIT ELECTRIC TEAL DIVIDER */
+
+    .mobile-nav {
+        border-top: 1px solid rgba(32, 217, 194, 0.55);
+
+        box-shadow:
+            0 -2px 8px rgba(32, 217, 194, 0.10),
+            0 -1px 2px rgba(32, 217, 194, 0.08);
+    }
+
+    /* INDICATOR POSITIONING */
+
+    .mobile-nav .mobile-nav-item {
+        position: relative;
+    }
+
+    /* ACTIVE ICON */
+
+    .mobile-nav .mobile-nav-item.is-active .mobile-nav-icon,
+    .mobile-nav .mobile-nav-item[aria-current="page"] .mobile-nav-icon {
+        color: #ff285f;
+    }
+
+    /* ACTIVE LABEL */
+
+    .mobile-nav .mobile-nav-item.is-active .mobile-nav-label,
+    .mobile-nav .mobile-nav-item[aria-current="page"] .mobile-nav-label {
+        color: #ffffff;
+        font-weight: 700;
+    }
+
+    /* INDIVIDUAL ACTIVE INDICATOR */
+
+    .mobile-nav .mobile-nav-item.is-active::before,
+    .mobile-nav .mobile-nav-item[aria-current="page"]::before {
+        content: "";
+
+        position: absolute;
+
+        top: -8px;
+        left: 50%;
+
+        transform: translateX(-50%);
+
+        width: 55%;
+        height: 3px;
+
+        background: #ff285f;
+
+        border-radius: 999px;
+
+        box-shadow: none;
+
+        pointer-events: none;
+    }
+
 }
 
 /* ==========================================

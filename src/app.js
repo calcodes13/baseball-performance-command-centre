@@ -685,18 +685,64 @@ function formatEstimatedDuration(seconds) {
 }
 
 // ============================================
-// TAB NAVIGATION
+// SPRINT 12.2B
+// TAB NAVIGATION AND ACTIVE-STATE SYNCHRONISATION
 // ============================================
 
 function showTab(id) {
 
-    document
-        .querySelectorAll(".tab")
-        .forEach(tab => tab.classList.remove("active"));
+    const targetTab =
+        document.getElementById(id);
+
+    if (!targetTab) {
+        console.warn(
+            "Navigation target not found:",
+            id
+        );
+        return;
+    }
+
+    // ========================================
+    // EXISTING CONTENT NAVIGATION
+    // ========================================
 
     document
-        .getElementById(id)
-        .classList.add("active");
+        .querySelectorAll(".tab")
+        .forEach(tab => {
+            tab.classList.remove("active");
+        });
+
+    targetTab.classList.add("active");
+
+    // ========================================
+    // BOTTOM NAVIGATION ACTIVE STATE
+    // ========================================
+
+    document
+        .querySelectorAll(".mobile-nav-item")
+        .forEach(button => {
+
+            const isActive =
+                button.dataset.tab === id;
+
+            button.classList.toggle(
+                "is-active",
+                isActive
+            );
+
+            if (isActive) {
+                button.setAttribute(
+                    "aria-current",
+                    "page"
+                );
+            } else {
+                button.removeAttribute(
+                    "aria-current"
+                );
+            }
+
+        });
+
 }
 
 window.showTab = showTab;
