@@ -740,11 +740,15 @@ function showTab(id) {
                     "aria-current"
                 );
             }
-
         });
 
+    // Return to the top when changing tabs.
+    window.scrollTo({
+        top: 0,
+        left: 0,
+        behavior: "instant"
+    });
 }
-
 window.showTab = showTab;
 
 window.generateReport =
