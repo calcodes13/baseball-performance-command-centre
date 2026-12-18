@@ -1255,6 +1255,55 @@ button {
 }
 
 /* ==========================================
+   READY WORDMARK
+   SPRINT 13.3A
+========================================== */
+
+.ready-wordmark {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.23em;
+    white-space: nowrap;
+
+    color: #ffffff;
+    font-family: "READY Interface", Arial, sans-serif;
+    font-size: 1.5rem;
+    font-weight: 700;
+    font-style: italic;
+    line-height: 1;
+}
+
+.ready-wordmark-slashes {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.10em;
+    height: 0.8em;
+    flex-shrink: 0;
+}
+
+.ready-slash {
+    display: block;
+    width: 0.155em;
+    height: 1.02em;
+    transform: skew(-18deg);
+}
+
+.ready-slash-cherry {
+    background: #ff285f;
+}
+
+.ready-slash-teal {
+    background: #20d9c2;
+}
+
+.ready-wordmark-text {
+    display: inline-block;
+    letter-spacing: -0.075em;
+    transform: skew(-5deg);
+    padding-right: 0.1em;
+}
+
+/* ==========================================
    BPCC BRANDING
 ========================================== */
 
@@ -1823,6 +1872,7 @@ button {
 }
 
 .account-status {
+    font-family: Arial, sans-serif;
     font-size: 2rem;
     font-weight: 700;
     cursor: pointer;
