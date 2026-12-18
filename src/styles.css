@@ -1,12 +1,33 @@
 /* ==========================================
+   READY FONT SYSTEM
+========================================== */
+
+@font-face {
+    font-family: "READY Interface";
+    src: url("./assets/fonts/DejaVuSansCondensed-Regular.woff2") format("woff2");
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "READY Interface";
+    src: url("./assets/fonts/DejaVuSansCondensed-Bold.woff2") format("woff2");
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+}
+
+/* ==========================================
    GLOBAL STYLES
 ========================================== */
+
 
 body {
     margin: 0;
     background: #0b1320;
     color: #ffffff;
-    font-family: Arial, sans-serif;
+    font-family: "READY Interface", Arial, sans-serif;
 }
 
 
