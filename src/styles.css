@@ -1534,6 +1534,212 @@ button {
 }
 
 /* ==========================================
+   SPRINT 13.4B
+   READY WELCOME SCREEN
+========================================== */
+
+#welcomeScreen {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background:
+        radial-gradient(ellipse at 85% 92%,
+            rgba(14, 90, 99, 0.24),
+            transparent 42%),
+        radial-gradient(ellipse at 12% 8%,
+            rgba(76, 39, 94, 0.18),
+            transparent 38%),
+        linear-gradient(145deg,
+            #0b1b2e,
+            #0d2039 55%,
+            #091827);
+}
+
+/* Decorative diagonal treatments */
+
+#welcomeScreen::before,
+#welcomeScreen::after {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+    z-index: 0;
+}
+
+#welcomeScreen::before {
+    top: 0;
+    left: 0;
+    width: 38%;
+    height: 28%;
+
+    background: linear-gradient(135deg,
+            rgba(255, 40, 95, 0.35),
+            rgba(86, 35, 89, 0.12),
+            transparent);
+
+    clip-path: polygon(0 0,
+            100% 0,
+            0 100%);
+}
+
+#welcomeScreen::after {
+    right: 0;
+    bottom: 0;
+    width: 43%;
+    height: 34%;
+
+    background: linear-gradient(315deg,
+            rgba(32, 217, 194, 0.38),
+            rgba(14, 90, 99, 0.16),
+            transparent);
+
+    clip-path: polygon(100% 0,
+            100% 100%,
+            0 100%);
+}
+
+/* Welcome composition */
+
+#welcomeScreen .welcome-card {
+    position: relative;
+    z-index: 1;
+
+    width: 100%;
+    max-width: 520px;
+
+    background: transparent;
+    border: none;
+    box-shadow: none;
+}
+
+.welcome-identity {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    width: max-content;
+    max-width: 100%;
+    margin: 0 auto 38px;
+}
+
+/* Primary identity */
+
+.welcome-ready-wordmark {
+    font-size: clamp(2.5rem, 10vw, 4.5rem);
+    justify-content: center;
+}
+
+/* Subordinate tagline */
+
+.welcome-tagline {
+    width: 100%;
+    max-width: 100%;
+
+    margin-top: 22px;
+
+    color: #d4dfeb;
+    font-size: clamp(0.7rem, 2.5vw, 1rem);
+    font-weight: 400;
+    font-style: italic;
+
+    text-align: center;
+    white-space: nowrap;
+}
+
+/* Short teal signature divider */
+
+.welcome-brand-divider {
+    width: 76px;
+    height: 2px;
+    margin-top: 28px;
+
+    background: #20d9c2;
+    border-radius: 999px;
+}
+
+/* E2 refined angled sign-in button */
+
+#welcomeScreen #loginButton {
+    display: block;
+
+    width: fit-content;
+    max-width: 100%;
+    min-width: 0;
+    min-height: 52px;
+
+    margin: 0 auto;
+    padding: 14px 28px;
+
+    background: linear-gradient(135deg,
+            #ff326b,
+            #db1653);
+
+    border: none;
+    border-radius: 0;
+
+    clip-path: polygon(12px 0,
+            100% 0,
+            calc(100% - 12px) 100%,
+            0 100%);
+
+    color: #ffffff;
+    font-size: 1rem;
+    font-weight: 700;
+}
+
+/* Microsoft four-square icon */
+
+#welcomeScreen #loginButton::before {
+    content: "";
+    display: inline-block;
+
+    width: 17px;
+    height: 17px;
+    margin-right: 10px;
+
+    vertical-align: -3px;
+
+    background:
+        linear-gradient(#ffffff, #ffffff) left top / 7px 7px no-repeat,
+        linear-gradient(#ffffff, #ffffff) right top / 7px 7px no-repeat,
+        linear-gradient(#ffffff, #ffffff) left bottom / 7px 7px no-repeat,
+        linear-gradient(#ffffff, #ffffff) right bottom / 7px 7px no-repeat;
+}
+
+/* Version information */
+
+#welcomeScreen .welcome-version {
+    margin-top: 32px;
+    color: #aebed1;
+}
+
+/* Mobile refinement */
+
+@media (max-width: 768px) {
+
+    #welcomeScreen .welcome-card {
+        padding: 32px 12px;
+    }
+
+    .welcome-identity {
+        margin-bottom: 34px;
+    }
+
+    .welcome-ready-wordmark {
+        font-size: clamp(2.86rem, 14.3vw, 3.85rem);
+    }
+
+    .welcome-tagline {
+        margin-top: 20px;
+        font-size: clamp(0.75rem, 3.2vw, 0.95rem);
+    }
+
+    #welcomeScreen #loginButton {
+        padding: 14px 22px;
+        font-size: 0.95rem;
+    }
+}
+
+/* ==========================================
    DASHBOARD VISIBILITY
 ========================================== */
 
