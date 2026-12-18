@@ -2047,16 +2047,16 @@ button {
    READY NAVIGATION ICON COLOUR EXPERIMENT
 ========================================== */
 
-/* Inactive icons: Performance Cherry */
-.mobile-nav .mobile-nav-item .mobile-nav-icon {
-    color: #ff285f;
-}
+    /* Inactive icons: Performance Cherry */
+    .mobile-nav .mobile-nav-item .mobile-nav-icon {
+        color: #ff285f;
+    }
 
-/* Active icon: White */
-.mobile-nav .mobile-nav-item.is-active .mobile-nav-icon,
-.mobile-nav .mobile-nav-item[aria-current="page"] .mobile-nav-icon {
-    color: #ffffff;
-}
+    /* Active icon: White */
+    .mobile-nav .mobile-nav-item.is-active .mobile-nav-icon,
+    .mobile-nav .mobile-nav-item[aria-current="page"] .mobile-nav-icon {
+        color: #ffffff;
+    }
 
 
     /* ACTIVE LABEL */
@@ -2146,6 +2146,42 @@ button {
             255,
             255,
             0.08);
+}
+
+/* ==========================================
+   SPRINT 13.5B
+   CALCOM BRAND ATTRIBUTION
+========================================== */
+
+.footer-attribution {
+    color: #b6c8dd;
+    font-size: 0.85rem;
+    font-weight: 400;
+    letter-spacing: 0.02em;
+    line-height: 1.5;
+}
+
+.footer-brand {
+    display: inline-block;
+    color: #e3edf9;
+    font-weight: 700;
+    font-style: italic;
+    letter-spacing: -0.075em;
+    transform: skew(-5deg);
+    padding-right: 0.1em;
+}
+
+.footer-version {
+    margin-top: 6px;
+    color: #8ea3c2;
+    font-size: 0.75rem;
+    letter-spacing: 0.04em;
+}
+
+/* Preserve Welcome Screen spacing */
+
+.welcome-attribution {
+    margin-top: 32px;
 }
 
 /* ==========================================
