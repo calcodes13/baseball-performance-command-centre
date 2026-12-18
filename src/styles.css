@@ -1807,21 +1807,23 @@ button {
         display: grid;
         grid-template-columns:
             1fr auto 1fr;
-
         align-items: center;
-
         padding: 12px;
 
         background:
-            linear-gradient(90deg,
-                #0f1d34,
-                #13213a);
+            radial-gradient(ellipse at 85% 20%,
+                rgba(14, 90, 99, 0.30),
+                transparent 65%),
+            radial-gradient(ellipse at 10% 85%,
+                rgba(76, 39, 94, 0.19),
+                transparent 60%),
+            linear-gradient(105deg,
+                #0b1b2e,
+                #122a46 55%,
+                #102339);
 
         border-bottom:
-            1px solid rgba(255,
-                255,
-                255,
-                0.08);
+            1px solid rgba(255, 255, 255, 0.08);
     }
 
     .mobile-header-status {
@@ -1857,6 +1859,37 @@ button {
 
     .dashboard-header {
         display: none;
+    }
+}
+
+/* ==========================================
+   SPRINT 13.4C
+   D3 MOBILE HEADER GRADIENT EDGE
+========================================== */
+
+@media (max-width: 768px) {
+
+    .mobile-header {
+        position: relative;
+        border-bottom: none;
+    }
+
+    .mobile-header::after {
+        content: "";
+        position: absolute;
+
+        left: 0;
+        right: 0;
+        bottom: 0;
+
+        height: 2px;
+
+        background: linear-gradient(90deg,
+                #ff285f 0%,
+                #964a9b 48%,
+                #20d9c2 100%);
+
+        pointer-events: none;
     }
 }
 
