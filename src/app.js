@@ -2038,7 +2038,7 @@ function update() {
 function generateReport() {
 
     document.getElementById("report").value = `
-BASEBALL PERFORMANCE REPORT
+READY PERFORMANCE REPORT
 
 Weight: ${weight.value}
 
