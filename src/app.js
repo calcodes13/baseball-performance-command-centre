@@ -1561,13 +1561,16 @@ function update() {
         Number(document.getElementById("forearm").value) || 0;
 
     const readiness =
-        Math.max(
-            0,
-            Math.round(
-                (sleep + energy) * 5
-                - shoulder * 3
-                - forearm * 3
-                + 30
+        Math.min(
+            100,
+            Math.max(
+                0,
+                Math.round(
+                    (sleep + energy) * 5
+                    - shoulder * 3
+                    - forearm * 3
+                    + 30
+                )
             )
         );
 
