@@ -2074,7 +2074,7 @@ button {
         width: 55%;
         height: 3px;
 
-        background: #ff285f;
+        background: #ffffff;
 
         border-radius: 999px;
 
@@ -2084,6 +2084,43 @@ button {
     }
 
 }
+
+/* ==========================================
+   SPRINT 13.4D
+   D3 MOBILE NAVIGATION GRADIENT EDGE
+========================================== */
+
+@media (max-width: 768px) {
+
+    .mobile-nav {
+        border-top: none;
+        isolation: isolate;
+    }
+
+    .mobile-nav::after {
+        content: "";
+        position: absolute;
+
+        top: 0;
+        left: 0;
+        right: 0;
+
+        height: 2px;
+
+        background: linear-gradient(90deg,
+                #20d9c2 0%,
+                #964a9b 52%,
+                #ff285f 100%);
+
+        pointer-events: none;
+        z-index: 0;
+    }
+
+    .mobile-nav .mobile-nav-item {
+        z-index: 1;
+    }
+}
+
 
 /* ==========================================
    APPLICATION FOOTER
