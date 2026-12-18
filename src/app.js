@@ -908,6 +908,35 @@ async function build() {
 
         });
 
+        // ============================================
+        // SPRINT 13.6A
+        // BOTTOM-OF-DAY COLLAPSE CONTROL
+        // ============================================
+
+        const collapseButton =
+            document.createElement("button");
+
+        collapseButton.type = "button";
+        collapseButton.className =
+            "workout-day-collapse";
+
+        collapseButton.textContent =
+            "Collapse Day";
+
+        collapseButton.addEventListener(
+            "click",
+            () => {
+                daySection.open = false;
+
+                daySection.scrollIntoView({
+                    behavior: "smooth",
+                    block: "start"
+                });
+            }
+        );
+
+        daySection.appendChild(collapseButton);
+
         workoutContainer.appendChild(daySection);
     });
 
