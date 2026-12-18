@@ -477,6 +477,27 @@ details summary {
     white-space: nowrap;
 }
 
+/* ==========================================
+   SPRINT 13.7B
+   EXERCISE METADATA ICONS
+========================================== */
+
+.exercise-meta-icon {
+    display: block;
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    color: #20d9c2;
+}
+
+.exercise-duration-pill .exercise-meta-icon {
+    color: #20d9c2;
+}
+
+.exercise-target-pill .exercise-meta-icon {
+    color: #20d9c2;
+}
+
 /* TARGET PILL */
 
 .exercise-target-pill {
@@ -492,7 +513,7 @@ details summary {
 }
 
 .exercise-duration-pill .exercise-meta-value {
-    color: #20d9c2;
+    color: #ffffff;
 }
 
 .exercise-data {

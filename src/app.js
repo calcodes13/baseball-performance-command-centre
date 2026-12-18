@@ -814,35 +814,49 @@ async function build() {
 
        <div class="exercise-meta">
 
-    <div class="exercise-meta-pill exercise-target-pill">
-
-        <span class="exercise-meta-label">
-            TARGET
-        </span>
-
-        <span class="exercise-meta-value">
-            ${exercise.targetValue ?? exercise.sets}
-        </span>
-
-        <span class="exercise-meta-unit">
-            ${exercise.targetUnit ?? "sets"}
-        </span>
-
-    </div>
+   <div class="exercise-meta-pill exercise-target-pill">
+    <svg
+        class="exercise-meta-icon"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+    >
+        <path d="M12 2 3 7l9 5 9-5-9-5Z" />
+        <path d="m3 12 9 5 9-5" />
+        <path d="m3 17 9 5 9-5" />
+    </svg>
+    <span class="exercise-meta-value">
+        ${exercise.targetValue ?? exercise.sets}
+    </span>
+    <span class="exercise-meta-unit">
+        ${exercise.targetUnit ?? "sets"}
+    </span>
+</div>
 
     <div class="exercise-meta-pill exercise-duration-pill">
-
-        <span class="exercise-meta-label">
-            DURATION
-        </span>
-
-        <span class="exercise-meta-value">
-            ${formatEstimatedDuration(
+    <svg
+        class="exercise-meta-icon"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+    >
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 7v5l3 2" />
+    </svg>
+    <span class="exercise-meta-value">
+        ${formatEstimatedDuration(
                 estimateExerciseSeconds(exercise)
             )}
-        </span>
-
-    </div>
+    </span>
+</div>
 
 </div>
 
