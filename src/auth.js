@@ -118,6 +118,11 @@ export async function signIn() {
                 "none";
         }
 
+        // Restore Dashboard before revealing the application.
+        if (typeof window.showTab === "function") {
+            window.showTab("dash");
+        }
+
         if (dashboardShell) {
             dashboardShell.style.display =
                 "block";
