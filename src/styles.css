@@ -2043,12 +2043,21 @@ button {
         position: relative;
     }
 
-    /* ACTIVE ICON */
+    /* ==========================================
+   READY NAVIGATION ICON COLOUR EXPERIMENT
+========================================== */
 
-    .mobile-nav .mobile-nav-item.is-active .mobile-nav-icon,
-    .mobile-nav .mobile-nav-item[aria-current="page"] .mobile-nav-icon {
-        color: #ff285f;
-    }
+/* Inactive icons: Performance Cherry */
+.mobile-nav .mobile-nav-item .mobile-nav-icon {
+    color: #ff285f;
+}
+
+/* Active icon: White */
+.mobile-nav .mobile-nav-item.is-active .mobile-nav-icon,
+.mobile-nav .mobile-nav-item[aria-current="page"] .mobile-nav-icon {
+    color: #ffffff;
+}
+
 
     /* ACTIVE LABEL */
 
