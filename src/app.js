@@ -1543,9 +1543,129 @@ function evaluateTrainingState(context) {
 
 
 // ============================================
-// DASHBOARD CALCULATIONS
+// SPRINT 14.3A
+// CONDITION ENGINE 2.0
 // ============================================
 
+// Condition describes current physical state.
+// It is distinct from developmental Readiness.
+//
+// Inputs:
+// Sleep: higher is healthier.
+// Energy: higher is healthier.
+// Shoulder: LEFT shoulder pain.
+// Forearm: LEFT forearm pain.
+//
+// Each input contributes 25%.
+// Pain safeguards operate independently.
+
+function calculateCondition(input) {
+
+    const fields = [
+        "sleep",
+        "energy",
+        "shoulder",
+        "forearm"
+    ];
+
+    const values = {};
+
+    // Validate all four measurements.
+    // Missing or invalid data must not become zero.
+
+    for (const field of fields) {
+
+        const raw = input?.[field];
+
+        if (
+            raw === null ||
+            raw === undefined ||
+            String(raw).trim() === ""
+        ) {
+            return {
+                available: false,
+                score: null,
+                reason: "Incomplete Condition measurements"
+            };
+        }
+
+        const value = Number(raw);
+
+        if (
+            !Number.isFinite(value) ||
+            value < 0 ||
+            value > 10
+        ) {
+            return {
+                available: false,
+                score: null,
+                reason: "Invalid Condition measurement"
+            };
+        }
+
+        values[field] = value;
+    }
+
+    const {
+        sleep,
+        energy,
+        shoulder,
+        forearm
+    } = values;
+
+    // Equal weighting across four measurements.
+
+    const rawScore = Math.round(
+        (
+            sleep +
+            energy +
+            (10 - shoulder) +
+            (10 - forearm)
+        ) * 2.5
+    );
+
+    // Independent pain safeguards.
+    // The most restrictive cap takes precedence.
+
+    const highestPain = Math.max(
+        shoulder,
+        forearm
+    );
+
+    let cap = 100;
+
+    if (highestPain >= 7) {
+        cap = 55;
+    } else if (highestPain >= 5) {
+        cap = 75;
+    }
+
+    const score = Math.min(
+        rawScore,
+        cap
+    );
+
+    return {
+        available: true,
+        score,
+        rawScore,
+        cap,
+        capped: score < rawScore,
+        measurements: values,
+        painConcern:
+            highestPain >= 7
+                ? "significant"
+                : highestPain >= 5
+                    ? "elevated"
+                    : highestPain >= 3
+                        ? "mild"
+                        : "minimal"
+    };
+}
+
+// ============================================
+// DASHBOARD CALCULATIONS
+// ============================================
 function update() {
 
     const sleep =
