@@ -1,7 +1,7 @@
 {
   "name": "baseballperformancecommandcentre",
-  "version": "1.0.0",
-  "description": "Sprint 1.1 beta. Open index.html. Data auto-saves locally. Includes dashboard, weekly check-in, complete workout exercise logging, readiness score, compliance tracking, coach report.",
+  "version": "2.0.0",
+  "description": "READY is a personal baseball performance application for training readiness, daily check-ins, workout logging, and athlete performance tracking, with Microsoft authentication and OneDrive-backed data persistence.",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
