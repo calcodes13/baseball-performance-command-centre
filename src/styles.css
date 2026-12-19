@@ -1817,18 +1817,34 @@ button {
 
 /* ==========================================
    HERO RESPONSIVE SCALING
+   FE-D03: MOBILE RING CONTAINMENT
 ========================================== */
-
 @media (max-width: 768px) {
 
     .hero-wrapper {
-        gap: 24px;
+        gap: 16px;
         padding: 20px;
+        min-width: 0;
+        box-sizing: border-box;
+    }
+
+    .hero-content {
+        flex: 1 1 0;
+        min-width: 0;
+    }
+
+    .readiness-ring-card {
+        flex: 0 1 160px;
+        min-width: 0;
+        max-width: 100%;
+        box-sizing: border-box;
     }
 
     .hero-status {
         font-size: 1.3rem;
         padding: 10px 16px;
+        max-width: 100%;
+        box-sizing: border-box;
     }
 
     .hero-label {
@@ -1840,6 +1856,7 @@ button {
         font-size: 1rem;
         max-width: none;
         margin-top: 6px;
+        overflow-wrap: anywhere;
     }
 
     .readiness-label {
@@ -1847,17 +1864,20 @@ button {
     }
 
     .readiness-ring {
-        width: 160px;
-        height: 160px;
+        width: min(160px, 100%);
+        height: auto;
+        aspect-ratio: 1;
+        flex-shrink: 0;
     }
 
     .readiness-ring-fill {
-        width: 120px;
-        height: 120px;
+        width: 75%;
+        height: 75%;
+        box-sizing: border-box;
     }
 
     .readiness-score {
-        font-size: 2.25rem;
+        font-size: clamp(1.5rem, 6vw, 2.25rem);
     }
 }
 
