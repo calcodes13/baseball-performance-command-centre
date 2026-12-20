@@ -1668,31 +1668,366 @@ function calculateCondition(input) {
 // ============================================
 function update() {
 
-    const sleep =
-        Number(document.getElementById("sleep").value) || 0;
+    // ========================================
+    // SPRINT 14.3B
+    // CONDITION ENGINE INPUT INTEGRATION
+    // ========================================
 
-    const energy =
-        Number(document.getElementById("energy").value) || 0;
+    // Preserve original measurement values.
+    // Missing values must not become genuine zeros.
 
-    const shoulder =
-        Number(document.getElementById("shoulder").value) || 0;
+    const conditionInput = {
+        sleep: document.getElementById("sleep").value,
+        energy: document.getElementById("energy").value,
+        shoulder: document.getElementById("shoulder").value,
+        forearm: document.getElementById("forearm").value
+    };
 
-    const forearm =
-        Number(document.getElementById("forearm").value) || 0;
+    // Calculate current physical Condition.
 
-    const readiness =
-        Math.min(
-            100,
-            Math.max(
-                0,
-                Math.round(
-                    (sleep + energy) * 5
-                    - shoulder * 3
-                    - forearm * 3
-                    + 30
-                )
-            )
+    const condition = calculateCondition(
+        conditionInput
+    );
+
+    // Retain the assessment for subsequent
+    // interface integration and explainability.
+
+    window.currentCondition = condition;
+
+    // ========================================
+    // SPRINT 14.3B
+    // CHECK-IN 2.0 CONDITION DISPLAY
+    // ========================================
+
+    const conditionValue =
+        document.getElementById(
+            "checkinV2ConditionValue"
         );
+
+    const conditionStatus =
+        document.getElementById(
+            "checkinV2ConditionStatus"
+        );
+
+    const conditionExplanation =
+        document.getElementById(
+            "checkinV2ConditionExplanation"
+        );
+
+    const conditionRing =
+        document.getElementById(
+            "checkinV2ConditionRing"
+        );
+
+    if (
+        conditionValue &&
+        conditionStatus &&
+        conditionExplanation &&
+        conditionRing
+    ) {
+
+        if (!condition.available) {
+
+            conditionValue.textContent = "--";
+
+            conditionStatus.textContent =
+                "UNAVAILABLE";
+
+            conditionExplanation.textContent =
+                condition.reason;
+
+            conditionRing.style.background =
+                "#253854";
+
+        } else {
+
+            const score = condition.score;
+
+            conditionValue.textContent =
+                `${score}%`;
+
+            let colour = "#dc4444";
+            let qualifier = "POOR";
+
+            if (score >= 80) {
+                colour = "#7fc97f";
+                qualifier = "EXCELLENT";
+            } else if (score >= 60) {
+                colour = "#7fc97f";
+                qualifier = "GOOD";
+            } else if (score >= 40) {
+                colour = "#d4af37";
+                qualifier = "FAIR";
+            }
+
+            conditionStatus.textContent =
+                qualifier;
+
+            conditionStatus.style.background =
+                colour;
+
+            conditionExplanation.textContent =
+                condition.capped
+                    ? "Condition limited by reported pain."
+                    : "Current physical condition.";
+
+            const degrees = score * 3.6;
+
+            conditionRing.style.background =
+                `conic-gradient(
+                ${colour} 0deg,
+                ${colour} ${degrees}deg,
+                #253854 ${degrees}deg,
+                #253854 360deg
+            )`;
+        }
+    }
+
+    // ========================================
+    // SPRINT 14.3B
+    // CHECK-IN 2.0 SUPPORTING METRICS
+    // ========================================
+
+    // These classifications are provisional
+    // presentation rules, not medical assessments.
+
+    function getMetricPresentation(raw, isPain) {
+
+        if (
+            raw === null ||
+            raw === undefined ||
+            String(raw).trim() === ""
+        ) {
+            return null;
+        }
+
+        const value = Number(raw);
+
+        if (
+            !Number.isFinite(value) ||
+            value < 0 ||
+            value > 10
+        ) {
+            return null;
+        }
+
+        // Convert pain to a health-oriented display.
+        // Stored measurements remain unchanged.
+
+        const healthValue = isPain
+            ? 10 - value
+            : value;
+
+        let qualifier;
+        let colour;
+
+        if (healthValue <= 2) {
+            qualifier = "POOR";
+            colour = "#e23852";
+        } else if (healthValue <= 4) {
+            qualifier = "FAIR";
+            colour = "#f39a28";
+        } else if (healthValue <= 7) {
+            qualifier = "GOOD";
+            colour = "#b2cf36";
+        } else {
+            qualifier = "EXCELLENT";
+            colour = "#26b86a";
+        }
+
+        return {
+            percentage: healthValue * 10,
+            qualifier,
+            colour
+        };
+    }
+
+    function updateV2Metric(id, raw, isPain) {
+
+        const fill = document.getElementById(
+            `checkinV2${id}Fill`
+        );
+
+        const qualifier = document.getElementById(
+            `checkinV2${id}Qualifier`
+        );
+
+        if (!fill || !qualifier) {
+            return;
+        }
+
+        const presentation = getMetricPresentation(
+            raw,
+            isPain
+        );
+
+        if (!presentation) {
+
+            fill.style.width = "0%";
+            qualifier.textContent = "--";
+
+            qualifier.style.left = "auto";
+            qualifier.style.right = "12px";
+            qualifier.style.transform =
+                "translateY(-50%)";
+
+            qualifier.style.color = "#ffffff";
+
+            return;
+        }
+
+        const {
+            percentage,
+            colour
+        } = presentation;
+
+        fill.style.width = `${percentage}%`;
+
+        // Chromatic Midnight health-state gradients.
+        // Saturated colour with controlled tonal variation.
+
+        // Full Colour State System spectrum.
+        // The gradient is anchored to the complete track,
+        // rather than compressed into the filled portion.
+
+        fill.style.background = `linear-gradient(
+    90deg,
+    #e23852 0%,
+    #f39a28 35%,
+    #b2cf36 65%,
+    #26b86a 100%
+)`;
+
+        fill.style.backgroundSize =
+            `${10000 / Math.max(percentage, 1)}% 100%`;
+
+        fill.style.backgroundPosition =
+            "left center";
+
+        // Match the supporting symbol to its health state.
+
+        const metricRow = fill.closest(
+            ".checkin-v2-metric"
+        );
+
+        const metricIcon = metricRow?.querySelector(
+            ".checkin-v2-metric-icon"
+        );
+
+        if (metricIcon) {
+            metricIcon.style.color = colour;
+        }
+
+        qualifier.textContent =
+            presentation.qualifier;
+
+        qualifier.style.color = "#ffffff";
+        qualifier.style.right = "auto";
+
+        // Place the qualifier against the fill terminus,
+        // on whichever side has more available length.
+
+        const insideFill = percentage >= 50;
+
+        // Use dark text on the coloured fill.
+        // Use white text on the dark track.
+
+        qualifier.classList.toggle(
+            "is-on-fill",
+            insideFill
+        );
+
+        qualifier.style.left = insideFill
+            ? `calc(${percentage}% - 10px)`
+            : `calc(${percentage}% + 10px)`;
+
+        qualifier.style.transform = insideFill
+            ? "translate(-100%, -50%)"
+            : "translateY(-50%)";
+
+        // Keep the qualifier inside the complete track,
+        // including at extreme measurement values.
+
+        const track = qualifier.parentElement;
+
+        if (track) {
+
+            const trackWidth = track.clientWidth;
+            const labelWidth = qualifier.offsetWidth;
+
+            if (trackWidth > 0 && labelWidth > 0) {
+
+                const boundary =
+                    trackWidth * percentage / 100;
+
+                const desiredLeft = insideFill
+                    ? boundary - labelWidth - 6
+                    : boundary + 6;
+
+                const safeLeft = Math.max(
+                    6,
+                    Math.min(
+                        desiredLeft,
+                        Math.max(6, trackWidth - labelWidth - 6)
+                    )
+                );
+
+                qualifier.style.left =
+                    `${safeLeft}px`;
+
+                qualifier.style.transform =
+                    "translateY(-50%)";
+            }
+        }
+    }
+
+    // Update the four supporting indicators.
+
+    updateV2Metric(
+        "Sleep",
+        conditionInput.sleep,
+        false
+    );
+
+    updateV2Metric(
+        "Energy",
+        conditionInput.energy,
+        false
+    );
+
+    updateV2Metric(
+        "Shoulder",
+        conditionInput.shoulder,
+        true
+    );
+
+    updateV2Metric(
+        "Forearm",
+        conditionInput.forearm,
+        true
+    );
+
+    // ========================================
+    // LEGACY DISPLAY COMPATIBILITY
+    // TEMPORARY: NOT THE NEW CONDITION SCORE
+    // ========================================
+
+    const sleep = Number(conditionInput.sleep) || 0;
+    const energy = Number(conditionInput.energy) || 0;
+    const shoulder = Number(conditionInput.shoulder) || 0;
+    const forearm = Number(conditionInput.forearm) || 0;
+    const readiness = Math.min(
+        100,
+        Math.max(
+            0,
+            Math.round(
+                (sleep + energy) * 5
+                - shoulder * 3
+                - forearm * 3
+                + 30
+            )
+        )
+    );
 
     // ============================================
     // SPRINT 11.1C

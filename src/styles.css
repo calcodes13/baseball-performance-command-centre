@@ -2823,3 +2823,274 @@ button {
 .workout-hero-metric:empty {
     display: none;
 }
+
+/* ==========================================
+   SPRINT 14.3B
+   CHECK-IN 2.0 | PARALLEL HERO
+   EXPRESSIVE PRECISION
+========================================== */
+
+.checkin-v2 {
+    --v2-teal: #20d9c2;
+    --v2-cherry: #ff285f;
+    --v2-track: #253854;
+
+    background: linear-gradient(135deg,
+            #14284a,
+            #101d34);
+
+    border: 1px solid #2b4f7a;
+    border-radius: 16px;
+    padding: 24px;
+    margin-bottom: 24px;
+    color: #ffffff;
+}
+
+.checkin-v2-heading {
+    font-size: 1.4rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    margin-bottom: 18px;
+}
+
+/* CONDITION RING */
+
+.checkin-v2-condition-content {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    min-width: 0;
+}
+
+.checkin-v2-condition-ring {
+    width: 150px;
+    aspect-ratio: 1;
+    flex-shrink: 0;
+    border-radius: 50%;
+
+    background: conic-gradient(#253854 0deg,
+            #253854 360deg);
+
+    display: grid;
+    place-items: center;
+    position: relative;
+}
+
+.checkin-v2-condition-ring::before {
+    content: "";
+    position: absolute;
+    inset: 13px;
+    border-radius: 50%;
+    background: #10213c;
+}
+
+#checkinV2ConditionValue {
+    position: relative;
+    z-index: 1;
+    font-size: 2.5rem;
+    font-weight: 700;
+}
+
+.checkin-v2-condition-summary {
+    flex: 1;
+    min-width: 0;
+}
+
+.checkin-v2-condition-status {
+    display: inline-block;
+    padding: 8px 16px;
+    background: #34445b;
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 0.8rem;
+
+    clip-path: polygon(12px 0,
+            100% 0,
+            calc(100% - 12px) 100%,
+            0 100%);
+}
+
+#checkinV2ConditionExplanation {
+    color: #c7d3e3;
+    font-size: 0.85rem;
+    line-height: 1.45;
+    margin: 12px 0 0;
+}
+
+/* SUPPORTING METRICS */
+
+.checkin-v2-metrics {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-top: 24px;
+    padding-top: 18px;
+
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.checkin-v2-metric {
+    display: grid;
+    grid-template-columns: 28px 90px minmax(0, 1fr);
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+
+.checkin-v2-metric-icon {
+    font-size: 1.4rem;
+    color: var(--v2-teal);
+    text-align: center;
+}
+
+.checkin-v2-metric-label {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: #e3edf9;
+}
+
+.checkin-v2-metric-track {
+    height: 24px;
+    position: relative;
+    background: var(--v2-track);
+    overflow: hidden;
+
+    clip-path: polygon(8px 0,
+            100% 0,
+            calc(100% - 8px) 100%,
+            0 100%);
+}
+
+.checkin-v2-metric-fill {
+    width: 0%;
+    height: 100%;
+    background: linear-gradient(90deg,
+            #20d9c2,
+            #7fc97f);
+
+    clip-path: polygon(0 0,
+            100% 0,
+            calc(100% - 8px) 100%,
+            0 100%);
+}
+
+.checkin-v2-metric-qualifier {
+    position: absolute;
+    top: 50%;
+    left: auto;
+    right: 12px;
+
+    transform: translateY(-50%);
+
+    font-size: 0.7rem;
+    font-weight: 700;
+    line-height: 1;
+
+    color: #ffffff;
+    white-space: nowrap;
+
+    z-index: 2;
+    pointer-events: none;
+
+    transition:
+        left 0.2s ease,
+        color 0.2s ease;
+}
+
+/* READINESS PLACEHOLDER */
+
+.checkin-v2-readiness {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-top: 24px;
+}
+
+.checkin-v2-readiness-label {
+    font-size: 0.9rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+}
+
+.checkin-v2-readiness-ring {
+    width: 64px;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    border: 6px solid #d4af37;
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
+    background: #10213c;
+}
+
+.checkin-v2-readiness-ring span {
+    font-size: 0.75rem;
+    font-weight: 700;
+}
+
+/* PRIMARY ACTION */
+
+.checkin-v2-action {
+    display: block;
+    width: 100%;
+    min-height: 48px;
+    margin: 24px 0 0;
+    border: none;
+    border-radius: 0;
+    color: #ffffff;
+    font-weight: 700;
+
+    background: linear-gradient(135deg,
+            #ff326b,
+            #db1653);
+
+    clip-path: polygon(12px 0,
+            100% 0,
+            calc(100% - 12px) 100%,
+            0 100%);
+}
+
+.checkin-v2-action:disabled {
+    opacity: 0.65;
+    cursor: default;
+}
+
+/* MOBILE */
+
+@media (max-width: 768px) {
+
+    .checkin-v2 {
+        padding: 18px 12px;
+    }
+
+    .checkin-v2-condition-ring {
+        width: 116px;
+    }
+
+    #checkinV2ConditionValue {
+        font-size: 2rem;
+    }
+
+    .checkin-v2-condition-content {
+        gap: 14px;
+    }
+
+    .checkin-v2-metric {
+        grid-template-columns:
+            22px 72px minmax(0, 1fr);
+        gap: 7px;
+    }
+
+    .checkin-v2-metric-icon {
+        font-size: 1.6rem;
+        line-height: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .checkin-v2-metric-label {
+        font-size: 0.7rem;
+    }
+}

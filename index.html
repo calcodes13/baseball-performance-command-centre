@@ -346,8 +346,188 @@
         <section id="checkin" class="tab">
 
             <!-- =====================================
-         SPRINT 11.1 CHECK-IN HERO
+         SPRINT 14.3B
+         CHECK-IN 2.0 | PARALLEL HERO
+         Development presentation
     ===================================== -->
+
+            <div class="checkin-v2" id="checkinV2">
+
+                <!-- CONDITION | CORE INTELLIGENCE -->
+
+                <div class="checkin-v2-condition">
+
+                    <div class="checkin-v2-heading">
+                        CONDITION
+                    </div>
+
+                    <div class="checkin-v2-condition-content">
+
+                        <div class="checkin-v2-condition-ring" id="checkinV2ConditionRing"
+                            aria-label="Condition score unavailable">
+                            <span id="checkinV2ConditionValue">
+                                --
+                            </span>
+                        </div>
+
+                        <div class="checkin-v2-condition-summary">
+
+                            <div class="checkin-v2-condition-status" id="checkinV2ConditionStatus">
+                                UNAVAILABLE
+                            </div>
+
+                            <p id="checkinV2ConditionExplanation">
+                                Complete today's Check-In
+                                to assess your physical condition.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- =====================================
+             SUPPORTING PHYSICAL INDICATORS
+        ===================================== -->
+
+                <div class="checkin-v2-metrics">
+
+                    <!-- SLEEP -->
+
+                    <div class="checkin-v2-metric" data-metric="sleep">
+
+                        <span class="checkin-v2-metric-icon" aria-hidden="true">
+                            ☾
+                        </span>
+
+                        <span class="checkin-v2-metric-label">
+                            SLEEP
+                        </span>
+
+                        <div class="checkin-v2-metric-track">
+
+                            <div class="checkin-v2-metric-fill" id="checkinV2SleepFill"></div>
+
+                            <span class="checkin-v2-metric-qualifier" id="checkinV2SleepQualifier">
+                                --
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                    <!-- ENERGY -->
+
+                    <div class="checkin-v2-metric" data-metric="energy">
+
+                        <span class="checkin-v2-metric-icon" aria-hidden="true">
+                            ⚡
+                        </span>
+
+                        <span class="checkin-v2-metric-label">
+                            ENERGY
+                        </span>
+
+                        <div class="checkin-v2-metric-track">
+
+                            <div class="checkin-v2-metric-fill" id="checkinV2EnergyFill"></div>
+
+                            <span class="checkin-v2-metric-qualifier" id="checkinV2EnergyQualifier">
+                                --
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                    <!-- LEFT SHOULDER -->
+
+                    <div class="checkin-v2-metric" data-metric="shoulder">
+
+                        <span class="checkin-v2-metric-icon" aria-hidden="true">
+                            ✚
+                        </span>
+
+                        <span class="checkin-v2-metric-label">
+                            SHOULDER
+                        </span>
+
+                        <div class="checkin-v2-metric-track">
+
+                            <div class="checkin-v2-metric-fill" id="checkinV2ShoulderFill"></div>
+
+                            <span class="checkin-v2-metric-qualifier" id="checkinV2ShoulderQualifier">
+                                --
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                    <!-- LEFT FOREARM -->
+
+                    <div class="checkin-v2-metric" data-metric="forearm">
+
+                        <span class="checkin-v2-metric-icon" aria-hidden="true">
+                            ≋
+                        </span>
+
+                        <span class="checkin-v2-metric-label">
+                            FOREARM
+                        </span>
+
+                        <div class="checkin-v2-metric-track">
+
+                            <div class="checkin-v2-metric-fill" id="checkinV2ForearmFill"></div>
+
+                            <span class="checkin-v2-metric-qualifier" id="checkinV2ForearmQualifier">
+                                --
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- =====================================
+             READINESS | CORE INTELLIGENCE
+             Not yet calculated
+        ===================================== -->
+
+                <div class="checkin-v2-readiness">
+
+                    <div class="checkin-v2-readiness-label">
+                        READINESS
+                    </div>
+
+                    <div class="checkin-v2-readiness-ring" id="checkinV2ReadinessRing"
+                        aria-label="Readiness calculation not yet available">
+                        <span>SOON</span>
+                    </div>
+
+                </div>
+
+                <!-- =====================================
+             PRIMARY CHECK-IN ACTION
+             Behaviour connected in later step
+        ===================================== -->
+
+                <button type="button" class="checkin-v2-action" id="checkinV2StartButton" disabled>
+                    Start Check-In
+                </button>
+
+            </div>
+
+            <!-- =====================================
+         LEGACY CHECK-IN HERO
+         PRESERVED FOR PARALLEL DEVELOPMENT
+    ===================================== -->
+
+            <!-- =====================================
+ SPRINT 11.1 CHECK-IN HERO
+===================================== -->
 
             <div class="checkin-hero">
 
