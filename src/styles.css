@@ -2923,10 +2923,14 @@ button {
     display: flex;
     flex-direction: column;
     gap: 14px;
+
     margin-top: 24px;
+
     padding-top: 18px;
+    padding-bottom: 18px;
 
     border-top: 1px solid rgba(255, 255, 255, 0.12);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
 }
 
 .checkin-v2-metric {
@@ -2949,52 +2953,93 @@ button {
     color: #e3edf9;
 }
 
+/* ==========================================
+   SPRINT 14.3B
+   D3 SUPPORTING METRIC INSTRUMENTATION
+   ========================================== */
+
 .checkin-v2-metric-track {
-    height: 24px;
     position: relative;
-    background: var(--v2-track);
-    overflow: hidden;
+    height: 34px;
+    min-width: 0;
 
-    clip-path: polygon(8px 0,
-            100% 0,
-            calc(100% - 8px) 100%,
-            0 100%);
+    background: transparent;
+    overflow: visible;
+
+    --metric-endpoint: 0%;
 }
 
+/* Full-width gradient reference.
+   Keeps D3 colours anchored to the complete track. */
+.checkin-v2-metric-track {
+    container-type: inline-size;
+}
+
+/* Neutral vertical origin marker.
+   Remains visible at zero and all other values. */
+.checkin-v2-metric-track::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 2px;
+    height: 10px;
+    background: #aeb8c7;
+    z-index: 1;
+    pointer-events: none;
+}
+
+/* Thin chromatic D3 line */
 .checkin-v2-metric-fill {
-    width: 0%;
-    height: 100%;
-    background: linear-gradient(90deg,
-            #20d9c2,
-            #7fc97f);
+    position: absolute;
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    width: var(--metric-endpoint);
+    height: 3px;
 
-    clip-path: polygon(0 0,
-            100% 0,
-            calc(100% - 8px) 100%,
-            0 100%);
+    background-image: linear-gradient(90deg,
+            #ff285f 0%,
+            #964a9b 48%,
+            #20d9c2 100%);
+    background-size: 100cqw 100%;
+    background-position: left center;
+    background-repeat: no-repeat;
+
+    border: none;
+    border-radius: 0;
+    clip-path: none;
+    transition: width 0.2s ease;
 }
 
+/* Qualifier remains immediately above the line */
 .checkin-v2-metric-qualifier {
     position: absolute;
-    top: 50%;
-    left: auto;
-    right: 12px;
-
-    transform: translateY(-50%);
-
+    left: var(--metric-endpoint);
+    right: auto;
+    top: calc(50% - 17px);
+    bottom: auto;
+    transform: translateX(-100%);
+    color: #ffffff;
     font-size: 0.7rem;
     font-weight: 700;
     line-height: 1;
-
-    color: #ffffff;
     white-space: nowrap;
-
+    text-align: right;
     z-index: 2;
     pointer-events: none;
+    transition: none;
+}
 
-    transition:
-        left 0.2s ease,
-        color 0.2s ease;
+/* Prevent inherited filled-bar treatments */
+
+.checkin-v2-metric-qualifier.is-on-fill {
+    color: #ffffff;
+}
+
+.checkin-v2-metric-qualifier.is-on-fill {
+    color: #102033;
 }
 
 /* READINESS PLACEHOLDER */
@@ -3003,8 +3048,8 @@ button {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 16px;
-    margin-top: 24px;
+    gap: 12px;
+    margin-top: 14px;
 }
 
 .checkin-v2-readiness-label {
@@ -3014,10 +3059,11 @@ button {
 }
 
 .checkin-v2-readiness-ring {
-    width: 64px;
-    aspect-ratio: 1;
+    width: 48px;
+    height: 48px;
+    flex-shrink: 0;
     border-radius: 50%;
-    border: 6px solid #d4af37;
+    border: 5px solid #d4af37;
     display: grid;
     place-items: center;
     box-sizing: border-box;
@@ -3025,8 +3071,9 @@ button {
 }
 
 .checkin-v2-readiness-ring span {
-    font-size: 0.75rem;
+    font-size: 0.65rem;
     font-weight: 700;
+    line-height: 1;
 }
 
 /* PRIMARY ACTION */

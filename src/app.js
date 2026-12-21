@@ -742,6 +742,12 @@ function showTab(id) {
             }
         });
 
+    // Recalculate Check-In instrumentation only
+    // after the tab becomes visible and measurable.
+    if (id === "checkin") {
+        update();
+    }
+
     // Return to the top when changing tabs.
     window.scrollTo({
         top: 0,
@@ -1186,9 +1192,39 @@ async function build() {
     }
 
     // ============================================
+    // SPRINT 14.3B
+    // CHECK-IN 2.0 QUESTIONNAIRE INTERACTION
+    // ============================================
+    const checkinV2StartButton =
+        document.getElementById(
+            "checkinV2StartButton"
+        );
+
+    const checkinV2Questionnaire =
+        document.getElementById(
+            "checkinV2Questionnaire"
+        );
+
+    if (
+        checkinV2StartButton &&
+        checkinV2Questionnaire
+    ) {
+        checkinV2StartButton.addEventListener(
+            "click",
+            () => {
+                checkinV2Questionnaire.hidden = false;
+
+                checkinV2Questionnaire.scrollIntoView({
+                    behavior: "smooth",
+                    block: "start"
+                });
+            }
+        );
+    }
+
+    // ============================================
     // EXISTING DATA LOADING AND SAVING
     // ============================================
-
     await load();
 
     document
@@ -1750,13 +1786,13 @@ function update() {
             let qualifier = "POOR";
 
             if (score >= 80) {
-                colour = "#7fc97f";
-                qualifier = "EXCELLENT";
+                colour = "#26b86a";
+                qualifier = "GREAT";
             } else if (score >= 60) {
-                colour = "#7fc97f";
+                colour = "#b2cf36";
                 qualifier = "GOOD";
             } else if (score >= 40) {
-                colour = "#d4af37";
+                colour = "#f39a28";
                 qualifier = "FAIR";
             }
 
@@ -1766,10 +1802,97 @@ function update() {
             conditionStatus.style.background =
                 colour;
 
-            conditionExplanation.textContent =
-                condition.capped
-                    ? "Condition limited by reported pain."
-                    : "Current physical condition.";
+            // ========================================
+            // SPRINT 14.3B
+            // CONDITION EXPLAINABILITY
+            // ========================================
+
+            const measurements = condition.measurements;
+
+            const positives = [];
+            const limitations = [];
+
+            // Sleep and energy contributions.
+            if (measurements.sleep >= 7) {
+                positives.push("sleep");
+            } else if (measurements.sleep <= 4) {
+                limitations.push("low sleep");
+            }
+
+            if (measurements.energy >= 7) {
+                positives.push("energy");
+            } else if (measurements.energy <= 4) {
+                limitations.push("low energy");
+            }
+
+            // Left-side pain contributions.
+            if (measurements.shoulder <= 2) {
+                positives.push("minimal shoulder pain");
+            } else if (measurements.shoulder >= 5) {
+                limitations.push("shoulder pain");
+            }
+
+            if (measurements.forearm <= 2) {
+                positives.push("minimal forearm pain");
+            } else if (measurements.forearm >= 5) {
+                limitations.push("forearm pain");
+            }
+
+            const explanationParts = [];
+
+            if (positives.length > 0) {
+                explanationParts.push(
+                    `GOOD: ${positives.join(", ")}.`
+                );
+            }
+
+            if (limitations.length > 0) {
+                explanationParts.push(
+                    `BAD: ${limitations.join(", ")}.`
+                );
+            }
+
+
+            if (condition.capped) {
+                explanationParts.push(
+                    `Reported pain limits Condition to ${condition.cap}%.`
+                );
+            }
+
+            if (
+                positives.length === 0 &&
+                limitations.length === 0
+            ) {
+                explanationParts.push(
+                    "Measurements indicate mixed or moderate physical condition."
+                );
+            }
+
+            explanationParts.push(
+                "Provisional self-report estimate; not a medical assessment."
+            );
+
+            conditionExplanation.replaceChildren();
+
+            explanationParts.forEach((part, index) => {
+                if (index > 0) {
+                    conditionExplanation.append(" ");
+                }
+
+                const match = part.match(/^(GOOD:|BAD:)(.*)$/);
+
+                if (match) {
+                    const label = document.createElement("strong");
+                    label.textContent = match[1];
+
+                    conditionExplanation.append(
+                        label,
+                        match[2]
+                    );
+                } else {
+                    conditionExplanation.append(part);
+                }
+            });
 
             const degrees = score * 3.6;
 
@@ -1831,7 +1954,7 @@ function update() {
             qualifier = "GOOD";
             colour = "#b2cf36";
         } else {
-            qualifier = "EXCELLENT";
+            qualifier = "GREAT";
             colour = "#26b86a";
         }
 
@@ -1843,7 +1966,6 @@ function update() {
     }
 
     function updateV2Metric(id, raw, isPain) {
-
         const fill = document.getElementById(
             `checkinV2${id}Fill`
         );
@@ -1856,55 +1978,9 @@ function update() {
             return;
         }
 
-        const presentation = getMetricPresentation(
-            raw,
-            isPain
+        const track = fill.closest(
+            ".checkin-v2-metric-track"
         );
-
-        if (!presentation) {
-
-            fill.style.width = "0%";
-            qualifier.textContent = "--";
-
-            qualifier.style.left = "auto";
-            qualifier.style.right = "12px";
-            qualifier.style.transform =
-                "translateY(-50%)";
-
-            qualifier.style.color = "#ffffff";
-
-            return;
-        }
-
-        const {
-            percentage,
-            colour
-        } = presentation;
-
-        fill.style.width = `${percentage}%`;
-
-        // Chromatic Midnight health-state gradients.
-        // Saturated colour with controlled tonal variation.
-
-        // Full Colour State System spectrum.
-        // The gradient is anchored to the complete track,
-        // rather than compressed into the filled portion.
-
-        fill.style.background = `linear-gradient(
-    90deg,
-    #e23852 0%,
-    #f39a28 35%,
-    #b2cf36 65%,
-    #26b86a 100%
-)`;
-
-        fill.style.backgroundSize =
-            `${10000 / Math.max(percentage, 1)}% 100%`;
-
-        fill.style.backgroundPosition =
-            "left center";
-
-        // Match the supporting symbol to its health state.
 
         const metricRow = fill.closest(
             ".checkin-v2-metric"
@@ -1914,71 +1990,103 @@ function update() {
             ".checkin-v2-metric-icon"
         );
 
+        if (!track) {
+            return;
+        }
+
+        const presentation = getMetricPresentation(
+            raw,
+            isPain
+        );
+
+        // Remove legacy inline bar presentation.
+        fill.style.removeProperty("width");
+        fill.style.removeProperty("background");
+        fill.style.removeProperty("background-size");
+        fill.style.removeProperty("background-position");
+
+        // Remove legacy qualifier positioning.
+        qualifier.style.removeProperty("left");
+        qualifier.style.removeProperty("right");
+        qualifier.style.removeProperty("top");
+        qualifier.style.removeProperty("transform");
+
+        qualifier.classList.remove("is-on-fill");
+
+        // Missing or invalid measurement.
+        if (!presentation) {
+            track.style.setProperty(
+                "--metric-endpoint",
+                "0%"
+            );
+
+            qualifier.textContent = "--";
+            qualifier.style.color = "#ffffff";
+
+            if (metricIcon) {
+                metricIcon.style.color = "#8ea3c2";
+            }
+
+            return;
+        }
+
+        const {
+            percentage,
+            qualifier: state,
+            colour
+        } = presentation;
+
+        // One coordinate controls both the D3 line
+        // endpoint and the qualifier's right edge.
+        const endpoint = `${percentage}%`;
+
+        track.style.setProperty(
+            "--metric-endpoint",
+            endpoint
+        );
+
+        // Preserve the four-state health semantics
+        // on the metric icon only.
         if (metricIcon) {
             metricIcon.style.color = colour;
         }
 
-        qualifier.textContent =
-            presentation.qualifier;
-
+        // Qualifiers remain white.
+        qualifier.textContent = state;
         qualifier.style.color = "#ffffff";
-        qualifier.style.right = "auto";
 
-        // Place the qualifier against the fill terminus,
-        // on whichever side has more available length.
+        // Calculate whether the qualifier fits to the
+        // left of its corresponding line endpoint.
+        const trackWidth = track.clientWidth;
+        const qualifierWidth = qualifier.offsetWidth;
 
-        const insideFill = percentage >= 50;
+        if (trackWidth > 0 && qualifierWidth > 0) {
+            const endpointPixels =
+                trackWidth * percentage / 100;
 
-        // Use dark text on the coloured fill.
-        // Use white text on the dark track.
+            const clearance = 4;
 
-        qualifier.classList.toggle(
-            "is-on-fill",
-            insideFill
-        );
+            const requiresException =
+                endpointPixels < qualifierWidth + clearance;
 
-        qualifier.style.left = insideFill
-            ? `calc(${percentage}% - 10px)`
-            : `calc(${percentage}% + 10px)`;
-
-        qualifier.style.transform = insideFill
-            ? "translate(-100%, -50%)"
-            : "translateY(-50%)";
-
-        // Keep the qualifier inside the complete track,
-        // including at extreme measurement values.
-
-        const track = qualifier.parentElement;
-
-        if (track) {
-
-            const trackWidth = track.clientWidth;
-            const labelWidth = qualifier.offsetWidth;
-
-            if (trackWidth > 0 && labelWidth > 0) {
-
-                const boundary =
-                    trackWidth * percentage / 100;
-
-                const desiredLeft = insideFill
-                    ? boundary - labelWidth - 6
-                    : boundary + 6;
-
-                const safeLeft = Math.max(
-                    6,
-                    Math.min(
-                        desiredLeft,
-                        Math.max(6, trackWidth - labelWidth - 6)
-                    )
-                );
-
-                qualifier.style.left =
-                    `${safeLeft}px`;
-
-                qualifier.style.transform =
-                    "translateY(-50%)";
+            if (requiresException) {
+                // Short-line exception:
+                // position the label entirely to the RIGHT
+                // of the neutral origin marker.
+                qualifier.style.left = `${clearance}px`;
+                qualifier.style.right = "auto";
+                qualifier.style.transform = "translateX(0)";
+                qualifier.style.textAlign = "left";
+            } else {
+                // Normal geometry:
+                // right text edge follows the actual endpoint.
+                qualifier.style.left = `${endpointPixels}px`;
+                qualifier.style.right = "auto";
+                qualifier.style.transform = "translateX(-100%)";
+                qualifier.style.textAlign = "right";
             }
         }
+
     }
 
     // Update the four supporting indicators.

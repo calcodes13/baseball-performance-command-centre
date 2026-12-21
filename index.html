@@ -394,13 +394,14 @@
                 <div class="checkin-v2-metrics">
 
                     <!-- SLEEP -->
-
                     <div class="checkin-v2-metric" data-metric="sleep">
-
                         <span class="checkin-v2-metric-icon" aria-hidden="true">
-                            ☾
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"
+                                focusable="false">
+                                <path d="M17.5 3.5A9 9 0 1 0 20.5 18
+                 A10 10 0 0 1 17.5 3.5Z" />
+                            </svg>
                         </span>
-
                         <span class="checkin-v2-metric-label">
                             SLEEP
                         </span>
@@ -514,10 +515,53 @@
              Behaviour connected in later step
         ===================================== -->
 
-                <button type="button" class="checkin-v2-action" id="checkinV2StartButton" disabled>
+                <button type="button" class="checkin-v2-action" id="checkinV2StartButton">
                     Start Check-In
                 </button>
 
+            </div>
+
+            <!-- =====================================
+         SPRINT 14.3B
+         CHECK-IN 2.0 QUESTIONNAIRE
+         Initially hidden; interaction pending
+    ===================================== -->
+            <div id="checkinV2Questionnaire" class="checkin-v2-questionnaire" hidden>
+                <input id="weight" placeholder="Weight">
+
+                <h3 class="checkin-group-title">
+                    RECOVERY
+                </h3>
+
+                <label>
+                    Sleep:
+                    <span id="sleepValue">5</span>
+                </label>
+                <input id="sleep" type="range" min="0" max="10" value="5">
+
+                <label>
+                    Energy:
+                    <span id="energyValue">5</span>
+                </label>
+                <input id="energy" type="range" min="0" max="10" value="5">
+
+                <h3 class="checkin-group-title">
+                    HEALTH
+                </h3>
+
+                <label>
+                    Shoulder Pain:
+                    <span id="shoulderValue">0</span>
+                </label>
+                <input id="shoulder" type="range" min="0" max="10" value="0">
+
+                <label>
+                    Forearm Pain:
+                    <span id="forearmValue">0</span>
+                </label>
+                <input id="forearm" type="range" min="0" max="10" value="0">
+
+                <textarea id="notes" placeholder="Notes"></textarea>
             </div>
 
             <!-- =====================================
@@ -616,53 +660,9 @@
 
             </div>
 
-            <!-- =====================================
-         EXISTING CHECK-IN FORM
-    ===================================== -->
-
-            <input id="weight" placeholder="Weight">
-
-            <h3 class="checkin-group-title">
-                RECOVERY
-            </h3>
-
-            <label>
-                Sleep:
-                <span id="sleepValue">5</span>
-            </label>
-
-            <input id="sleep" type="range" min="0" max="10" value="5">
-
-            <label>
-                Energy:
-                <span id="energyValue">5</span>
-            </label>
-
-            <input id="energy" type="range" min="0" max="10" value="5">
-
-            <h3 class="checkin-group-title">
-                HEALTH
-            </h3>
-
-            <label>
-                Shoulder Pain:
-                <span id="shoulderValue">0</span>
-            </label>
-
-            <input id="shoulder" type="range" min="0" max="10" value="0">
-
-            <label>
-                Forearm Pain:
-                <span id="forearmValue">0</span>
-            </label>
-
-            <input id="forearm" type="range" min="0" max="10" value="0">
-
-            <textarea id="notes" placeholder="Notes"></textarea>
+            <!-- Questionnaire relocated above legacy hero in Sprint 14.3B. -->
 
         </section>
-
-
 
         <!-- ===================================== -->
         <!-- WORKOUTS -->
