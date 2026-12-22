@@ -2768,6 +2768,36 @@ button {
     box-shadow: none;
 }
 
+.workout-hero-action[hidden] {
+    display: none;
+}
+
+/* Sprint 15.2A - Finish Workout */
+#workouts #finishWorkoutButton {
+    display: block;
+    width: 100%;
+    min-height: 48px;
+    margin: 20px 0 12px;
+    padding: 12px 18px;
+    box-sizing: border-box;
+    background: #ff285f;
+    border: none;
+    border-radius: 10px;
+    color: #ffffff;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+#workouts #finishWorkoutButton[hidden] {
+    display: none;
+}
+
+#workouts #finishWorkoutButton:disabled {
+    opacity: 0.55;
+    cursor: default;
+}
+
 /* MOBILE SCALING */
 
 @media (max-width: 768px) {

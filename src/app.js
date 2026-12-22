@@ -1162,39 +1162,187 @@ async function build() {
                 );
             });
 
+    const finishWorkoutButton =
+        document.getElementById("finishWorkoutButton");
+
+    if (finishWorkoutButton && todayWorkoutSection) {
+        const collapseButton = todayWorkoutSection.querySelector(
+            ".workout-day-collapse"
+        );
+
+        todayWorkoutSection.insertBefore(
+            finishWorkoutButton,
+            collapseButton
+        );
+    }
+
+    let workoutStartedAt = null;
+
     if (startWorkoutButton) {
-
-        // Only enable the button when today's
-        // scheduled workout exists.
-
         startWorkoutButton.disabled =
             !todayWorkoutSection;
 
         startWorkoutButton.addEventListener(
             "click",
             () => {
-
                 if (!todayWorkoutSection) {
                     return;
                 }
 
-                // Expand today's workout.
+                if (workoutStartedAt === null) {
+                    workoutStartedAt = new Date();
+                }
+
                 todayWorkoutSection.open = true;
 
-                // Scroll to its heading.
+                if (finishWorkoutButton) {
+                    finishWorkoutButton.hidden = false;
+                    finishWorkoutButton.disabled = false;
+                }
+
                 todayWorkoutSection.scrollIntoView({
                     behavior: "smooth",
                     block: "start"
                 });
-
             }
         );
+    }
+
+
+    // ============================================
+    // SPRINT 15.2A
+    // HISTORICAL WORKOUT CAPTURE
+    // ============================================
+    const WORKOUT_HISTORY_KEY = "readyWorkoutHistory";
+    const WORKOUT_RETENTION_DAYS = 365;
+    const WORKOUT_MAX_RECORDS = 365;
+
+    function getWorkoutHistory() {
+        try {
+            const stored = JSON.parse(
+                localStorage.getItem(WORKOUT_HISTORY_KEY) || "[]"
+            );
+
+            return Array.isArray(stored) ? stored : [];
+        } catch (error) {
+            console.error("Workout history could not be read", error);
+            return null;
+        }
+    }
+
+    function limitWorkoutHistory(records) {
+        const cutoff = new Date();
+        cutoff.setDate(cutoff.getDate() - WORKOUT_RETENTION_DAYS);
+
+        return records
+            .filter(record =>
+                record &&
+                typeof record.finishedAt === "string" &&
+                Number.isFinite(Date.parse(record.finishedAt)) &&
+                new Date(record.finishedAt) >= cutoff
+            )
+            .sort((a, b) =>
+                Date.parse(b.finishedAt) - Date.parse(a.finishedAt)
+            )
+            .slice(0, WORKOUT_MAX_RECORDS);
+    }
+
+    if (finishWorkoutButton && todayWorkoutSection) {
+        finishWorkoutButton.addEventListener("click", () => {
+            if (!workoutStartedAt) {
+                return;
+            }
+
+            const finishedAt = new Date();
+            const history = getWorkoutHistory();
+
+            if (history === null) {
+                alert("Workout history could not be read. Nothing was recorded.");
+                return;
+            }
+
+            const date = [
+                finishedAt.getFullYear(),
+                String(finishedAt.getMonth() + 1).padStart(2, "0"),
+                String(finishedAt.getDate()).padStart(2, "0")
+            ].join("-");
+
+            const exercises = [];
+
+            todayWorkoutSection
+                .querySelectorAll(".exercise")
+                .forEach(card => {
+                    const inputs = {};
+
+                    card.querySelectorAll("[data-k]").forEach(element => {
+                        inputs[element.dataset.k] =
+                            element.type === "checkbox"
+                                ? element.checked
+                                : element.value;
+                    });
+
+                    const completion = card.querySelector(
+                        'input[type="checkbox"][data-k$="_done"]'
+                    );
+
+                    const exerciseId = completion?.dataset.k
+                        ?.replace(new RegExp(`^${today}_`), "")
+                        .replace(/_done$/, "");
+
+                    if (exerciseId) {
+                        exercises.push({
+                            id: exerciseId,
+                            completed: completion.checked,
+                            inputs
+                        });
+                    }
+                });
+
+            const record = {
+                id: `${date}_${today}`,
+                date,
+                workout: today,
+                startedAt: workoutStartedAt.toISOString(),
+                finishedAt: finishedAt.toISOString(),
+                durationSeconds: Math.max(
+                    0,
+                    Math.round(
+                        (finishedAt.getTime() -
+                            workoutStartedAt.getTime()) / 1000
+                    )
+                ),
+                exercises
+            };
+
+            const updatedHistory = history.filter(
+                existing => existing.id !== record.id
+            );
+
+            updatedHistory.push(record);
+
+            try {
+                localStorage.setItem(
+                    WORKOUT_HISTORY_KEY,
+                    JSON.stringify(limitWorkoutHistory(updatedHistory))
+                );
+            } catch (error) {
+                console.error("Workout history save failed", error);
+                alert("Workout could not be recorded.");
+                return;
+            }
+
+            finishWorkoutButton.disabled = true;
+            finishWorkoutButton.hidden = true;
+
+            alert("Workout recorded successfully.");
+        });
     }
 
     // ============================================
     // SPRINT 14.3B
     // CHECK-IN 2.0 QUESTIONNAIRE INTERACTION
     // ============================================
+
     const checkinV2StartButton =
         document.getElementById(
             "checkinV2StartButton"
