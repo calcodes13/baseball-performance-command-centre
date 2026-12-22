@@ -771,17 +771,31 @@ window.importData =
 // ============================================
 
 async function build() {
-
     const workoutContainer =
         document.getElementById("workouts");
 
     Object.entries(ex).forEach(([day, exercises]) => {
-
         const daySection =
             document.createElement("details");
 
         daySection.innerHTML =
             `<summary>${day.toUpperCase()}</summary>`;
+
+        // Sprint 16.2A:
+        // Only one workout day may remain expanded.
+        daySection.addEventListener("toggle", () => {
+            if (!daySection.open) {
+                return;
+            }
+
+            workoutContainer
+                .querySelectorAll(":scope > details")
+                .forEach(otherDay => {
+                    if (otherDay !== daySection) {
+                        otherDay.open = false;
+                    }
+                });
+        });
 
         exercises.forEach((exercise, index) => {
 
