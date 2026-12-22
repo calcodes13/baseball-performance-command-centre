@@ -873,9 +873,10 @@ async function build() {
         <div class="exercise-rpe">
 
     <label>
-        RPE (1–10):
-        <span class="rpe-value">5</span>
-    </label>
+    Difficulty:
+    <span class="rpe-value">5</span>
+</label>
+
 
     <input
         type="range"
