@@ -1223,9 +1223,18 @@ async function build() {
                 localStorage.getItem(WORKOUT_HISTORY_KEY) || "[]"
             );
 
-            return Array.isArray(stored) ? stored : [];
+            if (!Array.isArray(stored)) {
+                throw new Error(
+                    "Workout history must be an array"
+                );
+            }
+
+            return stored;
         } catch (error) {
-            console.error("Workout history could not be read", error);
+            console.error(
+                "Workout history could not be read",
+                error
+            );
             return null;
         }
     }
