@@ -335,6 +335,57 @@ window.saveBPCCDocument =
 window.loadBPCCDocument =
     loadBPCCDocument;
 
+// ==========================================
+// SPRINT 15.3A
+// READY HISTORICAL ARCHIVE
+// ==========================================
+const HISTORY_FILE_URL =
+    "https://graph.microsoft.com/v1.0/me/drive/special/approot:/READY-history.json:/content";
+
+export async function saveREADYHistory(history) {
+    const token = await getAccessToken();
+
+    const response = await fetch(HISTORY_FILE_URL, {
+        method: "PUT",
+        headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify(history, null, 2)
+    });
+
+    if (!response.ok) {
+        throw new Error(
+            `History save failed: ${response.status}`
+        );
+    }
+}
+
+export async function loadREADYHistory() {
+    const token = await getAccessToken();
+
+    const response = await fetch(HISTORY_FILE_URL, {
+        headers: {
+            Authorization: `Bearer ${token}`
+        }
+    });
+
+    if (response.status === 404) {
+        return null;
+    }
+
+    if (!response.ok) {
+        throw new Error(
+            `History load failed: ${response.status}`
+        );
+    }
+
+    return await response.json();
+}
+
+window.saveREADYHistory = saveREADYHistory;
+window.loadREADYHistory = loadREADYHistory;
+
 export async function loadBPCCDocument() {
 
     const token =

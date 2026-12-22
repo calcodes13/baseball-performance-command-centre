@@ -1334,7 +1334,25 @@ async function build() {
             finishWorkoutButton.disabled = true;
             finishWorkoutButton.hidden = true;
 
-            alert("Workout recorded successfully.");
+            const savedHistory = limitWorkoutHistory(updatedHistory);
+
+            if (typeof window.saveREADYHistory === "function") {
+                window.saveREADYHistory({
+                    version: "1.0",
+                    workouts: savedHistory
+                })
+                    .then(() => {
+                        alert("Workout recorded and saved to OneDrive.");
+                    })
+                    .catch(error => {
+                        console.error("Workout history cloud save failed", error);
+                        alert(
+                            "Workout recorded locally, but OneDrive save failed."
+                        );
+                    });
+            } else {
+                alert("Workout recorded locally. OneDrive is unavailable.");
+            }
         });
     }
 
@@ -1374,6 +1392,73 @@ async function build() {
     // EXISTING DATA LOADING AND SAVING
     // ============================================
     await load();
+
+    // Restore historical workouts separately from the active Workout tab.
+    if (typeof window.loadREADYHistory === "function") {
+        try {
+            const cloudHistory = await window.loadREADYHistory();
+
+            if (cloudHistory !== null) {
+                if (
+                    !cloudHistory ||
+                    !Array.isArray(cloudHistory.workouts)
+                ) {
+                    throw new Error("Invalid historical archive");
+                }
+
+                const localHistory = getWorkoutHistory();
+
+                if (localHistory === null) {
+                    throw new Error("Invalid local workout history");
+                }
+
+                const recordsById = new Map();
+
+                for (const record of [
+                    ...cloudHistory.workouts,
+                    ...localHistory
+                ]) {
+                    if (
+                        !record ||
+                        typeof record.id !== "string" ||
+                        !Number.isFinite(Date.parse(record.finishedAt))
+                    ) {
+                        continue;
+                    }
+
+                    const previous = recordsById.get(record.id);
+
+                    if (
+                        !previous ||
+                        Date.parse(record.finishedAt) >
+                        Date.parse(previous.finishedAt)
+                    ) {
+                        recordsById.set(record.id, record);
+                    }
+                }
+
+                const restoredHistory = limitWorkoutHistory(
+                    [...recordsById.values()]
+                );
+
+                localStorage.setItem(
+                    WORKOUT_HISTORY_KEY,
+                    JSON.stringify(restoredHistory)
+                );
+
+                console.log(
+                    "Workout history restored:",
+                    restoredHistory.length,
+                    "records"
+                );
+            }
+        } catch (error) {
+            console.error(
+                "Workout history restoration failed; local history retained.",
+                error
+            );
+        }
+    }
 
     document
         .querySelectorAll("input, textarea")
