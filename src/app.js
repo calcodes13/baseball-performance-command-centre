@@ -939,6 +939,27 @@ async function build() {
 </details>
 `;
 
+            // Sprint 16.3A:
+            // Only one exercise card may remain expanded.
+            const exerciseDetails =
+                card.querySelector(".exercise-details");
+
+            if (exerciseDetails) {
+                exerciseDetails.addEventListener("toggle", () => {
+                    if (!exerciseDetails.open) {
+                        return;
+                    }
+
+                    workoutContainer
+                        .querySelectorAll(".exercise-details")
+                        .forEach(otherExercise => {
+                            if (otherExercise !== exerciseDetails) {
+                                otherExercise.open = false;
+                            }
+                        });
+                });
+            }
+
             daySection.appendChild(card);
 
         });
