@@ -826,16 +826,26 @@ details summary {
 #workouts .exercise-skip-button {
     min-height: 48px;
     margin: 0;
-    padding: 10px 12px;
+    padding: 12px 18px;
+    box-sizing: border-box;
 
-    background: #253047;
+    background: linear-gradient(135deg,
+            #33314a,
+            #24283d);
+
     border: 1px solid #8f81aa;
-    border-radius: 6px;
+    border-radius: 0;
+
+    clip-path: polygon(12px 0,
+            100% 0,
+            calc(100% - 12px) 100%,
+            0 100%);
 
     color: #e0dbea;
-    font-size: 0.875rem;
-    font-weight: 600;
-
+    font-size: 0.9rem;
+    font-weight: 700;
+    line-height: 1;
+    white-space: nowrap;
     cursor: pointer;
 }
 
