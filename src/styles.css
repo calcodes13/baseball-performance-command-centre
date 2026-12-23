@@ -166,6 +166,92 @@ textarea {
    WORKOUT DAY HEADERS
 ========================================== */
 
+/* ==========================================
+   SPRINT 17.2A
+   SEVEN-DAY NAVIGATION
+   ESSENTIAL FUNCTIONAL PRESENTATION
+========================================== */
+
+#workouts .workout-day-navigation {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 0;
+    width: 100%;
+    padding: 0;
+    margin: 0 0 18px;
+    background: transparent;
+}
+
+#workouts .workout-day-button {
+    position: relative;
+    min-width: 0;
+    min-height: 44px;
+    margin: 0;
+    padding: 10px 2px;
+
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+
+    color: #d9e3f0;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-align: center;
+
+    cursor: pointer;
+}
+
+#workouts .workout-day-button[data-assigned="false"] {
+    color: #8ea3c2;
+}
+
+#workouts .workout-day-button[aria-pressed="true"] {
+    color: #ffffff;
+    font-weight: 700;
+}
+
+#workouts .workout-day-button[aria-pressed="true"]::after {
+    content: "";
+    position: absolute;
+    bottom: 3px;
+    left: 25%;
+    width: 50%;
+    height: 2px;
+    background: #ff285f;
+}
+
+#workouts .workout-day-button:disabled {
+    opacity: 0.35;
+    cursor: default;
+}
+
+#workouts .workout-day-button:hover,
+#workouts .workout-day-button:active {
+    background: transparent;
+    box-shadow: none;
+    filter: none;
+    transform: none;
+}
+
+#workouts .workout-day-button:focus-visible {
+    outline: 2px solid #20d9c2;
+    outline-offset: -2px;
+}
+
+#workouts>details[hidden] {
+    display: none;
+}
+
+#workouts .workout-day-empty {
+    padding: 16px 4px;
+    color: #b6c8dd;
+    font-size: 0.9rem;
+    line-height: 1.5;
+}
+
+/* Existing workout-day heading presentation */
+
 #workouts>details>summary {
     color: #20d9c2;
     font-size: 1.2rem;

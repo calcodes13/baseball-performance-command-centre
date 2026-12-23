@@ -774,12 +774,106 @@ async function build() {
     const workoutContainer =
         document.getElementById("workouts");
 
-    Object.entries(ex).forEach(([day, exercises]) => {
+    // Sprint 17.2A: Seven-day programme foundation.
+    // An unassigned day is not necessarily a rest day.
+    const workoutWeek = [
+        "monday",
+        "tuesday",
+        "wednesday",
+        "thursday",
+        "friday",
+        "saturday",
+        "sunday"
+    ];
+
+    const workoutDays = workoutWeek.map(day => ({
+        day,
+        exercises: ex[day] ?? [],
+        assigned: Array.isArray(ex[day]) &&
+            ex[day].length > 0
+    }));
+
+    // Sprint 17.2A: Seven-day selection.
+    const dayNavigation = document.createElement("nav");
+    dayNavigation.className = "workout-day-navigation";
+    dayNavigation.setAttribute(
+        "aria-label",
+        "Select workout day"
+    );
+
+    const daySections = new Map();
+    const dayButtons = new Map();
+
+    const today = new Date()
+        .toLocaleDateString("en-CA", {
+            weekday: "long"
+        })
+        .toLowerCase();
+
+    let selectedWorkoutDay = today;
+    let workoutNavigationLocked = false;
+
+    function selectWorkoutDay(day, force = false) {
+        if (!daySections.has(day)) {
+            return;
+        }
+
+        if (workoutNavigationLocked && !force) {
+            return;
+        }
+
+        selectedWorkoutDay = day;
+
+        daySections.forEach((section, key) => {
+            const selected = key === day;
+            section.hidden = !selected;
+            section.open = selected;
+        });
+
+        dayButtons.forEach((button, key) => {
+            const selected = key === day;
+
+            button.setAttribute(
+                "aria-pressed",
+                String(selected)
+            );
+
+            button.disabled =
+                workoutNavigationLocked && !selected;
+        });
+    }
+
+    workoutDays.forEach(({ day, exercises, assigned }) => {
+        const dayButton = document.createElement("button");
+        dayButton.type = "button";
+        dayButton.className = "workout-day-button";
+        dayButton.textContent = day.slice(0, 3).toUpperCase();
+        dayButton.dataset.day = day;
+        dayButton.dataset.assigned = String(assigned);
+
+        dayButton.addEventListener("click", () => {
+            selectWorkoutDay(day);
+        });
+
+        dayNavigation.appendChild(dayButton);
+        dayButtons.set(day, dayButton);
+
         const daySection =
             document.createElement("details");
 
+        daySection.dataset.workoutDay = day;
         daySection.innerHTML =
             `<summary>${day.toUpperCase()}</summary>`;
+
+        if (!assigned) {
+            const emptyState = document.createElement("p");
+            emptyState.className = "workout-day-empty";
+            emptyState.textContent =
+                "No workout assigned for this day.";
+            daySection.appendChild(emptyState);
+        }
+
+        daySections.set(day, daySection);
 
         // Sprint 16.2A:
         // Only one workout day may remain expanded.
@@ -1128,20 +1222,27 @@ async function build() {
         workoutContainer.appendChild(daySection);
     });
 
+    // Position weekday navigation directly beneath
+    // the READY header, above the Workout hero.
+    const workoutHero =
+        document.getElementById("workoutHero");
+
+    if (workoutHero) {
+        workoutContainer.insertBefore(
+            dayNavigation,
+            workoutHero
+        );
+    }
+
+    // Initially display today's workout day.
+    selectWorkoutDay(today);
+
     // ============================================
     // SPRINT 11.2C
     // DYNAMIC WORKOUT MISSION BRIEF
     // ============================================
-
-    const today =
-        new Date()
-            .toLocaleDateString(
-                "en-CA",
-                { weekday: "long" }
-            )
-            .toLowerCase();
-
     const workoutMissions = {
+
         monday: {
             title: "LOWER BODY DEVELOPMENT",
             focus: [
@@ -1357,9 +1458,16 @@ async function build() {
                     return;
                 }
 
+                // Starting today's workout restores
+                // today's selection before locking it.
+                selectWorkoutDay(today, true);
+
                 if (workoutStartedAt === null) {
                     workoutStartedAt = new Date();
                 }
+
+                workoutNavigationLocked = true;
+                selectWorkoutDay(today, true);
 
                 todayWorkoutSection.open = true;
 
@@ -1508,8 +1616,16 @@ async function build() {
                 return;
             }
 
+            // Local recording succeeded.
+            // End the active session and restore day selection.
+            workoutStartedAt = null;
+            workoutNavigationLocked = false;
+
             finishWorkoutButton.disabled = true;
             finishWorkoutButton.hidden = true;
+
+            // Restore navigation availability.
+            selectWorkoutDay(today, true);
 
             const savedHistory = limitWorkoutHistory(updatedHistory);
 
