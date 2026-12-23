@@ -807,12 +807,16 @@ async function build() {
             let setInputs = "";
 
             for (let setNumber = 1; setNumber <= exercise.sets; setNumber++) {
-
                 setInputs += `
-        Set ${setNumber}
-        <input
-            data-k="${day}_${exercise.id}_${setNumber}"
-        >
+        <label class="exercise-set-entry">
+            <span class="exercise-set-number">${setNumber}</span>
+            <input
+                type="text"
+                ${exercise.type === "reps" ? 'inputmode="numeric"' : ""}
+                data-k="${day}_${exercise.id}_${setNumber}"
+                aria-label="Set ${setNumber}"
+            >
+        </label>
     `;
             }
 
@@ -883,72 +887,173 @@ async function build() {
     </div>
 
     <div class="exercise-data">
-
-        <div class="exercise-rpe">
-
-    <label>
-    Difficulty:
-    <span class="rpe-value">5</span>
-</label>
-
-
-    <input
-        type="range"
-        min="1"
-        max="10"
-        value="5"
-        data-k="${day}_${exercise.id}_rpe"
-        class="rpe-slider"
-    >
-
-</div>
-
-        <div class="exercise-sets">
+    <div class="exercise-sets">
+        <div class="exercise-sets-heading">SETS</div>
+        <div class="exercise-sets-grid">
             ${setInputs}
         </div>
-
-        <div class="exercise-notes">
-
-            <label>
-                Notes
-            </label>
-
-            <textarea
-                data-k="${day}_${exercise.id}_notes"
-            ></textarea>
-
-        </div>
-
-        <div class="exercise-complete">
-
-            <label>
-
-                <input
-                    type="checkbox"
-                    data-k="${day}_${exercise.id}_done"
-                >
-
-                Complete
-
-            </label>
-
-        </div>
-
     </div>
+
+    <div class="exercise-rpe">
+        <label>
+            Difficulty:
+            <span class="rpe-value">5</span>
+        </label>
+        <input
+            type="range"
+            min="1"
+            max="10"
+            value="5"
+            data-k="${day}_${exercise.id}_rpe"
+            class="rpe-slider"
+        >
+    </div>
+
+    <div class="exercise-notes">
+        <textarea
+            data-k="${day}_${exercise.id}_notes"
+            placeholder="Add exercise notes..."
+            aria-label="Exercise notes"
+        ></textarea>
+    </div>
+
+    <div class="exercise-complete">
+        <input
+            type="checkbox"
+            class="exercise-completion-state"
+            data-k="${day}_${exercise.id}_done"
+            hidden
+        >
+        <button
+            type="button"
+            class="exercise-complete-button"
+       >
+    <span class="exercise-complete-button-label">Complete</span>
+    <span class="exercise-complete-button-icon" aria-hidden="true">›</span>
+</button>
+    </div>
+</div>
+
 
 </details>
 `;
 
-            // Sprint 16.3A:
-            // Only one exercise card may remain expanded.
+            // ============================================
+            // SPRINT 16.3B
+            // EXERCISE PROGRESSION AND STATE MANAGEMENT
+            // ============================================
+
+            card.dataset.exerciseIndex = String(index);
+
             const exerciseDetails =
                 card.querySelector(".exercise-details");
 
-            if (exerciseDetails) {
+            const exerciseSummary =
+                card.querySelector(".exercise-summary");
+
+            const completionCheckbox =
+                card.querySelector(".exercise-completion-state");
+
+            const completionButton =
+                card.querySelector(".exercise-complete-button");
+
+            if (
+                exerciseDetails &&
+                exerciseSummary &&
+                completionCheckbox &&
+                completionButton
+            ) {
+                // One consistently positioned status indicator.
+                const statusIcon = document.createElement("span");
+
+                statusIcon.className = "exercise-status-icon";
+                statusIcon.setAttribute("aria-hidden", "true");
+
+                exerciseSummary.appendChild(statusIcon);
+
+                // Track progression separately for each workout day.
+                if (!daySection.dataset.furthestExercise) {
+                    daySection.dataset.furthestExercise = "-1";
+                }
+
+                const updateDayStates = () => {
+                    const furthest = Number(
+                        daySection.dataset.furthestExercise
+                    );
+
+                    daySection
+                        .querySelectorAll(".exercise")
+                        .forEach(exerciseCard => {
+                            const exerciseIndex = Number(
+                                exerciseCard.dataset.exerciseIndex
+                            );
+
+                            const checkbox = exerciseCard.querySelector(
+                                ".exercise-completion-state"
+                            );
+
+                            const icon = exerciseCard.querySelector(
+                                ".exercise-status-icon"
+                            );
+
+                            const button = exerciseCard.querySelector(
+                                ".exercise-complete-button"
+                            );
+
+                            if (!checkbox || !icon || !button) {
+                                return;
+                            }
+
+                            const completed = checkbox.checked;
+
+                            const state = completed
+                                ? "complete"
+                                : exerciseIndex < furthest
+                                    ? "outstanding"
+                                    : "pending";
+
+                            exerciseCard.dataset.exerciseState = state;
+
+                            // Symbols are styled and positioned in CSS.
+                            icon.textContent =
+                                state === "complete"
+                                    ? "✓"
+                                    : state === "outstanding"
+                                        ? "!"
+                                        : "▶";
+
+                            icon.setAttribute(
+                                "title",
+                                state === "complete"
+                                    ? "Completed"
+                                    : state === "outstanding"
+                                        ? "To finish"
+                                        : "Ready"
+                            );
+
+                            const label = button.querySelector(
+                                ".exercise-complete-button-label"
+                            );
+
+                            if (label) {
+                                label.textContent = "Complete";
+                            }
+                            button.hidden = completed;
+                        });
+                };
+
+                // Only one exercise may remain expanded.
                 exerciseDetails.addEventListener("toggle", () => {
                     if (!exerciseDetails.open) {
                         return;
                     }
+
+                    daySection.dataset.furthestExercise = String(
+                        Math.max(
+                            Number(daySection.dataset.furthestExercise),
+                            index
+                        )
+                    );
 
                     workoutContainer
                         .querySelectorAll(".exercise-details")
@@ -957,6 +1062,33 @@ async function build() {
                                 otherExercise.open = false;
                             }
                         });
+
+                    updateDayStates();
+                });
+
+                completionButton.addEventListener("click", () => {
+                    if (completionCheckbox.checked) {
+                        return;
+                    }
+
+                    completionCheckbox.checked = true;
+
+                    completionCheckbox.dispatchEvent(
+                        new Event("input", { bubbles: true })
+                    );
+
+                    updateDayStates();
+
+                    exerciseDetails.open = false;
+
+                    const nextCard = card.nextElementSibling;
+                    const nextDetails = nextCard?.querySelector(
+                        ".exercise-details"
+                    );
+
+                    if (nextDetails) {
+                        nextDetails.open = true;
+                    }
                 });
             }
 
@@ -1437,6 +1569,66 @@ async function build() {
     // EXISTING DATA LOADING AND SAVING
     // ============================================
     await load();
+
+    // Sprint 16.3B:
+    // Synchronise exercise presentation after data loading.
+    document.querySelectorAll("#workouts > details").forEach(daySection => {
+        const furthest = Number(
+            daySection.dataset.furthestExercise ?? -1
+        );
+
+        daySection.querySelectorAll(".exercise").forEach(card => {
+            const checkbox = card.querySelector(
+                ".exercise-completion-state"
+            );
+
+            const icon = card.querySelector(
+                ".exercise-status-icon"
+            );
+
+            const button = card.querySelector(
+                ".exercise-complete-button"
+            );
+
+            if (!checkbox || !icon || !button) {
+                return;
+            }
+
+            const index = Number(card.dataset.exerciseIndex);
+
+            const state = checkbox.checked
+                ? "complete"
+                : index < furthest
+                    ? "outstanding"
+                    : "pending";
+
+            card.dataset.exerciseState = state;
+
+            icon.textContent =
+                state === "complete"
+                    ? "✓"
+                    : state === "outstanding"
+                        ? "!"
+                        : "▶";
+
+            icon.title =
+                state === "complete"
+                    ? "Completed"
+                    : state === "outstanding"
+                        ? "To finish"
+                        : "Ready";
+
+            const label = button.querySelector(
+                ".exercise-complete-button-label"
+            );
+
+            if (label) {
+                label.textContent = "Complete";
+            }
+            button.hidden = checkbox.checked;
+
+        });
+    });
 
     // Restore historical workouts separately from the active Workout tab.
     if (typeof window.loadREADYHistory === "function") {
