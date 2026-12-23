@@ -742,6 +742,12 @@ function showTab(id) {
             }
         });
 
+    // Recalculate Check-In instrumentation only
+    // after the tab becomes visible and measurable.
+    if (id === "checkin") {
+        update();
+    }
+
     // Return to the top when changing tabs.
     window.scrollTo({
         top: 0,
@@ -765,17 +771,31 @@ window.importData =
 // ============================================
 
 async function build() {
-
     const workoutContainer =
         document.getElementById("workouts");
 
     Object.entries(ex).forEach(([day, exercises]) => {
-
         const daySection =
             document.createElement("details");
 
         daySection.innerHTML =
             `<summary>${day.toUpperCase()}</summary>`;
+
+        // Sprint 16.2A:
+        // Only one workout day may remain expanded.
+        daySection.addEventListener("toggle", () => {
+            if (!daySection.open) {
+                return;
+            }
+
+            workoutContainer
+                .querySelectorAll(":scope > details")
+                .forEach(otherDay => {
+                    if (otherDay !== daySection) {
+                        otherDay.open = false;
+                    }
+                });
+        });
 
         exercises.forEach((exercise, index) => {
 
@@ -787,12 +807,16 @@ async function build() {
             let setInputs = "";
 
             for (let setNumber = 1; setNumber <= exercise.sets; setNumber++) {
-
                 setInputs += `
-        Set ${setNumber}
-        <input
-            data-k="${day}_${exercise.id}_${setNumber}"
-        >
+        <label class="exercise-set-entry">
+            <span class="exercise-set-number">${setNumber}</span>
+            <input
+                type="text"
+                ${exercise.type === "reps" ? 'inputmode="numeric"' : ""}
+                data-k="${day}_${exercise.id}_${setNumber}"
+                aria-label="Set ${setNumber}"
+            >
+        </label>
     `;
             }
 
@@ -863,60 +887,210 @@ async function build() {
     </div>
 
     <div class="exercise-data">
-
-        <div class="exercise-rpe">
-
-    <label>
-        RPE (1–10):
-        <span class="rpe-value">5</span>
-    </label>
-
-    <input
-        type="range"
-        min="1"
-        max="10"
-        value="5"
-        data-k="${day}_${exercise.id}_rpe"
-        class="rpe-slider"
-    >
-
-</div>
-
-        <div class="exercise-sets">
+    <div class="exercise-sets">
+        <div class="exercise-sets-heading">SETS</div>
+        <div class="exercise-sets-grid">
             ${setInputs}
         </div>
-
-        <div class="exercise-notes">
-
-            <label>
-                Notes
-            </label>
-
-            <textarea
-                data-k="${day}_${exercise.id}_notes"
-            ></textarea>
-
-        </div>
-
-        <div class="exercise-complete">
-
-            <label>
-
-                <input
-                    type="checkbox"
-                    data-k="${day}_${exercise.id}_done"
-                >
-
-                Complete
-
-            </label>
-
-        </div>
-
     </div>
+
+    <div class="exercise-rpe">
+        <label>
+            Difficulty:
+            <span class="rpe-value">5</span>
+        </label>
+        <input
+            type="range"
+            min="1"
+            max="10"
+            value="5"
+            data-k="${day}_${exercise.id}_rpe"
+            class="rpe-slider"
+        >
+    </div>
+
+    <div class="exercise-notes">
+        <textarea
+            data-k="${day}_${exercise.id}_notes"
+            placeholder="Add exercise notes..."
+            aria-label="Exercise notes"
+        ></textarea>
+    </div>
+
+    <div class="exercise-complete">
+        <input
+            type="checkbox"
+            class="exercise-completion-state"
+            data-k="${day}_${exercise.id}_done"
+            hidden
+        >
+        <button
+            type="button"
+            class="exercise-complete-button"
+       >
+    <span class="exercise-complete-button-label">Complete</span>
+    <span class="exercise-complete-button-icon" aria-hidden="true">›</span>
+</button>
+    </div>
+</div>
+
 
 </details>
 `;
+
+            // ============================================
+            // SPRINT 16.3B
+            // EXERCISE PROGRESSION AND STATE MANAGEMENT
+            // ============================================
+
+            card.dataset.exerciseIndex = String(index);
+
+            const exerciseDetails =
+                card.querySelector(".exercise-details");
+
+            const exerciseSummary =
+                card.querySelector(".exercise-summary");
+
+            const completionCheckbox =
+                card.querySelector(".exercise-completion-state");
+
+            const completionButton =
+                card.querySelector(".exercise-complete-button");
+
+            if (
+                exerciseDetails &&
+                exerciseSummary &&
+                completionCheckbox &&
+                completionButton
+            ) {
+                // One consistently positioned status indicator.
+                const statusIcon = document.createElement("span");
+
+                statusIcon.className = "exercise-status-icon";
+                statusIcon.setAttribute("aria-hidden", "true");
+
+                exerciseSummary.appendChild(statusIcon);
+
+                // Track progression separately for each workout day.
+                if (!daySection.dataset.furthestExercise) {
+                    daySection.dataset.furthestExercise = "-1";
+                }
+
+                const updateDayStates = () => {
+                    const furthest = Number(
+                        daySection.dataset.furthestExercise
+                    );
+
+                    daySection
+                        .querySelectorAll(".exercise")
+                        .forEach(exerciseCard => {
+                            const exerciseIndex = Number(
+                                exerciseCard.dataset.exerciseIndex
+                            );
+
+                            const checkbox = exerciseCard.querySelector(
+                                ".exercise-completion-state"
+                            );
+
+                            const icon = exerciseCard.querySelector(
+                                ".exercise-status-icon"
+                            );
+
+                            const button = exerciseCard.querySelector(
+                                ".exercise-complete-button"
+                            );
+
+                            if (!checkbox || !icon || !button) {
+                                return;
+                            }
+
+                            const completed = checkbox.checked;
+
+                            const state = completed
+                                ? "complete"
+                                : exerciseIndex < furthest
+                                    ? "outstanding"
+                                    : "pending";
+
+                            exerciseCard.dataset.exerciseState = state;
+
+                            // Symbols are styled and positioned in CSS.
+                            icon.textContent =
+                                state === "complete"
+                                    ? "✓"
+                                    : state === "outstanding"
+                                        ? "!"
+                                        : "▶";
+
+                            icon.setAttribute(
+                                "title",
+                                state === "complete"
+                                    ? "Completed"
+                                    : state === "outstanding"
+                                        ? "To finish"
+                                        : "Ready"
+                            );
+
+                            const label = button.querySelector(
+                                ".exercise-complete-button-label"
+                            );
+
+                            if (label) {
+                                label.textContent = "Complete";
+                            }
+                            button.hidden = completed;
+                        });
+                };
+
+                // Only one exercise may remain expanded.
+                exerciseDetails.addEventListener("toggle", () => {
+                    if (!exerciseDetails.open) {
+                        return;
+                    }
+
+                    daySection.dataset.furthestExercise = String(
+                        Math.max(
+                            Number(daySection.dataset.furthestExercise),
+                            index
+                        )
+                    );
+
+                    workoutContainer
+                        .querySelectorAll(".exercise-details")
+                        .forEach(otherExercise => {
+                            if (otherExercise !== exerciseDetails) {
+                                otherExercise.open = false;
+                            }
+                        });
+
+                    updateDayStates();
+                });
+
+                completionButton.addEventListener("click", () => {
+                    if (completionCheckbox.checked) {
+                        return;
+                    }
+
+                    completionCheckbox.checked = true;
+
+                    completionCheckbox.dispatchEvent(
+                        new Event("input", { bubbles: true })
+                    );
+
+                    updateDayStates();
+
+                    exerciseDetails.open = false;
+
+                    const nextCard = card.nextElementSibling;
+                    const nextDetails = nextCard?.querySelector(
+                        ".exercise-details"
+                    );
+
+                    if (nextDetails) {
+                        nextDetails.open = true;
+                    }
+                });
+            }
 
             daySection.appendChild(card);
 
@@ -1156,31 +1330,237 @@ async function build() {
                 );
             });
 
+    const finishWorkoutButton =
+        document.getElementById("finishWorkoutButton");
+
+    if (finishWorkoutButton && todayWorkoutSection) {
+        const collapseButton = todayWorkoutSection.querySelector(
+            ".workout-day-collapse"
+        );
+
+        todayWorkoutSection.insertBefore(
+            finishWorkoutButton,
+            collapseButton
+        );
+    }
+
+    let workoutStartedAt = null;
+
     if (startWorkoutButton) {
-
-        // Only enable the button when today's
-        // scheduled workout exists.
-
         startWorkoutButton.disabled =
             !todayWorkoutSection;
 
         startWorkoutButton.addEventListener(
             "click",
             () => {
-
                 if (!todayWorkoutSection) {
                     return;
                 }
 
-                // Expand today's workout.
+                if (workoutStartedAt === null) {
+                    workoutStartedAt = new Date();
+                }
+
                 todayWorkoutSection.open = true;
 
-                // Scroll to its heading.
+                if (finishWorkoutButton) {
+                    finishWorkoutButton.hidden = false;
+                    finishWorkoutButton.disabled = false;
+                }
+
                 todayWorkoutSection.scrollIntoView({
                     behavior: "smooth",
                     block: "start"
                 });
+            }
+        );
+    }
 
+
+    // ============================================
+    // SPRINT 15.2A
+    // HISTORICAL WORKOUT CAPTURE
+    // ============================================
+    const WORKOUT_HISTORY_KEY = "readyWorkoutHistory";
+    const WORKOUT_RETENTION_DAYS = 365;
+    const WORKOUT_MAX_RECORDS = 365;
+
+    function getWorkoutHistory() {
+        try {
+            const stored = JSON.parse(
+                localStorage.getItem(WORKOUT_HISTORY_KEY) || "[]"
+            );
+
+            if (!Array.isArray(stored)) {
+                throw new Error(
+                    "Workout history must be an array"
+                );
+            }
+
+            return stored;
+        } catch (error) {
+            console.error(
+                "Workout history could not be read",
+                error
+            );
+            return null;
+        }
+    }
+
+    function limitWorkoutHistory(records) {
+        const cutoff = new Date();
+        cutoff.setDate(cutoff.getDate() - WORKOUT_RETENTION_DAYS);
+
+        return records
+            .filter(record =>
+                record &&
+                typeof record.finishedAt === "string" &&
+                Number.isFinite(Date.parse(record.finishedAt)) &&
+                new Date(record.finishedAt) >= cutoff
+            )
+            .sort((a, b) =>
+                Date.parse(b.finishedAt) - Date.parse(a.finishedAt)
+            )
+            .slice(0, WORKOUT_MAX_RECORDS);
+    }
+
+    if (finishWorkoutButton && todayWorkoutSection) {
+        finishWorkoutButton.addEventListener("click", () => {
+            if (!workoutStartedAt) {
+                return;
+            }
+
+            const finishedAt = new Date();
+            const history = getWorkoutHistory();
+
+            if (history === null) {
+                alert("Workout history could not be read. Nothing was recorded.");
+                return;
+            }
+
+            const date = [
+                finishedAt.getFullYear(),
+                String(finishedAt.getMonth() + 1).padStart(2, "0"),
+                String(finishedAt.getDate()).padStart(2, "0")
+            ].join("-");
+
+            const exercises = [];
+
+            todayWorkoutSection
+                .querySelectorAll(".exercise")
+                .forEach(card => {
+                    const inputs = {};
+
+                    card.querySelectorAll("[data-k]").forEach(element => {
+                        inputs[element.dataset.k] =
+                            element.type === "checkbox"
+                                ? element.checked
+                                : element.value;
+                    });
+
+                    const completion = card.querySelector(
+                        'input[type="checkbox"][data-k$="_done"]'
+                    );
+
+                    const exerciseId = completion?.dataset.k
+                        ?.replace(new RegExp(`^${today}_`), "")
+                        .replace(/_done$/, "");
+
+                    if (exerciseId) {
+                        exercises.push({
+                            id: exerciseId,
+                            completed: completion.checked,
+                            inputs
+                        });
+                    }
+                });
+
+            const record = {
+                id: `${date}_${today}`,
+                date,
+                workout: today,
+                startedAt: workoutStartedAt.toISOString(),
+                finishedAt: finishedAt.toISOString(),
+                durationSeconds: Math.max(
+                    0,
+                    Math.round(
+                        (finishedAt.getTime() -
+                            workoutStartedAt.getTime()) / 1000
+                    )
+                ),
+                exercises
+            };
+
+            const updatedHistory = history.filter(
+                existing => existing.id !== record.id
+            );
+
+            updatedHistory.push(record);
+
+            try {
+                localStorage.setItem(
+                    WORKOUT_HISTORY_KEY,
+                    JSON.stringify(limitWorkoutHistory(updatedHistory))
+                );
+            } catch (error) {
+                console.error("Workout history save failed", error);
+                alert("Workout could not be recorded.");
+                return;
+            }
+
+            finishWorkoutButton.disabled = true;
+            finishWorkoutButton.hidden = true;
+
+            const savedHistory = limitWorkoutHistory(updatedHistory);
+
+            if (typeof window.saveREADYHistory === "function") {
+                window.saveREADYHistory({
+                    version: "1.0",
+                    workouts: savedHistory
+                })
+                    .then(() => {
+                        alert("Workout recorded and saved to OneDrive.");
+                    })
+                    .catch(error => {
+                        console.error("Workout history cloud save failed", error);
+                        alert(
+                            "Workout recorded locally, but OneDrive save failed."
+                        );
+                    });
+            } else {
+                alert("Workout recorded locally. OneDrive is unavailable.");
+            }
+        });
+    }
+
+    // ============================================
+    // SPRINT 14.3B
+    // CHECK-IN 2.0 QUESTIONNAIRE INTERACTION
+    // ============================================
+
+    const checkinV2StartButton =
+        document.getElementById(
+            "checkinV2StartButton"
+        );
+
+    const checkinV2Questionnaire =
+        document.getElementById(
+            "checkinV2Questionnaire"
+        );
+
+    if (
+        checkinV2StartButton &&
+        checkinV2Questionnaire
+    ) {
+        checkinV2StartButton.addEventListener(
+            "click",
+            () => {
+                checkinV2Questionnaire.hidden = false;
+
+                checkinV2Questionnaire.scrollIntoView({
+                    behavior: "smooth",
+                    block: "start"
+                });
             }
         );
     }
@@ -1188,8 +1568,134 @@ async function build() {
     // ============================================
     // EXISTING DATA LOADING AND SAVING
     // ============================================
-
     await load();
+
+    // Sprint 16.3B:
+    // Synchronise exercise presentation after data loading.
+    document.querySelectorAll("#workouts > details").forEach(daySection => {
+        const furthest = Number(
+            daySection.dataset.furthestExercise ?? -1
+        );
+
+        daySection.querySelectorAll(".exercise").forEach(card => {
+            const checkbox = card.querySelector(
+                ".exercise-completion-state"
+            );
+
+            const icon = card.querySelector(
+                ".exercise-status-icon"
+            );
+
+            const button = card.querySelector(
+                ".exercise-complete-button"
+            );
+
+            if (!checkbox || !icon || !button) {
+                return;
+            }
+
+            const index = Number(card.dataset.exerciseIndex);
+
+            const state = checkbox.checked
+                ? "complete"
+                : index < furthest
+                    ? "outstanding"
+                    : "pending";
+
+            card.dataset.exerciseState = state;
+
+            icon.textContent =
+                state === "complete"
+                    ? "✓"
+                    : state === "outstanding"
+                        ? "!"
+                        : "▶";
+
+            icon.title =
+                state === "complete"
+                    ? "Completed"
+                    : state === "outstanding"
+                        ? "To finish"
+                        : "Ready";
+
+            const label = button.querySelector(
+                ".exercise-complete-button-label"
+            );
+
+            if (label) {
+                label.textContent = "Complete";
+            }
+            button.hidden = checkbox.checked;
+
+        });
+    });
+
+    // Restore historical workouts separately from the active Workout tab.
+    if (typeof window.loadREADYHistory === "function") {
+        try {
+            const cloudHistory = await window.loadREADYHistory();
+
+            if (cloudHistory !== null) {
+                if (
+                    !cloudHistory ||
+                    !Array.isArray(cloudHistory.workouts)
+                ) {
+                    throw new Error("Invalid historical archive");
+                }
+
+                const localHistory = getWorkoutHistory();
+
+                if (localHistory === null) {
+                    throw new Error("Invalid local workout history");
+                }
+
+                const recordsById = new Map();
+
+                for (const record of [
+                    ...cloudHistory.workouts,
+                    ...localHistory
+                ]) {
+                    if (
+                        !record ||
+                        typeof record.id !== "string" ||
+                        !Number.isFinite(Date.parse(record.finishedAt))
+                    ) {
+                        continue;
+                    }
+
+                    const previous = recordsById.get(record.id);
+
+                    if (
+                        !previous ||
+                        Date.parse(record.finishedAt) >
+                        Date.parse(previous.finishedAt)
+                    ) {
+                        recordsById.set(record.id, record);
+                    }
+                }
+
+                const restoredHistory = limitWorkoutHistory(
+                    [...recordsById.values()]
+                );
+
+                localStorage.setItem(
+                    WORKOUT_HISTORY_KEY,
+                    JSON.stringify(restoredHistory)
+                );
+
+                console.log(
+                    "Workout history restored:",
+                    restoredHistory.length,
+                    "records"
+                );
+            }
+        } catch (error) {
+            console.error(
+                "Workout history restoration failed; local history retained.",
+                error
+            );
+        }
+    }
 
     document
         .querySelectorAll("input, textarea")
@@ -1543,36 +2049,563 @@ function evaluateTrainingState(context) {
 
 
 // ============================================
-// DASHBOARD CALCULATIONS
+// SPRINT 14.3A
+// CONDITION ENGINE 2.0
 // ============================================
 
+// Condition describes current physical state.
+// It is distinct from developmental Readiness.
+//
+// Inputs:
+// Sleep: higher is healthier.
+// Energy: higher is healthier.
+// Shoulder: LEFT shoulder pain.
+// Forearm: LEFT forearm pain.
+//
+// Each input contributes 25%.
+// Pain safeguards operate independently.
+
+function calculateCondition(input) {
+
+    const fields = [
+        "sleep",
+        "energy",
+        "shoulder",
+        "forearm"
+    ];
+
+    const values = {};
+
+    // Validate all four measurements.
+    // Missing or invalid data must not become zero.
+
+    for (const field of fields) {
+
+        const raw = input?.[field];
+
+        if (
+            raw === null ||
+            raw === undefined ||
+            String(raw).trim() === ""
+        ) {
+            return {
+                available: false,
+                score: null,
+                reason: "Incomplete Condition measurements"
+            };
+        }
+
+        const value = Number(raw);
+
+        if (
+            !Number.isFinite(value) ||
+            value < 0 ||
+            value > 10
+        ) {
+            return {
+                available: false,
+                score: null,
+                reason: "Invalid Condition measurement"
+            };
+        }
+
+        values[field] = value;
+    }
+
+    const {
+        sleep,
+        energy,
+        shoulder,
+        forearm
+    } = values;
+
+    // Equal weighting across four measurements.
+
+    const rawScore = Math.round(
+        (
+            sleep +
+            energy +
+            (10 - shoulder) +
+            (10 - forearm)
+        ) * 2.5
+    );
+
+    // Independent pain safeguards.
+    // The most restrictive cap takes precedence.
+
+    const highestPain = Math.max(
+        shoulder,
+        forearm
+    );
+
+    let cap = 100;
+
+    if (highestPain >= 7) {
+        cap = 55;
+    } else if (highestPain >= 5) {
+        cap = 75;
+    }
+
+    const score = Math.min(
+        rawScore,
+        cap
+    );
+
+    return {
+        available: true,
+        score,
+        rawScore,
+        cap,
+        capped: score < rawScore,
+        measurements: values,
+        painConcern:
+            highestPain >= 7
+                ? "significant"
+                : highestPain >= 5
+                    ? "elevated"
+                    : highestPain >= 3
+                        ? "mild"
+                        : "minimal"
+    };
+}
+
+// ============================================
+// DASHBOARD CALCULATIONS
+// ============================================
 function update() {
 
-    const sleep =
-        Number(document.getElementById("sleep").value) || 0;
+    // ========================================
+    // SPRINT 14.3B
+    // CONDITION ENGINE INPUT INTEGRATION
+    // ========================================
 
-    const energy =
-        Number(document.getElementById("energy").value) || 0;
+    // Preserve original measurement values.
+    // Missing values must not become genuine zeros.
 
-    const shoulder =
-        Number(document.getElementById("shoulder").value) || 0;
+    const conditionInput = {
+        sleep: document.getElementById("sleep").value,
+        energy: document.getElementById("energy").value,
+        shoulder: document.getElementById("shoulder").value,
+        forearm: document.getElementById("forearm").value
+    };
 
-    const forearm =
-        Number(document.getElementById("forearm").value) || 0;
+    // Calculate current physical Condition.
 
-    const readiness =
-        Math.min(
-            100,
-            Math.max(
-                0,
-                Math.round(
-                    (sleep + energy) * 5
-                    - shoulder * 3
-                    - forearm * 3
-                    + 30
-                )
-            )
+    const condition = calculateCondition(
+        conditionInput
+    );
+
+    // Retain the assessment for subsequent
+    // interface integration and explainability.
+
+    window.currentCondition = condition;
+
+    // ========================================
+    // SPRINT 14.3B
+    // CHECK-IN 2.0 CONDITION DISPLAY
+    // ========================================
+
+    const conditionValue =
+        document.getElementById(
+            "checkinV2ConditionValue"
         );
+
+    const conditionStatus =
+        document.getElementById(
+            "checkinV2ConditionStatus"
+        );
+
+    const conditionExplanation =
+        document.getElementById(
+            "checkinV2ConditionExplanation"
+        );
+
+    const conditionRing =
+        document.getElementById(
+            "checkinV2ConditionRing"
+        );
+
+    if (
+        conditionValue &&
+        conditionStatus &&
+        conditionExplanation &&
+        conditionRing
+    ) {
+
+        if (!condition.available) {
+
+            conditionValue.textContent = "--";
+
+            conditionStatus.textContent =
+                "UNAVAILABLE";
+
+            conditionExplanation.textContent =
+                condition.reason;
+
+            conditionRing.style.background =
+                "#253854";
+
+        } else {
+
+            const score = condition.score;
+
+            conditionValue.textContent =
+                `${score}%`;
+
+            let colour = "#dc4444";
+            let qualifier = "POOR";
+
+            if (score >= 80) {
+                colour = "#26b86a";
+                qualifier = "GREAT";
+            } else if (score >= 60) {
+                colour = "#b2cf36";
+                qualifier = "GOOD";
+            } else if (score >= 40) {
+                colour = "#f39a28";
+                qualifier = "FAIR";
+            }
+
+            conditionStatus.textContent =
+                qualifier;
+
+            conditionStatus.style.background =
+                colour;
+
+            // ========================================
+            // SPRINT 14.3B
+            // CONDITION EXPLAINABILITY
+            // ========================================
+
+            const measurements = condition.measurements;
+
+            const positives = [];
+            const limitations = [];
+
+            // Sleep and energy contributions.
+            if (measurements.sleep >= 7) {
+                positives.push("sleep");
+            } else if (measurements.sleep <= 4) {
+                limitations.push("low sleep");
+            }
+
+            if (measurements.energy >= 7) {
+                positives.push("energy");
+            } else if (measurements.energy <= 4) {
+                limitations.push("low energy");
+            }
+
+            // Left-side pain contributions.
+            if (measurements.shoulder <= 2) {
+                positives.push("minimal shoulder pain");
+            } else if (measurements.shoulder >= 5) {
+                limitations.push("shoulder pain");
+            }
+
+            if (measurements.forearm <= 2) {
+                positives.push("minimal forearm pain");
+            } else if (measurements.forearm >= 5) {
+                limitations.push("forearm pain");
+            }
+
+            const explanationParts = [];
+
+            if (positives.length > 0) {
+                explanationParts.push(
+                    `GOOD: ${positives.join(", ")}.`
+                );
+            }
+
+            if (limitations.length > 0) {
+                explanationParts.push(
+                    `BAD: ${limitations.join(", ")}.`
+                );
+            }
+
+
+            if (condition.capped) {
+                explanationParts.push(
+                    `Reported pain limits Condition to ${condition.cap}%.`
+                );
+            }
+
+            if (
+                positives.length === 0 &&
+                limitations.length === 0
+            ) {
+                explanationParts.push(
+                    "Measurements indicate mixed or moderate physical condition."
+                );
+            }
+
+            explanationParts.push(
+                "Provisional self-report estimate; not a medical assessment."
+            );
+
+            conditionExplanation.replaceChildren();
+
+            explanationParts.forEach((part, index) => {
+                if (index > 0) {
+                    conditionExplanation.append(" ");
+                }
+
+                const match = part.match(/^(GOOD:|BAD:)(.*)$/);
+
+                if (match) {
+                    const label = document.createElement("strong");
+                    label.textContent = match[1];
+
+                    conditionExplanation.append(
+                        label,
+                        match[2]
+                    );
+                } else {
+                    conditionExplanation.append(part);
+                }
+            });
+
+            const degrees = score * 3.6;
+
+            conditionRing.style.background =
+                `conic-gradient(
+                ${colour} 0deg,
+                ${colour} ${degrees}deg,
+                #253854 ${degrees}deg,
+                #253854 360deg
+            )`;
+        }
+    }
+
+    // ========================================
+    // SPRINT 14.3B
+    // CHECK-IN 2.0 SUPPORTING METRICS
+    // ========================================
+
+    // These classifications are provisional
+    // presentation rules, not medical assessments.
+
+    function getMetricPresentation(raw, isPain) {
+
+        if (
+            raw === null ||
+            raw === undefined ||
+            String(raw).trim() === ""
+        ) {
+            return null;
+        }
+
+        const value = Number(raw);
+
+        if (
+            !Number.isFinite(value) ||
+            value < 0 ||
+            value > 10
+        ) {
+            return null;
+        }
+
+        // Convert pain to a health-oriented display.
+        // Stored measurements remain unchanged.
+
+        const healthValue = isPain
+            ? 10 - value
+            : value;
+
+        let qualifier;
+        let colour;
+
+        if (healthValue <= 2) {
+            qualifier = "POOR";
+            colour = "#e23852";
+        } else if (healthValue <= 4) {
+            qualifier = "FAIR";
+            colour = "#f39a28";
+        } else if (healthValue <= 7) {
+            qualifier = "GOOD";
+            colour = "#b2cf36";
+        } else {
+            qualifier = "GREAT";
+            colour = "#26b86a";
+        }
+
+        return {
+            percentage: healthValue * 10,
+            qualifier,
+            colour
+        };
+    }
+
+    function updateV2Metric(id, raw, isPain) {
+        const fill = document.getElementById(
+            `checkinV2${id}Fill`
+        );
+
+        const qualifier = document.getElementById(
+            `checkinV2${id}Qualifier`
+        );
+
+        if (!fill || !qualifier) {
+            return;
+        }
+
+        const track = fill.closest(
+            ".checkin-v2-metric-track"
+        );
+
+        const metricRow = fill.closest(
+            ".checkin-v2-metric"
+        );
+
+        const metricIcon = metricRow?.querySelector(
+            ".checkin-v2-metric-icon"
+        );
+
+        if (!track) {
+            return;
+        }
+
+        const presentation = getMetricPresentation(
+            raw,
+            isPain
+        );
+
+        // Remove legacy inline bar presentation.
+        fill.style.removeProperty("width");
+        fill.style.removeProperty("background");
+        fill.style.removeProperty("background-size");
+        fill.style.removeProperty("background-position");
+
+        // Remove legacy qualifier positioning.
+        qualifier.style.removeProperty("left");
+        qualifier.style.removeProperty("right");
+        qualifier.style.removeProperty("top");
+        qualifier.style.removeProperty("transform");
+
+        qualifier.classList.remove("is-on-fill");
+
+        // Missing or invalid measurement.
+        if (!presentation) {
+            track.style.setProperty(
+                "--metric-endpoint",
+                "0%"
+            );
+
+            qualifier.textContent = "--";
+            qualifier.style.color = "#ffffff";
+
+            if (metricIcon) {
+                metricIcon.style.color = "#8ea3c2";
+            }
+
+            return;
+        }
+
+        const {
+            percentage,
+            qualifier: state,
+            colour
+        } = presentation;
+
+        // One coordinate controls both the D3 line
+        // endpoint and the qualifier's right edge.
+        const endpoint = `${percentage}%`;
+
+        track.style.setProperty(
+            "--metric-endpoint",
+            endpoint
+        );
+
+        // Preserve the four-state health semantics
+        // on the metric icon only.
+        if (metricIcon) {
+            metricIcon.style.color = colour;
+        }
+
+        // Qualifiers remain white.
+        qualifier.textContent = state;
+        qualifier.style.color = "#ffffff";
+
+        // Calculate whether the qualifier fits to the
+        // left of its corresponding line endpoint.
+        const trackWidth = track.clientWidth;
+        const qualifierWidth = qualifier.offsetWidth;
+
+        if (trackWidth > 0 && qualifierWidth > 0) {
+            const endpointPixels =
+                trackWidth * percentage / 100;
+
+            const clearance = 4;
+
+            const requiresException =
+                endpointPixels < qualifierWidth + clearance;
+
+            if (requiresException) {
+                // Short-line exception:
+                // position the label entirely to the RIGHT
+                // of the neutral origin marker.
+                qualifier.style.left = `${clearance}px`;
+                qualifier.style.right = "auto";
+                qualifier.style.transform = "translateX(0)";
+                qualifier.style.textAlign = "left";
+            } else {
+                // Normal geometry:
+                // right text edge follows the actual endpoint.
+                qualifier.style.left = `${endpointPixels}px`;
+                qualifier.style.right = "auto";
+                qualifier.style.transform = "translateX(-100%)";
+                qualifier.style.textAlign = "right";
+            }
+        }
+
+    }
+
+    // Update the four supporting indicators.
+
+    updateV2Metric(
+        "Sleep",
+        conditionInput.sleep,
+        false
+    );
+
+    updateV2Metric(
+        "Energy",
+        conditionInput.energy,
+        false
+    );
+
+    updateV2Metric(
+        "Shoulder",
+        conditionInput.shoulder,
+        true
+    );
+
+    updateV2Metric(
+        "Forearm",
+        conditionInput.forearm,
+        true
+    );
+
+    // ========================================
+    // LEGACY DISPLAY COMPATIBILITY
+    // TEMPORARY: NOT THE NEW CONDITION SCORE
+    // ========================================
+
+    const sleep = Number(conditionInput.sleep) || 0;
+    const energy = Number(conditionInput.energy) || 0;
+    const shoulder = Number(conditionInput.shoulder) || 0;
+    const forearm = Number(conditionInput.forearm) || 0;
+    const readiness = Math.min(
+        100,
+        Math.max(
+            0,
+            Math.round(
+                (sleep + energy) * 5
+                - shoulder * 3
+                - forearm * 3
+                + 30
+            )
+        )
+    );
 
     // ============================================
     // SPRINT 11.1C

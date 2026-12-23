@@ -338,6 +338,25 @@ details summary {
 
 .exercise-details {
     margin: 0;
+    interpolate-size: allow-keywords;
+}
+
+/* Sprint 16.3B: Smooth exercise-card transitions */
+@media (prefers-reduced-motion: no-preference) {
+    #workouts .exercise-details::details-content {
+        block-size: 0;
+        opacity: 0;
+        overflow: clip;
+        transition:
+            block-size 260ms ease,
+            opacity 260ms ease,
+            content-visibility 260ms allow-discrete;
+    }
+
+    #workouts .exercise-details[open]::details-content {
+        block-size: auto;
+        opacity: 1;
+    }
 }
 
 .exercise-summary {
@@ -553,8 +572,213 @@ details summary {
 
 .exercise-complete {
     display: flex;
+    justify-content: flex-end;
     align-items: center;
-    gap: 8px;
+    margin-top: 18px;
+    padding-top: 16px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* ==========================================
+   SPRINT 16.3B
+   EXERCISE CARD PRESENTATION
+========================================== */
+
+/* Common collapsed and expanded card header */
+#workouts .exercise-summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 18px 16px;
+    min-height: 64px;
+    box-sizing: border-box;
+    border-radius: 10px;
+}
+
+#workouts .exercise-summary::before {
+    content: none;
+}
+
+#workouts .exercise-details[open] .exercise-summary {
+    border-radius: 10px 10px 0 0;
+}
+
+/* Consistent right-side exercise status */
+#workouts .exercise-status-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 30px;
+    width: 30px;
+    height: 30px;
+    border: 2px solid currentColor;
+    border-radius: 50%;
+    color: #8fcce2;
+    font-family: Arial, sans-serif;
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1;
+}
+
+#workouts .exercise[data-exercise-state="complete"] .exercise-status-icon {
+    color: #7fc97f;
+}
+
+#workouts .exercise[data-exercise-state="outstanding"] .exercise-status-icon {
+    color: #ffb454;
+}
+
+#workouts .exercise[data-exercise-state="complete"] .exercise-summary {
+    border-left-color: #7fc97f;
+}
+
+#workouts .exercise[data-exercise-state="outstanding"] .exercise-summary {
+    border-left-color: #ffb454;
+}
+
+/* Compact set-entry grid */
+#workouts .exercise-sets {
+    padding-top: 0;
+    margin-top: 0;
+    border-top: none;
+}
+
+#workouts .exercise-sets-heading {
+    margin-bottom: 12px;
+    color: #b6c8dd;
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+}
+
+#workouts .exercise-sets-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px 8px;
+}
+
+#workouts .exercise-set-entry {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 6px;
+    min-width: 0;
+}
+
+#workouts .exercise-set-number {
+    flex: 0 0 auto;
+    min-width: 12px;
+    color: #d9e3f0;
+    font-size: 0.9rem;
+    font-weight: 700;
+}
+
+#workouts .exercise-set-entry input {
+    width: 48px;
+    max-width: calc(100% - 22px);
+    height: 42px;
+    margin: 0;
+    padding: 6px;
+    border: 1px solid #49617d;
+    border-radius: 6px;
+    background: #101927;
+    color: #ffffff;
+    text-align: center;
+    font-size: 1rem;
+    box-sizing: border-box;
+}
+
+/* Difficulty follows the set grid */
+#workouts .exercise-rpe {
+    margin-top: 18px;
+    padding-top: 16px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* Notes field */
+#workouts .exercise-notes textarea {
+    min-height: 80px;
+    margin: 0;
+}
+
+/* Preserve completion state for existing storage */
+#workouts .exercise-completion-state[hidden] {
+    display: none;
+}
+
+/* E2 Expressive Precision completion action */
+#workouts .exercise-complete-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+
+    width: 50%;
+    min-width: 150px;
+    max-width: 100%;
+    min-height: 48px;
+
+    margin: 0;
+    padding: 12px 18px;
+
+    border: none;
+    border-radius: 0;
+
+    background: linear-gradient(135deg,
+            #ff326b,
+            #db1653);
+
+    color: #ffffff;
+    font-size: 0.9rem;
+    font-weight: 700;
+    line-height: 1;
+    white-space: nowrap;
+
+    clip-path: polygon(12px 0,
+            100% 0,
+            calc(100% - 12px) 100%,
+            0 100%);
+}
+
+#workouts .exercise-complete-button-label {
+    display: inline-block;
+    white-space: nowrap;
+}
+
+#workouts .exercise-complete-button-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+
+    font-family: Arial, sans-serif;
+    font-size: 1.5rem;
+    font-weight: 400;
+    line-height: 0.7;
+}
+
+#workouts .exercise-complete-button[hidden] {
+    display: none;
+}
+
+#workouts .exercise-complete-button:focus-visible {
+    outline: 2px solid #20d9c2;
+    outline-offset: 3px;
+}
+
+@media (max-width: 768px) {
+    #workouts .exercise-summary {
+        font-size: 1rem;
+    }
+
+    #workouts .exercise-data {
+        padding: 12px;
+    }
+
+    #workouts .exercise-set-entry input {
+        width: 42px;
+    }
 }
 
 
@@ -2768,6 +2992,36 @@ button {
     box-shadow: none;
 }
 
+.workout-hero-action[hidden] {
+    display: none;
+}
+
+/* Sprint 15.2A - Finish Workout */
+#workouts #finishWorkoutButton {
+    display: block;
+    width: 100%;
+    min-height: 48px;
+    margin: 20px 0 12px;
+    padding: 12px 18px;
+    box-sizing: border-box;
+    background: #ff285f;
+    border: none;
+    border-radius: 10px;
+    color: #ffffff;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+#workouts #finishWorkoutButton[hidden] {
+    display: none;
+}
+
+#workouts #finishWorkoutButton:disabled {
+    opacity: 0.55;
+    cursor: default;
+}
+
 /* MOBILE SCALING */
 
 @media (max-width: 768px) {
@@ -2822,4 +3076,322 @@ button {
 
 .workout-hero-metric:empty {
     display: none;
+}
+
+/* ==========================================
+   SPRINT 14.3B
+   CHECK-IN 2.0 | PARALLEL HERO
+   EXPRESSIVE PRECISION
+========================================== */
+
+.checkin-v2 {
+    --v2-teal: #20d9c2;
+    --v2-cherry: #ff285f;
+    --v2-track: #253854;
+
+    background: linear-gradient(135deg,
+            #14284a,
+            #101d34);
+
+    border: 1px solid #2b4f7a;
+    border-radius: 16px;
+    padding: 24px;
+    margin-bottom: 24px;
+    color: #ffffff;
+}
+
+.checkin-v2-heading {
+    font-size: 1.4rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    margin-bottom: 18px;
+}
+
+/* CONDITION RING */
+
+.checkin-v2-condition-content {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    min-width: 0;
+}
+
+.checkin-v2-condition-ring {
+    width: 150px;
+    aspect-ratio: 1;
+    flex-shrink: 0;
+    border-radius: 50%;
+
+    background: conic-gradient(#253854 0deg,
+            #253854 360deg);
+
+    display: grid;
+    place-items: center;
+    position: relative;
+}
+
+.checkin-v2-condition-ring::before {
+    content: "";
+    position: absolute;
+    inset: 13px;
+    border-radius: 50%;
+    background: #10213c;
+}
+
+#checkinV2ConditionValue {
+    position: relative;
+    z-index: 1;
+    font-size: 2.5rem;
+    font-weight: 700;
+}
+
+.checkin-v2-condition-summary {
+    flex: 1;
+    min-width: 0;
+}
+
+.checkin-v2-condition-status {
+    display: inline-block;
+    padding: 8px 16px;
+    background: #34445b;
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 0.8rem;
+
+    clip-path: polygon(12px 0,
+            100% 0,
+            calc(100% - 12px) 100%,
+            0 100%);
+}
+
+#checkinV2ConditionExplanation {
+    color: #c7d3e3;
+    font-size: 0.85rem;
+    line-height: 1.45;
+    margin: 12px 0 0;
+}
+
+/* SUPPORTING METRICS */
+
+.checkin-v2-metrics {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+
+    margin-top: 24px;
+
+    padding-top: 18px;
+    padding-bottom: 18px;
+
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.checkin-v2-metric {
+    display: grid;
+    grid-template-columns: 28px 90px minmax(0, 1fr);
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+
+.checkin-v2-metric-icon {
+    font-size: 1.4rem;
+    color: var(--v2-teal);
+    text-align: center;
+}
+
+.checkin-v2-metric-label {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: #e3edf9;
+}
+
+/* ==========================================
+   SPRINT 14.3B
+   D3 SUPPORTING METRIC INSTRUMENTATION
+   ========================================== */
+
+.checkin-v2-metric-track {
+    position: relative;
+    height: 34px;
+    min-width: 0;
+
+    background: transparent;
+    overflow: visible;
+
+    --metric-endpoint: 0%;
+}
+
+/* Full-width gradient reference.
+   Keeps D3 colours anchored to the complete track. */
+.checkin-v2-metric-track {
+    container-type: inline-size;
+}
+
+/* Neutral vertical origin marker.
+   Remains visible at zero and all other values. */
+.checkin-v2-metric-track::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 2px;
+    height: 10px;
+    background: #aeb8c7;
+    z-index: 1;
+    pointer-events: none;
+}
+
+/* Thin chromatic D3 line */
+.checkin-v2-metric-fill {
+    position: absolute;
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    width: var(--metric-endpoint);
+    height: 3px;
+
+    background-image: linear-gradient(90deg,
+            #ff285f 0%,
+            #964a9b 48%,
+            #20d9c2 100%);
+    background-size: 100cqw 100%;
+    background-position: left center;
+    background-repeat: no-repeat;
+
+    border: none;
+    border-radius: 0;
+    clip-path: none;
+    transition: width 0.2s ease;
+}
+
+/* Qualifier remains immediately above the line */
+.checkin-v2-metric-qualifier {
+    position: absolute;
+    left: var(--metric-endpoint);
+    right: auto;
+    top: calc(50% - 17px);
+    bottom: auto;
+    transform: translateX(-100%);
+    color: #ffffff;
+    font-size: 0.7rem;
+    font-weight: 700;
+    line-height: 1;
+    white-space: nowrap;
+    text-align: right;
+    z-index: 2;
+    pointer-events: none;
+    transition: none;
+}
+
+/* Prevent inherited filled-bar treatments */
+
+.checkin-v2-metric-qualifier.is-on-fill {
+    color: #ffffff;
+}
+
+.checkin-v2-metric-qualifier.is-on-fill {
+    color: #102033;
+}
+
+/* READINESS PLACEHOLDER */
+
+.checkin-v2-readiness {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 14px;
+}
+
+.checkin-v2-readiness-label {
+    font-size: 0.9rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+}
+
+.checkin-v2-readiness-ring {
+    width: 48px;
+    height: 48px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    border: 5px solid #d4af37;
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
+    background: #10213c;
+}
+
+.checkin-v2-readiness-ring span {
+    font-size: 0.65rem;
+    font-weight: 700;
+    line-height: 1;
+}
+
+/* PRIMARY ACTION */
+
+.checkin-v2-action {
+    display: block;
+    width: 100%;
+    min-height: 48px;
+    margin: 24px 0 0;
+    border: none;
+    border-radius: 0;
+    color: #ffffff;
+    font-weight: 700;
+
+    background: linear-gradient(135deg,
+            #ff326b,
+            #db1653);
+
+    clip-path: polygon(12px 0,
+            100% 0,
+            calc(100% - 12px) 100%,
+            0 100%);
+}
+
+.checkin-v2-action:disabled {
+    opacity: 0.65;
+    cursor: default;
+}
+
+/* MOBILE */
+
+@media (max-width: 768px) {
+
+    .checkin-v2 {
+        padding: 18px 12px;
+    }
+
+    .checkin-v2-condition-ring {
+        width: 116px;
+    }
+
+    #checkinV2ConditionValue {
+        font-size: 2rem;
+    }
+
+    .checkin-v2-condition-content {
+        gap: 14px;
+    }
+
+    .checkin-v2-metric {
+        grid-template-columns:
+            22px 72px minmax(0, 1fr);
+        gap: 7px;
+    }
+
+    .checkin-v2-metric-icon {
+        font-size: 1.6rem;
+        line-height: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .checkin-v2-metric-label {
+        font-size: 0.7rem;
+    }
 }
