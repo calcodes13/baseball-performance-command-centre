@@ -1444,72 +1444,74 @@ async function build() {
             "startWorkoutButton"
         );
 
-    const todayWorkoutSection =
-        Array.from(workoutContainer.children)
-            .find(section => {
+    // Sprint 17.3C:
+    // The selected programme is independent
+    // of the actual calendar day.
+    const getSelectedWorkoutSection = () =>
+        daySections.get(selectedWorkoutDay) ?? null;
 
-                if (section.tagName !== "DETAILS") {
-                    return false;
-                }
-
-                const summary =
-                    section.querySelector(
-                        ":scope > summary"
-                    );
-
-                return (
-                    summary?.textContent
-                        .trim()
-                        .toLowerCase() === today
-                );
-            });
+    const selectedWorkoutIsAssigned = () =>
+        (ex[selectedWorkoutDay]?.length ?? 0) > 0;
 
     const finishWorkoutButton =
         document.getElementById("finishWorkoutButton");
 
-    if (finishWorkoutButton && todayWorkoutSection) {
-        todayWorkoutSection.appendChild(
-            finishWorkoutButton
-        );
+    let workoutStartedAt = null;
+    let activeWorkoutDay = null;
+    let activeWorkoutSection = null;
+
+    function updateStartAvailability() {
+        if (startWorkoutButton) {
+            startWorkoutButton.disabled =
+                workoutNavigationLocked ||
+                !selectedWorkoutIsAssigned();
+        }
     }
 
-    let workoutStartedAt = null;
+    dayButtons.forEach(button => {
+        button.addEventListener(
+            "click",
+            updateStartAvailability
+        );
+    });
+
+    updateStartAvailability();
 
     if (startWorkoutButton) {
-        startWorkoutButton.disabled =
-            !todayWorkoutSection;
-
-        startWorkoutButton.addEventListener(
-            "click",
-            () => {
-                if (!todayWorkoutSection) {
-                    return;
-                }
-
-                // Starting today's workout restores
-                // today's selection before locking it.
-                selectWorkoutDay(today, true);
-
-                if (workoutStartedAt === null) {
-                    workoutStartedAt = new Date();
-                }
-
-                workoutNavigationLocked = true;
-                selectWorkoutDay(today, true);
-
-                todayWorkoutSection.open = true;
-
-                if (finishWorkoutButton) {
-                    finishWorkoutButton.hidden = false;
-                    finishWorkoutButton.disabled = false;
-                }
-
-                todayWorkoutSection.scrollIntoView({
-                    behavior: "smooth",
-                    block: "start"
-                });
+        startWorkoutButton.addEventListener("click", () => {
+            if (
+                workoutNavigationLocked ||
+                !selectedWorkoutIsAssigned()
+            ) {
+                return;
             }
-        );
+
+            const section = getSelectedWorkoutSection();
+            if (!section) {
+                return;
+            }
+
+            activeWorkoutDay = selectedWorkoutDay;
+            activeWorkoutSection = section;
+            workoutStartedAt = new Date();
+
+            workoutNavigationLocked = true;
+            selectWorkoutDay(activeWorkoutDay, true);
+            updateStartAvailability();
+
+            if (finishWorkoutButton) {
+                activeWorkoutSection.appendChild(
+                    finishWorkoutButton
+                );
+                finishWorkoutButton.hidden = false;
+                finishWorkoutButton.disabled = false;
+            }
+
+            activeWorkoutSection.scrollIntoView({
+                behavior: "smooth",
+                block: "start"
+            });
+        });
     }
 
 
@@ -1560,9 +1562,14 @@ async function build() {
             .slice(0, WORKOUT_MAX_RECORDS);
     }
 
-    if (finishWorkoutButton && todayWorkoutSection) {
+    // Sprint 17.3C-3: Finish the selected workout programme.
+    if (finishWorkoutButton) {
         finishWorkoutButton.addEventListener("click", () => {
-            if (!workoutStartedAt) {
+            if (
+                !workoutStartedAt ||
+                !activeWorkoutDay ||
+                !activeWorkoutSection
+            ) {
                 return;
             }
 
@@ -1574,15 +1581,18 @@ async function build() {
                 return;
             }
 
+            // Actual calendar date of completion.
             const date = [
                 finishedAt.getFullYear(),
                 String(finishedAt.getMonth() + 1).padStart(2, "0"),
                 String(finishedAt.getDate()).padStart(2, "0")
             ].join("-");
 
+            // Preserve the identity of the programme performed.
+            const workoutProgramme = activeWorkoutDay;
             const exercises = [];
 
-            todayWorkoutSection
+            activeWorkoutSection
                 .querySelectorAll(".exercise")
                 .forEach(card => {
                     const inputs = {};
@@ -1599,7 +1609,10 @@ async function build() {
                     );
 
                     const exerciseId = completion?.dataset.k
-                        ?.replace(new RegExp(`^${today}_`), "")
+                        ?.replace(
+                            new RegExp(`^${workoutProgramme}_`),
+                            ""
+                        )
                         .replace(/_done$/, "");
 
                     if (exerciseId) {
@@ -1612,9 +1625,9 @@ async function build() {
                 });
 
             const record = {
-                id: `${date}_${today}`,
+                id: `${date}_${workoutProgramme}`,
                 date,
-                workout: today,
+                workout: workoutProgramme,
                 startedAt: workoutStartedAt.toISOString(),
                 finishedAt: finishedAt.toISOString(),
                 durationSeconds: Math.max(
@@ -1633,10 +1646,13 @@ async function build() {
 
             updatedHistory.push(record);
 
+            const savedHistory =
+                limitWorkoutHistory(updatedHistory);
+
             try {
                 localStorage.setItem(
                     WORKOUT_HISTORY_KEY,
-                    JSON.stringify(limitWorkoutHistory(updatedHistory))
+                    JSON.stringify(savedHistory)
                 );
             } catch (error) {
                 console.error("Workout history save failed", error);
@@ -1645,18 +1661,21 @@ async function build() {
             }
 
             // Local recording succeeded.
-            // End the active session and restore day selection.
+            // End the active session and unlock navigation.
             workoutStartedAt = null;
+            activeWorkoutDay = null;
+            activeWorkoutSection = null;
             workoutNavigationLocked = false;
 
             finishWorkoutButton.disabled = true;
             finishWorkoutButton.hidden = true;
 
-            // Restore navigation availability.
-            selectWorkoutDay(today, true);
+            // Keep the completed programme selected.
+            selectWorkoutDay(workoutProgramme, true);
+            updateStartAvailability();
 
-            const savedHistory = limitWorkoutHistory(updatedHistory);
-
+            // Historical records remain separate from
+            // fresh workout inputs and exercise states.
             if (typeof window.saveREADYHistory === "function") {
                 window.saveREADYHistory({
                     version: "1.0",
@@ -1666,13 +1685,18 @@ async function build() {
                         alert("Workout recorded and saved to OneDrive.");
                     })
                     .catch(error => {
-                        console.error("Workout history cloud save failed", error);
+                        console.error(
+                            "Workout history cloud save failed",
+                            error
+                        );
                         alert(
                             "Workout recorded locally, but OneDrive save failed."
                         );
                     });
             } else {
-                alert("Workout recorded locally. OneDrive is unavailable.");
+                alert(
+                    "Workout recorded locally. OneDrive is unavailable."
+                );
             }
         });
     }
