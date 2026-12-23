@@ -774,12 +774,106 @@ async function build() {
     const workoutContainer =
         document.getElementById("workouts");
 
-    Object.entries(ex).forEach(([day, exercises]) => {
+    // Sprint 17.2A: Seven-day programme foundation.
+    // An unassigned day is not necessarily a rest day.
+    const workoutWeek = [
+        "monday",
+        "tuesday",
+        "wednesday",
+        "thursday",
+        "friday",
+        "saturday",
+        "sunday"
+    ];
+
+    const workoutDays = workoutWeek.map(day => ({
+        day,
+        exercises: ex[day] ?? [],
+        assigned: Array.isArray(ex[day]) &&
+            ex[day].length > 0
+    }));
+
+    // Sprint 17.2A: Seven-day selection.
+    const dayNavigation = document.createElement("nav");
+    dayNavigation.className = "workout-day-navigation";
+    dayNavigation.setAttribute(
+        "aria-label",
+        "Select workout day"
+    );
+
+    const daySections = new Map();
+    const dayButtons = new Map();
+
+    const today = new Date()
+        .toLocaleDateString("en-CA", {
+            weekday: "long"
+        })
+        .toLowerCase();
+
+    let selectedWorkoutDay = today;
+    let workoutNavigationLocked = false;
+
+    function selectWorkoutDay(day, force = false) {
+        if (!daySections.has(day)) {
+            return;
+        }
+
+        if (workoutNavigationLocked && !force) {
+            return;
+        }
+
+        selectedWorkoutDay = day;
+
+        daySections.forEach((section, key) => {
+            const selected = key === day;
+            section.hidden = !selected;
+            section.open = selected;
+        });
+
+        dayButtons.forEach((button, key) => {
+            const selected = key === day;
+
+            button.setAttribute(
+                "aria-pressed",
+                String(selected)
+            );
+
+            button.disabled =
+                workoutNavigationLocked && !selected;
+        });
+    }
+
+    workoutDays.forEach(({ day, exercises, assigned }) => {
+        const dayButton = document.createElement("button");
+        dayButton.type = "button";
+        dayButton.className = "workout-day-button";
+        dayButton.textContent = day.slice(0, 3).toUpperCase();
+        dayButton.dataset.day = day;
+        dayButton.dataset.assigned = String(assigned);
+
+        dayButton.addEventListener("click", () => {
+            selectWorkoutDay(day);
+        });
+
+        dayNavigation.appendChild(dayButton);
+        dayButtons.set(day, dayButton);
+
         const daySection =
             document.createElement("details");
 
+        daySection.dataset.workoutDay = day;
         daySection.innerHTML =
             `<summary>${day.toUpperCase()}</summary>`;
+
+        if (!assigned) {
+            const emptyState = document.createElement("p");
+            emptyState.className = "workout-day-empty";
+            emptyState.textContent =
+                "No workout assigned for this day.";
+            daySection.appendChild(emptyState);
+        }
+
+        daySections.set(day, daySection);
 
         // Sprint 16.2A:
         // Only one workout day may remain expanded.
@@ -917,21 +1011,41 @@ async function build() {
         ></textarea>
     </div>
 
-    <div class="exercise-complete">
-        <input
-            type="checkbox"
-            class="exercise-completion-state"
-            data-k="${day}_${exercise.id}_done"
-            hidden
-        >
-        <button
-            type="button"
-            class="exercise-complete-button"
-       >
-    <span class="exercise-complete-button-label">Complete</span>
-    <span class="exercise-complete-button-icon" aria-hidden="true">›</span>
-</button>
-    </div>
+          <div class="exercise-complete">
+          <input
+              type="checkbox"
+              class="exercise-completion-state"
+              data-k="${day}_${exercise.id}_done"
+              hidden
+          >
+
+          <input
+              type="checkbox"
+              class="exercise-skipped-state"
+              data-k="${day}_${exercise.id}_skipped"
+              hidden
+          >
+
+          <button
+              type="button"
+              class="exercise-skip-button"
+          >
+              Skip Exercise
+          </button>
+
+          <button
+              type="button"
+              class="exercise-complete-button"
+          >
+              <span class="exercise-complete-button-label">
+                  Complete
+              </span>
+              <span
+                  class="exercise-complete-button-icon"
+                  aria-hidden="true"
+              >›</span>
+          </button>
+      </div>
 </div>
 
 
@@ -953,25 +1067,26 @@ async function build() {
 
             const completionCheckbox =
                 card.querySelector(".exercise-completion-state");
-
+            const skippedCheckbox =
+                card.querySelector(".exercise-skipped-state");
             const completionButton =
                 card.querySelector(".exercise-complete-button");
+            const skipButton =
+                card.querySelector(".exercise-skip-button");
 
             if (
                 exerciseDetails &&
                 exerciseSummary &&
                 completionCheckbox &&
-                completionButton
+                skippedCheckbox &&
+                completionButton &&
+                skipButton
             ) {
-                // One consistently positioned status indicator.
                 const statusIcon = document.createElement("span");
-
                 statusIcon.className = "exercise-status-icon";
                 statusIcon.setAttribute("aria-hidden", "true");
-
                 exerciseSummary.appendChild(statusIcon);
 
-                // Track progression separately for each workout day.
                 if (!daySection.dataset.furthestExercise) {
                     daySection.dataset.furthestExercise = "-1";
                 }
@@ -987,62 +1102,92 @@ async function build() {
                             const exerciseIndex = Number(
                                 exerciseCard.dataset.exerciseIndex
                             );
+                            const completedField =
+                                exerciseCard.querySelector(
+                                    ".exercise-completion-state"
+                                );
+                            const skippedField =
+                                exerciseCard.querySelector(
+                                    ".exercise-skipped-state"
+                                );
+                            const icon =
+                                exerciseCard.querySelector(
+                                    ".exercise-status-icon"
+                                );
+                            const completeAction =
+                                exerciseCard.querySelector(
+                                    ".exercise-complete-button"
+                                );
+                            const skipAction =
+                                exerciseCard.querySelector(
+                                    ".exercise-skip-button"
+                                );
 
-                            const checkbox = exerciseCard.querySelector(
-                                ".exercise-completion-state"
-                            );
-
-                            const icon = exerciseCard.querySelector(
-                                ".exercise-status-icon"
-                            );
-
-                            const button = exerciseCard.querySelector(
-                                ".exercise-complete-button"
-                            );
-
-                            if (!checkbox || !icon || !button) {
+                            if (
+                                !completedField ||
+                                !skippedField ||
+                                !icon ||
+                                !completeAction ||
+                                !skipAction
+                            ) {
                                 return;
                             }
 
-                            const completed = checkbox.checked;
+                            // Completion takes precedence if stored
+                            // values are unexpectedly inconsistent.
+                            if (completedField.checked &&
+                                skippedField.checked) {
+                                skippedField.checked = false;
+                            }
 
-                            const state = completed
+                            const state = completedField.checked
                                 ? "complete"
-                                : exerciseIndex < furthest
-                                    ? "outstanding"
-                                    : "pending";
+                                : skippedField.checked
+                                    ? "skipped"
+                                    : exerciseIndex < furthest
+                                        ? "outstanding"
+                                        : "pending";
 
                             exerciseCard.dataset.exerciseState = state;
 
-                            // Symbols are styled and positioned in CSS.
-                            icon.textContent =
-                                state === "complete"
-                                    ? "✓"
-                                    : state === "outstanding"
-                                        ? "!"
-                                        : "▶";
+                            const symbols = {
+                                pending: "▶",
+                                complete: "✓",
+                                outstanding: "!",
+                                skipped: "»"
+                            };
 
-                            icon.setAttribute(
-                                "title",
-                                state === "complete"
-                                    ? "Completed"
-                                    : state === "outstanding"
-                                        ? "To finish"
-                                        : "Ready"
-                            );
+                            const titles = {
+                                pending: "Ready",
+                                complete: "Completed",
+                                outstanding: "To finish",
+                                skipped: "Skipped"
+                            };
 
-                            const label = button.querySelector(
-                                ".exercise-complete-button-label"
-                            );
+                            icon.textContent = symbols[state];
+                            icon.title = titles[state];
 
-                            if (label) {
-                                label.textContent = "Complete";
-                            }
-                            button.hidden = completed;
+                            completeAction.hidden =
+                                state === "complete";
+                            skipAction.hidden =
+                                state === "complete" ||
+                                state === "skipped";
                         });
                 };
 
-                // Only one exercise may remain expanded.
+                const advanceToNext = () => {
+                    exerciseDetails.open = false;
+
+                    const nextCard = card.nextElementSibling;
+                    const nextDetails = nextCard?.querySelector(
+                        ".exercise-details"
+                    );
+
+                    if (nextDetails) {
+                        nextDetails.open = true;
+                    }
+                };
+
                 exerciseDetails.addEventListener("toggle", () => {
                     if (!exerciseDetails.open) {
                         return;
@@ -1071,6 +1216,7 @@ async function build() {
                         return;
                     }
 
+                    skippedCheckbox.checked = false;
                     completionCheckbox.checked = true;
 
                     completionCheckbox.dispatchEvent(
@@ -1078,17 +1224,23 @@ async function build() {
                     );
 
                     updateDayStates();
+                    advanceToNext();
+                });
 
-                    exerciseDetails.open = false;
+                skipButton.addEventListener("click", () => {
+                    if (completionCheckbox.checked ||
+                        skippedCheckbox.checked) {
+                        return;
+                    }
 
-                    const nextCard = card.nextElementSibling;
-                    const nextDetails = nextCard?.querySelector(
-                        ".exercise-details"
+                    skippedCheckbox.checked = true;
+
+                    skippedCheckbox.dispatchEvent(
+                        new Event("input", { bubbles: true })
                     );
 
-                    if (nextDetails) {
-                        nextDetails.open = true;
-                    }
+                    updateDayStates();
+                    advanceToNext();
                 });
             }
 
@@ -1096,52 +1248,34 @@ async function build() {
 
         });
 
-        // ============================================
-        // SPRINT 13.6A
-        // BOTTOM-OF-DAY COLLAPSE CONTROL
-        // ============================================
-
-        const collapseButton =
-            document.createElement("button");
-
-        collapseButton.type = "button";
-        collapseButton.className =
-            "workout-day-collapse";
-
-        collapseButton.textContent =
-            "Collapse Day";
-
-        collapseButton.addEventListener(
-            "click",
-            () => {
-                daySection.open = false;
-
-                daySection.scrollIntoView({
-                    behavior: "smooth",
-                    block: "start"
-                });
-            }
-        );
-
-        daySection.appendChild(collapseButton);
+        // Sprint 17.3B-2:
+        // N1 navigation replaces the legacy
+        // bottom-of-day collapse control.
 
         workoutContainer.appendChild(daySection);
     });
+
+    // Position weekday navigation directly beneath
+    // the READY header, above the Workout hero.
+    const workoutHero =
+        document.getElementById("workoutHero");
+
+    if (workoutHero) {
+        workoutContainer.insertBefore(
+            dayNavigation,
+            workoutHero
+        );
+    }
+
+    // Initially display today's workout day.
+    selectWorkoutDay(today);
 
     // ============================================
     // SPRINT 11.2C
     // DYNAMIC WORKOUT MISSION BRIEF
     // ============================================
-
-    const today =
-        new Date()
-            .toLocaleDateString(
-                "en-CA",
-                { weekday: "long" }
-            )
-            .toLowerCase();
-
     const workoutMissions = {
+
         monday: {
             title: "LOWER BODY DEVELOPMENT",
             focus: [
@@ -1310,70 +1444,74 @@ async function build() {
             "startWorkoutButton"
         );
 
-    const todayWorkoutSection =
-        Array.from(workoutContainer.children)
-            .find(section => {
+    // Sprint 17.3C:
+    // The selected programme is independent
+    // of the actual calendar day.
+    const getSelectedWorkoutSection = () =>
+        daySections.get(selectedWorkoutDay) ?? null;
 
-                if (section.tagName !== "DETAILS") {
-                    return false;
-                }
-
-                const summary =
-                    section.querySelector(
-                        ":scope > summary"
-                    );
-
-                return (
-                    summary?.textContent
-                        .trim()
-                        .toLowerCase() === today
-                );
-            });
+    const selectedWorkoutIsAssigned = () =>
+        (ex[selectedWorkoutDay]?.length ?? 0) > 0;
 
     const finishWorkoutButton =
         document.getElementById("finishWorkoutButton");
 
-    if (finishWorkoutButton && todayWorkoutSection) {
-        const collapseButton = todayWorkoutSection.querySelector(
-            ".workout-day-collapse"
-        );
+    let workoutStartedAt = null;
+    let activeWorkoutDay = null;
+    let activeWorkoutSection = null;
 
-        todayWorkoutSection.insertBefore(
-            finishWorkoutButton,
-            collapseButton
-        );
+    function updateStartAvailability() {
+        if (startWorkoutButton) {
+            startWorkoutButton.disabled =
+                workoutNavigationLocked ||
+                !selectedWorkoutIsAssigned();
+        }
     }
 
-    let workoutStartedAt = null;
+    dayButtons.forEach(button => {
+        button.addEventListener(
+            "click",
+            updateStartAvailability
+        );
+    });
+
+    updateStartAvailability();
 
     if (startWorkoutButton) {
-        startWorkoutButton.disabled =
-            !todayWorkoutSection;
-
-        startWorkoutButton.addEventListener(
-            "click",
-            () => {
-                if (!todayWorkoutSection) {
-                    return;
-                }
-
-                if (workoutStartedAt === null) {
-                    workoutStartedAt = new Date();
-                }
-
-                todayWorkoutSection.open = true;
-
-                if (finishWorkoutButton) {
-                    finishWorkoutButton.hidden = false;
-                    finishWorkoutButton.disabled = false;
-                }
-
-                todayWorkoutSection.scrollIntoView({
-                    behavior: "smooth",
-                    block: "start"
-                });
+        startWorkoutButton.addEventListener("click", () => {
+            if (
+                workoutNavigationLocked ||
+                !selectedWorkoutIsAssigned()
+            ) {
+                return;
             }
-        );
+
+            const section = getSelectedWorkoutSection();
+            if (!section) {
+                return;
+            }
+
+            activeWorkoutDay = selectedWorkoutDay;
+            activeWorkoutSection = section;
+            workoutStartedAt = new Date();
+
+            workoutNavigationLocked = true;
+            selectWorkoutDay(activeWorkoutDay, true);
+            updateStartAvailability();
+
+            if (finishWorkoutButton) {
+                activeWorkoutSection.appendChild(
+                    finishWorkoutButton
+                );
+                finishWorkoutButton.hidden = false;
+                finishWorkoutButton.disabled = false;
+            }
+
+            activeWorkoutSection.scrollIntoView({
+                behavior: "smooth",
+                block: "start"
+            });
+        });
     }
 
 
@@ -1424,9 +1562,14 @@ async function build() {
             .slice(0, WORKOUT_MAX_RECORDS);
     }
 
-    if (finishWorkoutButton && todayWorkoutSection) {
+    // Sprint 17.3C-3: Finish the selected workout programme.
+    if (finishWorkoutButton) {
         finishWorkoutButton.addEventListener("click", () => {
-            if (!workoutStartedAt) {
+            if (
+                !workoutStartedAt ||
+                !activeWorkoutDay ||
+                !activeWorkoutSection
+            ) {
                 return;
             }
 
@@ -1438,15 +1581,18 @@ async function build() {
                 return;
             }
 
+            // Actual calendar date of completion.
             const date = [
                 finishedAt.getFullYear(),
                 String(finishedAt.getMonth() + 1).padStart(2, "0"),
                 String(finishedAt.getDate()).padStart(2, "0")
             ].join("-");
 
+            // Preserve the identity of the programme performed.
+            const workoutProgramme = activeWorkoutDay;
             const exercises = [];
 
-            todayWorkoutSection
+            activeWorkoutSection
                 .querySelectorAll(".exercise")
                 .forEach(card => {
                     const inputs = {};
@@ -1463,7 +1609,10 @@ async function build() {
                     );
 
                     const exerciseId = completion?.dataset.k
-                        ?.replace(new RegExp(`^${today}_`), "")
+                        ?.replace(
+                            new RegExp(`^${workoutProgramme}_`),
+                            ""
+                        )
                         .replace(/_done$/, "");
 
                     if (exerciseId) {
@@ -1476,9 +1625,9 @@ async function build() {
                 });
 
             const record = {
-                id: `${date}_${today}`,
+                id: `${date}_${workoutProgramme}`,
                 date,
-                workout: today,
+                workout: workoutProgramme,
                 startedAt: workoutStartedAt.toISOString(),
                 finishedAt: finishedAt.toISOString(),
                 durationSeconds: Math.max(
@@ -1497,10 +1646,13 @@ async function build() {
 
             updatedHistory.push(record);
 
+            const savedHistory =
+                limitWorkoutHistory(updatedHistory);
+
             try {
                 localStorage.setItem(
                     WORKOUT_HISTORY_KEY,
-                    JSON.stringify(limitWorkoutHistory(updatedHistory))
+                    JSON.stringify(savedHistory)
                 );
             } catch (error) {
                 console.error("Workout history save failed", error);
@@ -1508,11 +1660,22 @@ async function build() {
                 return;
             }
 
+            // Local recording succeeded.
+            // End the active session and unlock navigation.
+            workoutStartedAt = null;
+            activeWorkoutDay = null;
+            activeWorkoutSection = null;
+            workoutNavigationLocked = false;
+
             finishWorkoutButton.disabled = true;
             finishWorkoutButton.hidden = true;
 
-            const savedHistory = limitWorkoutHistory(updatedHistory);
+            // Keep the completed programme selected.
+            selectWorkoutDay(workoutProgramme, true);
+            updateStartAvailability();
 
+            // Historical records remain separate from
+            // fresh workout inputs and exercise states.
             if (typeof window.saveREADYHistory === "function") {
                 window.saveREADYHistory({
                     version: "1.0",
@@ -1522,13 +1685,18 @@ async function build() {
                         alert("Workout recorded and saved to OneDrive.");
                     })
                     .catch(error => {
-                        console.error("Workout history cloud save failed", error);
+                        console.error(
+                            "Workout history cloud save failed",
+                            error
+                        );
                         alert(
                             "Workout recorded locally, but OneDrive save failed."
                         );
                     });
             } else {
-                alert("Workout recorded locally. OneDrive is unavailable.");
+                alert(
+                    "Workout recorded locally. OneDrive is unavailable."
+                );
             }
         });
     }
@@ -1570,63 +1738,77 @@ async function build() {
     // ============================================
     await load();
 
-    // Sprint 16.3B:
-    // Synchronise exercise presentation after data loading.
+    // Sprint 17.3A:
+    // Restore all four exercise states after loading.
     document.querySelectorAll("#workouts > details").forEach(daySection => {
         const furthest = Number(
             daySection.dataset.furthestExercise ?? -1
         );
 
         daySection.querySelectorAll(".exercise").forEach(card => {
-            const checkbox = card.querySelector(
+            const completedField = card.querySelector(
                 ".exercise-completion-state"
             );
-
+            const skippedField = card.querySelector(
+                ".exercise-skipped-state"
+            );
             const icon = card.querySelector(
                 ".exercise-status-icon"
             );
-
-            const button = card.querySelector(
+            const completeButton = card.querySelector(
                 ".exercise-complete-button"
             );
+            const skipButton = card.querySelector(
+                ".exercise-skip-button"
+            );
 
-            if (!checkbox || !icon || !button) {
+            if (
+                !completedField ||
+                !skippedField ||
+                !icon ||
+                !completeButton ||
+                !skipButton
+            ) {
                 return;
+            }
+
+            if (completedField.checked && skippedField.checked) {
+                skippedField.checked = false;
             }
 
             const index = Number(card.dataset.exerciseIndex);
 
-            const state = checkbox.checked
+            const state = completedField.checked
                 ? "complete"
-                : index < furthest
-                    ? "outstanding"
-                    : "pending";
+                : skippedField.checked
+                    ? "skipped"
+                    : index < furthest
+                        ? "outstanding"
+                        : "pending";
 
             card.dataset.exerciseState = state;
 
-            icon.textContent =
-                state === "complete"
-                    ? "✓"
-                    : state === "outstanding"
-                        ? "!"
-                        : "▶";
+            const symbols = {
+                pending: "▶",
+                complete: "✓",
+                outstanding: "!",
+                skipped: "»"
+            };
 
-            icon.title =
-                state === "complete"
-                    ? "Completed"
-                    : state === "outstanding"
-                        ? "To finish"
-                        : "Ready";
+            const titles = {
+                pending: "Ready",
+                complete: "Completed",
+                outstanding: "To finish",
+                skipped: "Skipped"
+            };
 
-            const label = button.querySelector(
-                ".exercise-complete-button-label"
-            );
+            icon.textContent = symbols[state];
+            icon.title = titles[state];
 
-            if (label) {
-                label.textContent = "Complete";
-            }
-            button.hidden = checkbox.checked;
-
+            completeButton.hidden = state === "complete";
+            skipButton.hidden =
+                state === "complete" ||
+                state === "skipped";
         });
     });
 
@@ -1867,11 +2049,14 @@ window.load = async function load() {
 
     } else {
 
+        // Restore profile and Check-In only.
+        // Workout inputs and states start fresh.
         document
             .querySelectorAll(
-                "[data-k], #weight, #sleep, #energy, #shoulder, #forearm, #notes"
+                "#weight, #sleep, #energy, #shoulder, #forearm, #notes"
             )
             .forEach(element => {
+
 
                 const key =
                     element.dataset?.k ||

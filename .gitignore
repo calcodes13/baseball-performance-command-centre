@@ -2,6 +2,9 @@ node_modules/
 dist/
 .vite/
 
-# Product Owner documents are local-only.
-# Current approved governance files are explicitly tracked.
-Documents/**
+# Product Owner private development materials.
+# Never track Documents/ or its subfolders.
+Documents/
+
+# Current approved governance documents are tracked
+# exclusively in Governance/.

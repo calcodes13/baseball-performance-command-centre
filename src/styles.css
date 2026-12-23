@@ -166,16 +166,108 @@ textarea {
    WORKOUT DAY HEADERS
 ========================================== */
 
-#workouts>details>summary {
-    color: #20d9c2;
-    font-size: 1.2rem;
-    font-weight: 700;
-    cursor: pointer;
-    padding: 10px 0;
+/* ==========================================
+   SPRINT 17.2A
+   SEVEN-DAY NAVIGATION
+   ESSENTIAL FUNCTIONAL PRESENTATION
+========================================== */
+
+#workouts .workout-day-navigation {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 0;
+    width: 100%;
+    padding: 0;
+    margin: 0 0 18px;
+    background: transparent;
 }
 
-#workouts>details>summary::marker {
-    color: #ff285f;
+#workouts .workout-day-button {
+    position: relative;
+    min-width: 0;
+    min-height: 44px;
+    margin: 0;
+    padding: 10px 2px;
+
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+
+    color: #f0f5fc;
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-align: center;
+
+    cursor: pointer;
+}
+
+#workouts .workout-day-button[data-assigned="false"] {
+    color: #71849e;
+}
+
+#workouts .workout-day-button[aria-pressed="true"] {
+    color: #ffffff;
+    font-weight: 700;
+}
+
+#workouts .workout-day-button[aria-pressed="true"]::after {
+    content: "";
+    position: absolute;
+    bottom: 3px;
+    left: 25%;
+    width: 50%;
+    height: 2px;
+    background: #ff285f;
+}
+
+#workouts .workout-day-button:disabled {
+    opacity: 0.35;
+    cursor: default;
+}
+
+#workouts .workout-day-button:hover,
+#workouts .workout-day-button:active {
+    background: transparent;
+    box-shadow: none;
+    filter: none;
+    transform: none;
+}
+
+#workouts .workout-day-button:focus-visible {
+    outline: 2px solid #20d9c2;
+    outline-offset: -2px;
+}
+
+#workouts>details[hidden] {
+    display: none;
+}
+
+#workouts .workout-day-empty {
+    padding: 16px 4px;
+    color: #b6c8dd;
+    font-size: 0.9rem;
+    line-height: 1.5;
+}
+
+/* Existing workout-day heading presentation */
+
+/* ==========================================
+   SPRINT 17.3B-2
+   WORKOUT-DAY HEADING REPLACEMENT
+========================================== */
+
+/* N1 navigation now identifies the selected day.
+   Preserve the underlying details structure. */
+
+#workouts>details>summary {
+    display: none;
+}
+
+/* Prevent obsolete heading spacing. */
+
+#workouts>details {
+    margin-top: 0;
 }
 
 /* ==========================================
@@ -268,7 +360,7 @@ textarea {
     border-left: none;
     border-radius: 0;
     padding: 0;
-    margin-bottom: 14px;
+    margin-bottom: 0;
     box-shadow: none;
 }
 
@@ -410,20 +502,87 @@ details summary {
         inset 0 1px 0 rgba(255, 255, 255, 0.04);
 }
 
-.variant-0 {
-    background: #13213a;
+/* ==========================================
+   SPRINT 17.3B
+   EXPRESSIVE PRECISION CARD SURFACES
+   QUIET + P3
+========================================== */
+
+/* Neutral Chromatic Midnight foundation */
+
+#workouts .exercise-summary,
+#workouts .exercise-identity {
+    --state-colour: #79c5e0;
+
+    background-color: #102037;
+    background-image: none;
+
+    border-left-color: var(--state-colour);
+
+    box-shadow:
+        inset 0 0 16px color-mix(in srgb,
+            var(--state-colour) 18%,
+            transparent);
 }
 
-.variant-1 {
-    background: #183053;
+/* Pending */
+
+#workouts .exercise[data-exercise-state="pending"] .exercise-summary,
+#workouts .exercise[data-exercise-state="pending"] .exercise-identity {
+    --state-colour: #79c5e0;
 }
 
-.variant-2 {
-    background: #1b3f6a;
+/* Complete */
+
+#workouts .exercise[data-exercise-state="complete"] .exercise-summary,
+#workouts .exercise[data-exercise-state="complete"] .exercise-identity {
+    --state-colour: #62ce8b;
 }
 
-.variant-3 {
-    background: #2c4f7f;
+/* Outstanding */
+
+#workouts .exercise[data-exercise-state="outstanding"] .exercise-summary,
+#workouts .exercise[data-exercise-state="outstanding"] .exercise-identity {
+    --state-colour: #edaa43;
+}
+
+/* Skipped: S1 Slate Violet */
+
+#workouts .exercise[data-exercise-state="skipped"] .exercise-summary,
+#workouts .exercise[data-exercise-state="skipped"] .exercise-identity {
+    --state-colour: #8f81aa;
+
+    background-color: #151e30;
+}
+
+/* State-aware perimeter definition */
+
+#workouts .exercise-summary,
+#workouts .exercise-identity {
+    border-left-width: 4px;
+    border-left-style: solid;
+
+    border-right: 1px solid color-mix(in srgb,
+            var(--state-colour) 55%,
+            #37516a);
+}
+
+/* Preserve existing status-icon geometry */
+
+#workouts .exercise[data-exercise-state="pending"] .exercise-status-icon {
+    color: #79c5e0;
+}
+
+#workouts .exercise[data-exercise-state="complete"] .exercise-status-icon {
+    color: #62ce8b;
+}
+
+#workouts .exercise[data-exercise-state="outstanding"] .exercise-status-icon {
+    color: #edaa43;
+}
+
+#workouts .exercise[data-exercise-state="skipped"] .exercise-status-icon {
+    color: #8f81aa;
 }
 
 .exercise-instructions {
@@ -609,9 +768,10 @@ details summary {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    flex: 0 0 30px;
-    width: 30px;
-    height: 30px;
+    flex: 0 0 34px;
+    width: 34px;
+    height: 34px;
+    box-sizing: border-box;
     border: 2px solid currentColor;
     border-radius: 50%;
     color: #8fcce2;
@@ -620,6 +780,16 @@ details summary {
     font-weight: 700;
     line-height: 1;
 }
+
+/* Sprint 17.3B-3: Pending symbol optical correction */
+
+#workouts .exercise[data-exercise-state="pending"] .exercise-status-icon {
+    font-size: 13px;
+    padding-left: 3px;
+    padding-right: 0;
+    box-sizing: border-box;
+}
+
 
 #workouts .exercise[data-exercise-state="complete"] .exercise-status-icon {
     color: #7fc97f;
@@ -635,6 +805,73 @@ details summary {
 
 #workouts .exercise[data-exercise-state="outstanding"] .exercise-summary {
     border-left-color: #ffb454;
+}
+
+/* ==========================================
+   SPRINT 17.3A
+   SKIPPED EXERCISE STATE
+========================================== */
+
+#workouts .exercise[data-exercise-state="skipped"] .exercise-summary,
+#workouts .exercise[data-exercise-state="skipped"] .exercise-identity {
+    border-left-color: #8f81aa;
+}
+
+#workouts .exercise[data-exercise-state="skipped"] .exercise-status-icon {
+    color: #8f81aa;
+}
+
+/* Essential Skip Exercise action */
+
+#workouts .exercise-skip-button {
+    min-height: 48px;
+    margin: 0;
+    padding: 12px 18px;
+    box-sizing: border-box;
+
+    background: linear-gradient(135deg,
+            #33314a,
+            #24283d);
+
+    border: 1px solid #8f81aa;
+    border-radius: 0;
+
+    clip-path: polygon(12px 0,
+            100% 0,
+            calc(100% - 12px) 100%,
+            0 100%);
+
+    color: #e0dbea;
+    font-size: 0.9rem;
+    font-weight: 700;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+#workouts .exercise-skip-button[hidden] {
+    display: none;
+}
+
+#workouts .exercise-skip-button:focus-visible {
+    outline: 2px solid #20d9c2;
+    outline-offset: 3px;
+}
+
+/* Accommodate both exercise actions */
+
+#workouts .exercise-complete {
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+#workouts .exercise-skip-button {
+    flex: 1 1 120px;
+}
+
+#workouts .exercise-complete-button {
+    flex: 1 1 150px;
 }
 
 /* Compact set-entry grid */
@@ -2974,10 +3211,17 @@ button {
     width: 100%;
     min-height: 48px;
     margin: 0;
+    padding: 12px 18px;
+    box-sizing: border-box;
 
-    background: var(--performance-cherry);
-    border: 1px solid var(--performance-cherry);
-    border-radius: 10px;
+    background: linear-gradient(135deg, #ff326b, #db1653);
+    border: none;
+    border-radius: 0;
+
+    clip-path: polygon(12px 0,
+            100% 0,
+            calc(100% - 12px) 100%,
+            0 100%);
 
     color: #ffffff;
     font-size: 1rem;
@@ -3004,9 +3248,16 @@ button {
     margin: 20px 0 12px;
     padding: 12px 18px;
     box-sizing: border-box;
-    background: #ff285f;
+
+    background: linear-gradient(135deg, #ff326b, #db1653);
     border: none;
-    border-radius: 10px;
+    border-radius: 0;
+
+    clip-path: polygon(12px 0,
+            100% 0,
+            calc(100% - 12px) 100%,
+            0 100%);
+
     color: #ffffff;
     font-size: 1rem;
     font-weight: 700;

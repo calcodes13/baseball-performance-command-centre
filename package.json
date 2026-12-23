@@ -1,6 +1,6 @@
 {
   "name": "baseballperformancecommandcentre",
-  "version": "2.0.0",
+  "version": "2.2.0",
   "description": "READY is a personal baseball performance application for training readiness, daily check-ins, workout logging, and athlete performance tracking, with Microsoft authentication and OneDrive-backed data persistence.",
   "scripts": {
     "dev": "vite",
