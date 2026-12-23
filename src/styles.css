@@ -3211,10 +3211,17 @@ button {
     width: 100%;
     min-height: 48px;
     margin: 0;
+    padding: 12px 18px;
+    box-sizing: border-box;
 
-    background: var(--performance-cherry);
-    border: 1px solid var(--performance-cherry);
-    border-radius: 10px;
+    background: linear-gradient(135deg, #ff326b, #db1653);
+    border: none;
+    border-radius: 0;
+
+    clip-path: polygon(12px 0,
+            100% 0,
+            calc(100% - 12px) 100%,
+            0 100%);
 
     color: #ffffff;
     font-size: 1rem;
@@ -3241,9 +3248,16 @@ button {
     margin: 20px 0 12px;
     padding: 12px 18px;
     box-sizing: border-box;
-    background: #ff285f;
+
+    background: linear-gradient(135deg, #ff326b, #db1653);
     border: none;
-    border-radius: 10px;
+    border-radius: 0;
+
+    clip-path: polygon(12px 0,
+            100% 0,
+            calc(100% - 12px) 100%,
+            0 100%);
+
     color: #ffffff;
     font-size: 1rem;
     font-weight: 700;
