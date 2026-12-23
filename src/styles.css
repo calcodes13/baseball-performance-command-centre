@@ -194,8 +194,8 @@ textarea {
     border-radius: 0;
     box-shadow: none;
 
-    color: #d9e3f0;
-    font-size: 0.75rem;
+    color: #f0f5fc;
+    font-size: 0.875rem;
     font-weight: 600;
     text-align: center;
 
@@ -203,7 +203,7 @@ textarea {
 }
 
 #workouts .workout-day-button[data-assigned="false"] {
-    color: #8ea3c2;
+    color: #71849e;
 }
 
 #workouts .workout-day-button[aria-pressed="true"] {
