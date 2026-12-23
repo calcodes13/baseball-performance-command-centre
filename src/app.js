@@ -1248,34 +1248,9 @@ async function build() {
 
         });
 
-        // ============================================
-        // SPRINT 13.6A
-        // BOTTOM-OF-DAY COLLAPSE CONTROL
-        // ============================================
-
-        const collapseButton =
-            document.createElement("button");
-
-        collapseButton.type = "button";
-        collapseButton.className =
-            "workout-day-collapse";
-
-        collapseButton.textContent =
-            "Collapse Day";
-
-        collapseButton.addEventListener(
-            "click",
-            () => {
-                daySection.open = false;
-
-                daySection.scrollIntoView({
-                    behavior: "smooth",
-                    block: "start"
-                });
-            }
-        );
-
-        daySection.appendChild(collapseButton);
+        // Sprint 17.3B-2:
+        // N1 navigation replaces the legacy
+        // bottom-of-day collapse control.
 
         workoutContainer.appendChild(daySection);
     });
@@ -1493,13 +1468,8 @@ async function build() {
         document.getElementById("finishWorkoutButton");
 
     if (finishWorkoutButton && todayWorkoutSection) {
-        const collapseButton = todayWorkoutSection.querySelector(
-            ".workout-day-collapse"
-        );
-
-        todayWorkoutSection.insertBefore(
-            finishWorkoutButton,
-            collapseButton
+        todayWorkoutSection.appendChild(
+            finishWorkoutButton
         );
     }
 
@@ -2055,11 +2025,14 @@ window.load = async function load() {
 
     } else {
 
+        // Restore profile and Check-In only.
+        // Workout inputs and states start fresh.
         document
             .querySelectorAll(
-                "[data-k], #weight, #sleep, #energy, #shoulder, #forearm, #notes"
+                "#weight, #sleep, #energy, #shoulder, #forearm, #notes"
             )
             .forEach(element => {
+
 
                 const key =
                     element.dataset?.k ||
