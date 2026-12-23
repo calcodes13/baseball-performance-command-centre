@@ -1011,21 +1011,41 @@ async function build() {
         ></textarea>
     </div>
 
-    <div class="exercise-complete">
-        <input
-            type="checkbox"
-            class="exercise-completion-state"
-            data-k="${day}_${exercise.id}_done"
-            hidden
-        >
-        <button
-            type="button"
-            class="exercise-complete-button"
-       >
-    <span class="exercise-complete-button-label">Complete</span>
-    <span class="exercise-complete-button-icon" aria-hidden="true">›</span>
-</button>
-    </div>
+          <div class="exercise-complete">
+          <input
+              type="checkbox"
+              class="exercise-completion-state"
+              data-k="${day}_${exercise.id}_done"
+              hidden
+          >
+
+          <input
+              type="checkbox"
+              class="exercise-skipped-state"
+              data-k="${day}_${exercise.id}_skipped"
+              hidden
+          >
+
+          <button
+              type="button"
+              class="exercise-skip-button"
+          >
+              Skip Exercise
+          </button>
+
+          <button
+              type="button"
+              class="exercise-complete-button"
+          >
+              <span class="exercise-complete-button-label">
+                  Complete
+              </span>
+              <span
+                  class="exercise-complete-button-icon"
+                  aria-hidden="true"
+              >›</span>
+          </button>
+      </div>
 </div>
 
 
@@ -1047,25 +1067,26 @@ async function build() {
 
             const completionCheckbox =
                 card.querySelector(".exercise-completion-state");
-
+            const skippedCheckbox =
+                card.querySelector(".exercise-skipped-state");
             const completionButton =
                 card.querySelector(".exercise-complete-button");
+            const skipButton =
+                card.querySelector(".exercise-skip-button");
 
             if (
                 exerciseDetails &&
                 exerciseSummary &&
                 completionCheckbox &&
-                completionButton
+                skippedCheckbox &&
+                completionButton &&
+                skipButton
             ) {
-                // One consistently positioned status indicator.
                 const statusIcon = document.createElement("span");
-
                 statusIcon.className = "exercise-status-icon";
                 statusIcon.setAttribute("aria-hidden", "true");
-
                 exerciseSummary.appendChild(statusIcon);
 
-                // Track progression separately for each workout day.
                 if (!daySection.dataset.furthestExercise) {
                     daySection.dataset.furthestExercise = "-1";
                 }
@@ -1081,62 +1102,92 @@ async function build() {
                             const exerciseIndex = Number(
                                 exerciseCard.dataset.exerciseIndex
                             );
+                            const completedField =
+                                exerciseCard.querySelector(
+                                    ".exercise-completion-state"
+                                );
+                            const skippedField =
+                                exerciseCard.querySelector(
+                                    ".exercise-skipped-state"
+                                );
+                            const icon =
+                                exerciseCard.querySelector(
+                                    ".exercise-status-icon"
+                                );
+                            const completeAction =
+                                exerciseCard.querySelector(
+                                    ".exercise-complete-button"
+                                );
+                            const skipAction =
+                                exerciseCard.querySelector(
+                                    ".exercise-skip-button"
+                                );
 
-                            const checkbox = exerciseCard.querySelector(
-                                ".exercise-completion-state"
-                            );
-
-                            const icon = exerciseCard.querySelector(
-                                ".exercise-status-icon"
-                            );
-
-                            const button = exerciseCard.querySelector(
-                                ".exercise-complete-button"
-                            );
-
-                            if (!checkbox || !icon || !button) {
+                            if (
+                                !completedField ||
+                                !skippedField ||
+                                !icon ||
+                                !completeAction ||
+                                !skipAction
+                            ) {
                                 return;
                             }
 
-                            const completed = checkbox.checked;
+                            // Completion takes precedence if stored
+                            // values are unexpectedly inconsistent.
+                            if (completedField.checked &&
+                                skippedField.checked) {
+                                skippedField.checked = false;
+                            }
 
-                            const state = completed
+                            const state = completedField.checked
                                 ? "complete"
-                                : exerciseIndex < furthest
-                                    ? "outstanding"
-                                    : "pending";
+                                : skippedField.checked
+                                    ? "skipped"
+                                    : exerciseIndex < furthest
+                                        ? "outstanding"
+                                        : "pending";
 
                             exerciseCard.dataset.exerciseState = state;
 
-                            // Symbols are styled and positioned in CSS.
-                            icon.textContent =
-                                state === "complete"
-                                    ? "✓"
-                                    : state === "outstanding"
-                                        ? "!"
-                                        : "▶";
+                            const symbols = {
+                                pending: "▶",
+                                complete: "✓",
+                                outstanding: "!",
+                                skipped: "»"
+                            };
 
-                            icon.setAttribute(
-                                "title",
-                                state === "complete"
-                                    ? "Completed"
-                                    : state === "outstanding"
-                                        ? "To finish"
-                                        : "Ready"
-                            );
+                            const titles = {
+                                pending: "Ready",
+                                complete: "Completed",
+                                outstanding: "To finish",
+                                skipped: "Skipped"
+                            };
 
-                            const label = button.querySelector(
-                                ".exercise-complete-button-label"
-                            );
+                            icon.textContent = symbols[state];
+                            icon.title = titles[state];
 
-                            if (label) {
-                                label.textContent = "Complete";
-                            }
-                            button.hidden = completed;
+                            completeAction.hidden =
+                                state === "complete";
+                            skipAction.hidden =
+                                state === "complete" ||
+                                state === "skipped";
                         });
                 };
 
-                // Only one exercise may remain expanded.
+                const advanceToNext = () => {
+                    exerciseDetails.open = false;
+
+                    const nextCard = card.nextElementSibling;
+                    const nextDetails = nextCard?.querySelector(
+                        ".exercise-details"
+                    );
+
+                    if (nextDetails) {
+                        nextDetails.open = true;
+                    }
+                };
+
                 exerciseDetails.addEventListener("toggle", () => {
                     if (!exerciseDetails.open) {
                         return;
@@ -1165,6 +1216,7 @@ async function build() {
                         return;
                     }
 
+                    skippedCheckbox.checked = false;
                     completionCheckbox.checked = true;
 
                     completionCheckbox.dispatchEvent(
@@ -1172,17 +1224,23 @@ async function build() {
                     );
 
                     updateDayStates();
+                    advanceToNext();
+                });
 
-                    exerciseDetails.open = false;
+                skipButton.addEventListener("click", () => {
+                    if (completionCheckbox.checked ||
+                        skippedCheckbox.checked) {
+                        return;
+                    }
 
-                    const nextCard = card.nextElementSibling;
-                    const nextDetails = nextCard?.querySelector(
-                        ".exercise-details"
+                    skippedCheckbox.checked = true;
+
+                    skippedCheckbox.dispatchEvent(
+                        new Event("input", { bubbles: true })
                     );
 
-                    if (nextDetails) {
-                        nextDetails.open = true;
-                    }
+                    updateDayStates();
+                    advanceToNext();
                 });
             }
 
@@ -1686,63 +1744,77 @@ async function build() {
     // ============================================
     await load();
 
-    // Sprint 16.3B:
-    // Synchronise exercise presentation after data loading.
+    // Sprint 17.3A:
+    // Restore all four exercise states after loading.
     document.querySelectorAll("#workouts > details").forEach(daySection => {
         const furthest = Number(
             daySection.dataset.furthestExercise ?? -1
         );
 
         daySection.querySelectorAll(".exercise").forEach(card => {
-            const checkbox = card.querySelector(
+            const completedField = card.querySelector(
                 ".exercise-completion-state"
             );
-
+            const skippedField = card.querySelector(
+                ".exercise-skipped-state"
+            );
             const icon = card.querySelector(
                 ".exercise-status-icon"
             );
-
-            const button = card.querySelector(
+            const completeButton = card.querySelector(
                 ".exercise-complete-button"
             );
+            const skipButton = card.querySelector(
+                ".exercise-skip-button"
+            );
 
-            if (!checkbox || !icon || !button) {
+            if (
+                !completedField ||
+                !skippedField ||
+                !icon ||
+                !completeButton ||
+                !skipButton
+            ) {
                 return;
+            }
+
+            if (completedField.checked && skippedField.checked) {
+                skippedField.checked = false;
             }
 
             const index = Number(card.dataset.exerciseIndex);
 
-            const state = checkbox.checked
+            const state = completedField.checked
                 ? "complete"
-                : index < furthest
-                    ? "outstanding"
-                    : "pending";
+                : skippedField.checked
+                    ? "skipped"
+                    : index < furthest
+                        ? "outstanding"
+                        : "pending";
 
             card.dataset.exerciseState = state;
 
-            icon.textContent =
-                state === "complete"
-                    ? "✓"
-                    : state === "outstanding"
-                        ? "!"
-                        : "▶";
+            const symbols = {
+                pending: "▶",
+                complete: "✓",
+                outstanding: "!",
+                skipped: "»"
+            };
 
-            icon.title =
-                state === "complete"
-                    ? "Completed"
-                    : state === "outstanding"
-                        ? "To finish"
-                        : "Ready";
+            const titles = {
+                pending: "Ready",
+                complete: "Completed",
+                outstanding: "To finish",
+                skipped: "Skipped"
+            };
 
-            const label = button.querySelector(
-                ".exercise-complete-button-label"
-            );
+            icon.textContent = symbols[state];
+            icon.title = titles[state];
 
-            if (label) {
-                label.textContent = "Complete";
-            }
-            button.hidden = checkbox.checked;
-
+            completeButton.hidden = state === "complete";
+            skipButton.hidden =
+                state === "complete" ||
+                state === "skipped";
         });
     });
 

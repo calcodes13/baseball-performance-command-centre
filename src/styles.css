@@ -723,6 +723,63 @@ details summary {
     border-left-color: #ffb454;
 }
 
+/* ==========================================
+   SPRINT 17.3A
+   SKIPPED EXERCISE STATE
+========================================== */
+
+#workouts .exercise[data-exercise-state="skipped"] .exercise-summary,
+#workouts .exercise[data-exercise-state="skipped"] .exercise-identity {
+    border-left-color: #8f81aa;
+}
+
+#workouts .exercise[data-exercise-state="skipped"] .exercise-status-icon {
+    color: #8f81aa;
+}
+
+/* Essential Skip Exercise action */
+
+#workouts .exercise-skip-button {
+    min-height: 48px;
+    margin: 0;
+    padding: 10px 12px;
+
+    background: #253047;
+    border: 1px solid #8f81aa;
+    border-radius: 6px;
+
+    color: #e0dbea;
+    font-size: 0.875rem;
+    font-weight: 600;
+
+    cursor: pointer;
+}
+
+#workouts .exercise-skip-button[hidden] {
+    display: none;
+}
+
+#workouts .exercise-skip-button:focus-visible {
+    outline: 2px solid #20d9c2;
+    outline-offset: 3px;
+}
+
+/* Accommodate both exercise actions */
+
+#workouts .exercise-complete {
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+#workouts .exercise-skip-button {
+    flex: 1 1 120px;
+}
+
+#workouts .exercise-complete-button {
+    flex: 1 1 150px;
+}
+
 /* Compact set-entry grid */
 #workouts .exercise-sets {
     padding-top: 0;
