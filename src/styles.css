@@ -2356,7 +2356,7 @@ button {
         grid-template-columns: minmax(0, 1fr) auto;
         align-items: center;
         gap: 16px;
-        padding: 12px 16px;
+        padding: 12px 24px;
         background:
             radial-gradient(ellipse at 85% 20%,
                 rgba(14, 90, 99, 0.30),
@@ -2510,26 +2510,27 @@ button {
 
     .mobile-nav-icon {
         display: block;
-
         width: 27px;
         height: 27px;
-
         flex-shrink: 0;
-
         stroke: currentColor;
+    }
+
+    /* Sprint 19.2B: Practice icon optical balance */
+    .mobile-nav-item[data-tab="practice"] .mobile-nav-icon {
+        width: 23px;
+        height: 23px;
+        margin: 2px 0;
     }
 
     /* LABEL SYSTEM */
 
     .mobile-nav-label {
         display: block;
-
         max-width: 100%;
-
-        font-size: 0.7rem;
-        font-weight: 500;
+        font-size: 0.82rem;
+        font-weight: 600;
         line-height: 1.2;
-
         color: inherit;
         text-align: center;
         white-space: nowrap;
