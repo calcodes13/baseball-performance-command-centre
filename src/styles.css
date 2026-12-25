@@ -2294,6 +2294,27 @@ button {
     box-sizing: border-box;
 }
 
+.locker-readiness {
+    padding-top: 14px;
+    padding-bottom: 12px;
+}
+
+.locker-readiness .locker-section-heading {
+    margin-bottom: 4px;
+}
+
+.locker-readiness .locker-chart-disclaimer {
+    margin-top: 4px;
+}
+
+.locker-section-heading {
+    margin-bottom: 18px;
+    color: #ffffff;
+    font-size: 0.95rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+}
+
 .locker-section-heading {
     margin-bottom: 18px;
     color: #ffffff;
@@ -2303,7 +2324,7 @@ button {
 }
 
 .locker-readiness-chart {
-    padding: 12px 0;
+    padding: 0;
     overflow: hidden;
 }
 
@@ -2311,7 +2332,7 @@ button {
     display: block;
     width: 100%;
     height: auto;
-    max-height: 180px;
+    max-height: 140px;
 }
 
 .locker-chart-disclaimer {
