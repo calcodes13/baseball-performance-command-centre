@@ -1323,9 +1323,34 @@ async function build() {
 
     const mission =
         workoutMissions[today];
-
     const scheduledExercises =
         ex[today] || [];
+
+    // ============================================
+    // SPRINT 19.2C
+    // LOCKER TODAY PROGRAMME
+    // ============================================
+    const lockerTodayTitle =
+        document.getElementById("lockerTodayTitle");
+
+    const lockerTodayDescription =
+        document.getElementById("lockerTodayDescription");
+
+    if (lockerTodayTitle && lockerTodayDescription) {
+        if (mission) {
+            lockerTodayTitle.textContent =
+                mission.title;
+
+            lockerTodayDescription.textContent =
+                mission.description;
+        } else {
+            lockerTodayTitle.textContent =
+                "NO SCHEDULED TRAINING";
+
+            lockerTodayDescription.textContent =
+                "No workout assigned today.";
+        }
+    }
 
     const heroTitle =
         document.getElementById(
