@@ -71,16 +71,6 @@
         <!-- MOBILE HEADER -->
         <!-- ===================================== -->
         <div class="mobile-header">
-
-            <div class="mobile-header-status">
-                <div class="header-metric">
-                    Readiness
-                    <span id="mobileHeaderReadiness">
-                        0%
-                    </span>
-                </div>
-            </div>
-
             <div class="mobile-header-brand" onclick="showTab('dash')">
                 <div class="ready-wordmark" aria-label="READY">
                     <span class="ready-wordmark-slashes" aria-hidden="true">
@@ -98,7 +88,6 @@
                     ●
                 </div>
             </div>
-
         </div>
 
         <div class="dashboard-header">
@@ -763,94 +752,61 @@
         </section>
 
         <!-- ===================================== -->
+        <!-- PRACTICE -->
+        <!-- SPRINT 19.2A FOUNDATION -->
+        <!-- ===================================== -->
+        <section id="practice" class="tab">
+            <div class="practice-foundation">
+                <div class="workout-hero-label">
+                    BASEBALL DEVELOPMENT
+                </div>
+
+                <h2 class="workout-hero-title">
+                    Practice
+                </h2>
+
+                <p class="workout-hero-description">
+                    Build purposeful baseball practice sessions
+                    around your available activities, facilities
+                    and time.
+                </p>
+
+                <div class="practice-foundation-status">
+                    Practice session builder coming in Sprint 19.3.
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================== -->
         <!-- SPRINT 12.2A -->
         <!-- MOBILE NAVIGATION -->
         <!-- ===================================== -->
 
         <nav class="mobile-nav" aria-label="Primary navigation">
-
-            <!-- DASHBOARD -->
+            <!-- LOCKER -->
             <button type="button" class="mobile-nav-item" data-tab="dash" aria-current="page" onclick="showTab('dash')">
-                <svg class="mobile-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
-                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M4.2 18.5a9.5 9.5 0 1 1 15.6 0" />
-                    <path d="M12 4.5v2" />
-                    <path d="M5.8 10l1.7 1" />
-                    <path d="M18.2 10l-1.7 1" />
-                    <path d="M4.2 18.5l2.4-1.2" />
-                    <path d="M19.8 18.5l-2.4-1.2" />
-                    <path d="M12 15.5l4-5" />
-                    <circle cx="12" cy="15.5" r="1.3" />
+                <svg class="mobile-nav-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M7.5 2.5 4 4.5 1 9l5 3 2-2v11h8V10l2 2 5-3-3-4.5-3.5-2-2 3h-5l-2-3Z" />
                 </svg>
-
-                <span class="mobile-nav-label">
-                    Dashboard
-                </span>
+                <span class="mobile-nav-label">Locker</span>
             </button>
 
-            <!-- CHECK-IN -->
-            <button type="button" class="mobile-nav-item" data-tab="checkin" onclick="showTab('checkin')">
-                <svg class="mobile-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
-                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="
-                M20.8 5.8
-                a5.5 5.5 0 0 0-7.8 0
-                L12 6.8
-                l-1-1
-                a5.5 5.5 0 0 0-7.8 7.8
-                L12 22
-                l8.8-8.4
-                a5.5 5.5 0 0 0 0-7.8
-            " />
-                    <path d="
-                M3.7 13
-                H8
-                l1.5-3
-                2.5 6
-                2-4
-                1.5 1
-                h4.8
-            " />
-                </svg>
-
-                <span class="mobile-nav-label">
-                    Check-In
-                </span>
-            </button>
-
-            <!-- WORKOUT -->
+            <!-- TRAINING -->
             <button type="button" class="mobile-nav-item" data-tab="workouts" onclick="showTab('workouts')">
-                <svg class="mobile-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
-                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <circle cx="15.5" cy="3.5" r="2" />
-
-                    <path d="M10 9l4-2 3 3" />
-                    <path d="M14 7l-2 6" />
-                    <path d="M12 13l4 3-3 5" />
-                    <path d="M12 13l-4 4-5 1" />
-                    <path d="M17 10l3 2 2-1" />
-                    <path d="M10 9L7 11 4 11" />
+                <svg class="mobile-nav-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <circle cx="15.5" cy="3.5" r="2.2" />
+                    <path d="M10 8.5 14 6l3.5 3.5-2 2-2-2-2 4 4 3-3 6-2.5-1.5 2-4-4-2-3.5 5-3-1.5 5-8-3 2-2-2 5-4Z" />
                 </svg>
-
-                <span class="mobile-nav-label">
-                    Workout
-                </span>
+                <span class="mobile-nav-label">Training</span>
             </button>
 
-            <!-- ANALYTICS -->
-            <button type="button" class="mobile-nav-item" data-tab="coach" onclick="showTab('coach')">
-                <svg class="mobile-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
-                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <rect x="3" y="15" width="3" height="6" />
-                    <rect x="10.5" y="10" width="3" height="11" />
-                    <rect x="18" y="4" width="3" height="17" />
+            <!-- PRACTICE -->
+            <button type="button" class="mobile-nav-item" data-tab="practice" onclick="showTab('practice')">
+                <svg class="mobile-nav-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M3 3h18v11l-9 8-9-8V3Z" />
                 </svg>
-
-                <span class="mobile-nav-label">
-                    Analytics
-                </span>
+                <span class="mobile-nav-label">Practice</span>
             </button>
-
         </nav>
 
         <!-- ===================================== -->
