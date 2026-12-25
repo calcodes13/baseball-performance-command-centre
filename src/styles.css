@@ -2269,8 +2269,124 @@ button {
 }
 
 /* ==========================================
-   DASHBOARD VISIBILITY
+   SPRINT 19.2C
+   LOCKER FOUNDATION
+   EXPRESSIVE PRECISION
 ========================================== */
+
+.locker-foundation {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    margin-bottom: 28px;
+}
+
+.locker-readiness,
+.locker-today,
+.locker-development {
+    min-width: 0;
+    padding: 22px 18px;
+    background: linear-gradient(135deg,
+            #14284a,
+            #101d34);
+    border: 1px solid #2b4f7a;
+    border-radius: 16px;
+    box-sizing: border-box;
+}
+
+.locker-section-heading {
+    margin-bottom: 18px;
+    color: #ffffff;
+    font-size: 0.95rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+}
+
+.locker-readiness-chart {
+    padding: 12px 0;
+    overflow: hidden;
+}
+
+.locker-readiness-chart svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: 180px;
+}
+
+.locker-chart-disclaimer {
+    margin: 12px 0 0;
+    color: #8ea3c2;
+    font-size: 0.75rem;
+    line-height: 1.5;
+}
+
+.locker-today p,
+.locker-development p {
+    margin: 0;
+    color: #c7d3e3;
+    font-size: 0.9rem;
+    line-height: 1.6;
+}
+
+.locker-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 22px;
+}
+
+.locker-actions button {
+    width: 100%;
+    min-width: 0;
+    min-height: 48px;
+    margin: 0;
+    padding: 12px 10px;
+    box-sizing: border-box;
+    background: linear-gradient(135deg,
+            #ff326b,
+            #db1653);
+    border: none;
+    border-radius: 0;
+    clip-path: polygon(12px 0,
+            100% 0,
+            calc(100% - 12px) 100%,
+            0 100%);
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 0.85rem;
+    font-weight: 700;
+}
+
+.locker-actions button:focus-visible {
+    outline: 2px solid #20d9c2;
+    outline-offset: 3px;
+}
+
+@media (max-width: 768px) {
+    .locker-foundation {
+        gap: 14px;
+    }
+
+    .locker-readiness,
+    .locker-today,
+    .locker-development {
+        padding: 18px 14px;
+    }
+
+    .locker-section-heading {
+        margin-bottom: 14px;
+        font-size: 0.85rem;
+    }
+
+    .locker-actions {
+        gap: 8px;
+    }
+
+    .locker-actions button {
+        font-size: 0.8rem;
+    }
+}
 
 #dashboardShell {
     display: none;

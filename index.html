@@ -182,8 +182,92 @@
         <!-- ===================================== -->
         <section id="dash" class="tab active">
 
+            <!-- =====================================
+         SPRINT 19.2C
+         LOCKER FOUNDATION
+    ===================================== -->
 
+            <div class="locker-foundation">
 
+                <!-- READINESS -->
+                <section class="locker-readiness">
+                    <div class="locker-section-heading">
+                        READINESS
+                    </div>
+
+                    <div class="locker-readiness-chart">
+                        <svg viewBox="0 0 320 140" role="img"
+                            aria-label="Illustrative Readiness trajectory. Not actual athlete performance data.">
+                            <defs>
+                                <linearGradient id="lockerReadinessGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                                    <stop offset="0%" stop-color="#ff285f" />
+                                    <stop offset="48%" stop-color="#964a9b" />
+                                    <stop offset="100%" stop-color="#20d9c2" />
+                                </linearGradient>
+
+                                <filter id="lockerReadinessGlow">
+                                    <feGaussianBlur stdDeviation="3" />
+                                </filter>
+                            </defs>
+
+                            <path d="M12 35H308 M12 70H308 M12 105H308" fill="none" stroke="#49617d" stroke-width="0.6"
+                                opacity="0.5" />
+
+                            <path d="M12 108 L60 92 L108 98 L156 70
+                           L204 77 L252 49 L308 30" fill="none" stroke="url(#lockerReadinessGradient)" stroke-width="6"
+                                opacity="0.5" filter="url(#lockerReadinessGlow)" />
+
+                            <path d="M12 108 L60 92 L108 98 L156 70
+                           L204 77 L252 49 L308 30" fill="none" stroke="url(#lockerReadinessGradient)" stroke-width="3"
+                                stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                    </div>
+
+                    <p class="locker-chart-disclaimer">
+                        Illustrative trajectory only.
+                        Readiness assessment is not yet available.
+                    </p>
+                </section>
+
+                <!-- TODAY -->
+                <section class="locker-today">
+                    <div class="locker-section-heading">
+                        TODAY
+                    </div>
+
+                    <p>
+                        Access your training programme or
+                        prepare a baseball practice session.
+                    </p>
+
+                    <div class="locker-actions">
+                        <button type="button" onclick="showTab('workouts')">
+                            Open Training
+                        </button>
+
+                        <button type="button" onclick="showTab('practice')">
+                            Open Practice
+                        </button>
+                    </div>
+                </section>
+
+                <!-- DEVELOPMENT -->
+                <section class="locker-development">
+                    <div class="locker-section-heading">
+                        DEVELOPMENT
+                    </div>
+
+                    <p>
+                        Meaningful observations about consistency,
+                        improvement and areas requiring attention
+                        will appear here when supported by
+                        sufficient athlete data.
+                    </p>
+                </section>
+
+            </div>
+
+            <!-- EXISTING DASHBOARD PRESERVED -->
             <div class="dashboard-hero">
 
                 <div class="hero-wrapper">
