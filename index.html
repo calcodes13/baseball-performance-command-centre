@@ -244,27 +244,86 @@
                         </p>
                     </div>
 
-                    <div class="locker-actions">
-                        <button type="button" onclick="showTab('workouts')">
-                            <svg class="locker-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                <circle cx="15.5" cy="3.5" r="2" fill="currentColor" stroke="none" />
-                                <path d="M10 9l4-2 3 3" />
-                                <path d="M14 7l-2 6" />
-                                <path d="M12 13l4 3-3 5" />
-                                <path d="M12 13l-4 4-5 1" />
-                                <path d="M17 10l3 2 2-1" />
-                                <path d="M10 9L7 11 4 11" />
-                            </svg>
-                            <span>Training</span>
+                    <div class="locker-checkin-action">
+                        <button type="button" id="lockerCheckinButton" aria-expanded="false"
+                            aria-controls="lockerCheckinForm">
+                            <span>Check-In</span>
+                            <span class="locker-checkin-arrow" aria-hidden="true">›</span>
                         </button>
+                    </div>
 
-                        <button type="button" onclick="showTab('practice')">
-                            <svg class="locker-action-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                                <path d="M3 3h18v11l-9 8-9-8V3Z" />
-                            </svg>
-                            <span>Practice</span>
-                        </button>
+                    <div id="lockerCheckinForm" class="locker-checkin-form" hidden>
+                        <p class="locker-checkin-intro">
+                            Review your current condition before training or practice.
+                        </p>
+                        <!-- =====================================
+     SPRINT 19.2C-3B
+     LOCKER CHECK-IN QUESTIONNAIRE
+===================================== -->
+
+                        <div class="locker-checkin-questionnaire">
+
+                            <!-- RECOVERY -->
+                            <div class="locker-checkin-group">
+                                <h3>RECOVERY</h3>
+
+                                <div id="lockerCheckinRecovery"></div>
+                            </div>
+
+                            <!-- PHYSICAL CONDITION -->
+                            <div class="locker-checkin-group">
+                                <h3>PHYSICAL CONDITION</h3>
+
+                                <div class="locker-checkin-question">
+                                    <label>Soreness or discomfort?</label>
+
+                                    <div id="lockerCheckinSoreness" class="locker-checkin-choices">
+
+                                        <button type="button" data-answer="no" aria-pressed="false">
+                                            No
+                                        </button>
+
+                                        <button type="button" data-answer="yes" aria-pressed="false">
+                                            Yes
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div id="lockerCheckinRegions" hidden>
+                                    <p class="locker-checkin-help">
+                                        Select affected areas, then L and/or R
+                                        where applicable.
+                                    </p>
+
+                                    <div id="lockerCheckinRegionGrid" class="locker-checkin-region-grid">
+                                    </div>
+                                </div>
+
+                                <div id="lockerCheckinCapability"></div>
+                            </div>
+
+                            <!-- MENTAL CONDITION -->
+                            <div class="locker-checkin-group">
+                                <h3>MENTAL CONDITION</h3>
+
+                                <div id="lockerCheckinMental"></div>
+                            </div>
+
+                            <!-- REVIEW -->
+                            <button type="button" id="lockerCheckinReviewButton" class="locker-checkin-review-button">
+                                Review Inputs
+                            </button>
+
+                            <div id="lockerCheckinReviewOutput" class="locker-checkin-review-output" aria-live="polite"
+                                hidden>
+                            </div>
+
+                            <p class="locker-checkin-disclaimer">
+                                Check-In information is not currently
+                                interpreted by READY intelligence.
+                            </p>
+
+                        </div>
                     </div>
                 </section>
 

@@ -1727,14 +1727,390 @@ async function build() {
     }
 
     // ============================================
+    // SPRINT 19.2C-3A
+    // LOCKER TODAY CHECK-IN EXPANSION
+    // ============================================
+    const lockerCheckinButton =
+        document.getElementById("lockerCheckinButton");
+
+    const lockerCheckinForm =
+        document.getElementById("lockerCheckinForm");
+
+    if (lockerCheckinButton && lockerCheckinForm) {
+        lockerCheckinButton.addEventListener("click", () => {
+            const isOpening = lockerCheckinForm.hidden;
+
+            lockerCheckinForm.hidden = !isOpening;
+
+            lockerCheckinButton.setAttribute(
+                "aria-expanded",
+                String(isOpening)
+            );
+        });
+    }
+
+    // ============================================
     // SPRINT 14.3B
     // CHECK-IN 2.0 QUESTIONNAIRE INTERACTION
     // ============================================
 
-    const checkinV2StartButton =
-        document.getElementById(
-            "checkinV2StartButton"
-        );
+    // ============================================
+    // SPRINT 19.2C-3B
+    // LOCKER CHECK-IN QUESTIONNAIRE
+    // ============================================
+
+    const lockerCheckinFields = [
+        {
+            id: "sleep",
+            label: "Sleep quality",
+            low: "Poor",
+            high: "Excellent",
+            container: "lockerCheckinRecovery"
+        },
+        {
+            id: "energy",
+            label: "Energy",
+            low: "Very low",
+            high: "Very high",
+            container: "lockerCheckinRecovery"
+        },
+        {
+            id: "capability",
+            label: "How capable do you feel of training today?",
+            low: "Not capable",
+            high: "Fully capable",
+            container: "lockerCheckinCapability"
+        },
+        {
+            id: "mood",
+            label: "Mood",
+            low: "Very low",
+            high: "Very positive",
+            container: "lockerCheckinMental"
+        },
+        {
+            id: "confidence",
+            label: "Confidence",
+            low: "Very low",
+            high: "Very high",
+            container: "lockerCheckinMental"
+        },
+        {
+            id: "commitment",
+            label: "Commitment",
+            low: "Very low",
+            high: "Very high",
+            container: "lockerCheckinMental"
+        }
+    ];
+
+    const lockerCheckinTouched = new Set();
+    const lockerCheckinSelectedRegions = new Map();
+
+    const lockerCheckinReviewOutput =
+        document.getElementById("lockerCheckinReviewOutput");
+
+    function invalidateLockerCheckinReview() {
+        if (lockerCheckinReviewOutput) {
+            lockerCheckinReviewOutput.hidden = true;
+        }
+    }
+
+    // ============================================
+    // SLIDER GENERATION
+    // ============================================
+
+    lockerCheckinFields.forEach(field => {
+        const container =
+            document.getElementById(field.container);
+
+        if (!container) {
+            return;
+        }
+
+        const question = document.createElement("div");
+        question.className = "locker-checkin-question";
+
+        const heading = document.createElement("div");
+        heading.className = "locker-checkin-question-heading";
+
+        const label = document.createElement("label");
+        label.htmlFor = `locker-ci-${field.id}`;
+        label.textContent = field.label;
+
+        const output = document.createElement("output");
+        output.id = `locker-ci-${field.id}-value`;
+        output.textContent = "Not answered";
+
+        heading.append(label, output);
+
+        const slider = document.createElement("input");
+        slider.type = "range";
+        slider.id = `locker-ci-${field.id}`;
+        slider.min = "0";
+        slider.max = "10";
+        slider.step = "1";
+        slider.value = "0";
+
+        const endpoints = document.createElement("div");
+        endpoints.className = "locker-checkin-endpoints";
+
+        const low = document.createElement("span");
+        low.textContent = field.low;
+
+        const high = document.createElement("span");
+        high.textContent = field.high;
+
+        endpoints.append(low, high);
+
+        question.append(heading, slider, endpoints);
+        container.appendChild(question);
+
+        slider.addEventListener("input", () => {
+            lockerCheckinTouched.add(field.id);
+
+            output.textContent = `${slider.value} / 10`;
+
+            invalidateLockerCheckinReview();
+        });
+    });
+
+    // ============================================
+    // SORENESS AND BODY REGIONS
+    // ============================================
+
+    const lockerCheckinRegions = [
+        ["Neck", false],
+        ["Shoulder", true],
+        ["Upper arm", true],
+        ["Elbow", true],
+        ["Forearm / wrist", true],
+        ["Back", false],
+        ["Core / abdomen", false],
+        ["Hip / groin", true],
+        ["Thigh", true],
+        ["Knee", true],
+        ["Lower leg", true],
+        ["Ankle / foot", true],
+        ["Other", false]
+    ];
+
+    const lockerCheckinSoreness =
+        document.getElementById("lockerCheckinSoreness");
+
+    const lockerCheckinRegionsPanel =
+        document.getElementById("lockerCheckinRegions");
+
+    const lockerCheckinRegionGrid =
+        document.getElementById("lockerCheckinRegionGrid");
+
+    let lockerCheckinSorenessAnswer = null;
+
+    if (lockerCheckinRegionGrid) {
+        lockerCheckinRegions.forEach(([name, paired]) => {
+            const tile = document.createElement("div");
+            tile.className = "locker-checkin-region-tile";
+
+            const regionButton = document.createElement("button");
+            regionButton.type = "button";
+            regionButton.className = "locker-checkin-region-button";
+            regionButton.textContent = name;
+            regionButton.setAttribute("aria-pressed", "false");
+
+            const sides = document.createElement("div");
+            sides.className = "locker-checkin-region-sides";
+            sides.hidden = true;
+
+            if (paired) {
+                ["L", "R"].forEach(side => {
+                    const sideButton =
+                        document.createElement("button");
+
+                    sideButton.type = "button";
+                    sideButton.textContent = side;
+
+                    sideButton.setAttribute(
+                        "aria-label",
+                        `${name} ${side === "L" ? "Left" : "Right"}`
+                    );
+
+                    sideButton.setAttribute(
+                        "aria-pressed",
+                        "false"
+                    );
+
+                    sideButton.addEventListener("click", () => {
+                        const selected =
+                            sideButton.getAttribute("aria-pressed")
+                            !== "true";
+
+                        sideButton.setAttribute(
+                            "aria-pressed",
+                            String(selected)
+                        );
+
+                        const selectedSides =
+                            lockerCheckinSelectedRegions.get(name);
+
+                        if (!(selectedSides instanceof Set)) {
+                            return;
+                        }
+
+                        if (selected) {
+                            selectedSides.add(side);
+                        } else {
+                            selectedSides.delete(side);
+                        }
+
+                        invalidateLockerCheckinReview();
+                    });
+
+                    sides.appendChild(sideButton);
+                });
+            }
+
+            regionButton.addEventListener("click", () => {
+                const selected =
+                    regionButton.getAttribute("aria-pressed")
+                    !== "true";
+
+                regionButton.setAttribute(
+                    "aria-pressed",
+                    String(selected)
+                );
+
+                tile.classList.toggle("is-selected", selected);
+
+                sides.hidden = !selected || !paired;
+
+                if (selected) {
+                    lockerCheckinSelectedRegions.set(
+                        name,
+                        paired ? new Set() : null
+                    );
+                } else {
+                    lockerCheckinSelectedRegions.delete(name);
+                }
+
+                sides.querySelectorAll("button").forEach(button => {
+                    button.setAttribute("aria-pressed", "false");
+                });
+
+                invalidateLockerCheckinReview();
+            });
+
+            tile.append(regionButton, sides);
+            lockerCheckinRegionGrid.appendChild(tile);
+        });
+    }
+
+    if (lockerCheckinSoreness && lockerCheckinRegionsPanel) {
+        lockerCheckinSoreness
+            .querySelectorAll("button")
+            .forEach(button => {
+                button.addEventListener("click", () => {
+                    lockerCheckinSorenessAnswer =
+                        button.dataset.answer;
+
+                    lockerCheckinSoreness
+                        .querySelectorAll("button")
+                        .forEach(otherButton => {
+                            otherButton.setAttribute(
+                                "aria-pressed",
+                                String(otherButton === button)
+                            );
+                        });
+
+                    lockerCheckinRegionsPanel.hidden =
+                        lockerCheckinSorenessAnswer !== "yes";
+
+                    invalidateLockerCheckinReview();
+                });
+            });
+    }
+
+    // ============================================
+    // INPUT REVIEW
+    // ============================================
+
+    const lockerCheckinReviewButton =
+        document.getElementById("lockerCheckinReviewButton");
+
+    if (lockerCheckinReviewButton && lockerCheckinReviewOutput) {
+        lockerCheckinReviewButton.addEventListener("click", () => {
+            const lines = [];
+
+            const addField = id => {
+                const field =
+                    lockerCheckinFields.find(item => item.id === id);
+
+                const slider =
+                    document.getElementById(`locker-ci-${id}`);
+
+                const value =
+                    lockerCheckinTouched.has(id) && slider
+                        ? `${slider.value}/10`
+                        : "Not answered";
+
+                lines.push(`${field.label}: ${value}`);
+            };
+
+            lines.push("RECOVERY");
+            addField("sleep");
+            addField("energy");
+
+            lines.push("");
+            lines.push("PHYSICAL CONDITION");
+
+            lines.push(
+                `Soreness: ${lockerCheckinSorenessAnswer === null
+                    ? "Not answered"
+                    : lockerCheckinSorenessAnswer === "yes"
+                        ? "Yes"
+                        : "No"
+                }`
+            );
+
+            if (lockerCheckinSorenessAnswer === "yes") {
+                const regions = [];
+
+                lockerCheckinSelectedRegions.forEach((sides, name) => {
+                    if (sides instanceof Set) {
+                        const selectedSides = [...sides];
+
+                        regions.push(
+                            selectedSides.length
+                                ? `${name} (${selectedSides.join("+")})`
+                                : `${name} (side not selected)`
+                        );
+                    } else {
+                        regions.push(name);
+                    }
+                });
+
+                lines.push(
+                    `Affected regions: ${regions.length
+                        ? regions.join(", ")
+                        : "None selected"
+                    }`
+                );
+            }
+
+            addField("capability");
+
+            lines.push("");
+            lines.push("MENTAL CONDITION");
+
+            addField("mood");
+            addField("confidence");
+            addField("commitment");
+
+            lockerCheckinReviewOutput.textContent =
+                lines.join("\n");
+
+            lockerCheckinReviewOutput.hidden = false;
+        });
+    }
 
     const checkinV2Questionnaire =
         document.getElementById(
