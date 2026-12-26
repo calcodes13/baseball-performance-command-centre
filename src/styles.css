@@ -2295,16 +2295,28 @@ button {
 }
 
 .locker-readiness {
-    padding-top: 14px;
-    padding-bottom: 12px;
+    padding: 10px 8px 8px;
 }
+
+.locker-readiness .locker-section-heading {
+    margin-bottom: 0;
+}
+
+.locker-readiness-chart {
+    padding: 0;
+    overflow: hidden;
+    margin-top: -8px;
+    margin-bottom: -8px;
+}
+
 
 .locker-readiness .locker-section-heading {
     margin-bottom: 4px;
 }
 
 .locker-readiness .locker-chart-disclaimer {
-    margin-top: 4px;
+    margin-top: 0;
+    text-align: center;
 }
 
 .locker-section-heading {
@@ -2340,8 +2352,8 @@ button {
 .locker-readiness-chart svg {
     display: block;
     width: 100%;
-    height: auto;
-    max-height: 105px;
+    height: 76px;
+    max-height: none;
 }
 
 .locker-chart-disclaimer {
@@ -4199,4 +4211,16 @@ button {
     .checkin-v2-metric-label {
         font-size: 0.7rem;
     }
+}
+
+/* ==========================================
+   SPRINT 19.2D-C
+   LEGACY DASHBOARD PRESENTATION RETIREMENT
+
+   Preserve legacy DOM nodes and calculations.
+   Remove obsolete presentation from Locker.
+========================================== */
+
+#dash > .dashboard-hero {
+    display: none !important;
 }
