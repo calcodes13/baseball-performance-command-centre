@@ -980,65 +980,131 @@
                     </button>
 
                 </div>
+                </button>
 
             </div>
 
-        </section>
+            <div id="practiceDurationScreen" class="practice-screen" hidden>
 
-        <!-- ===================================== -->
-        <!-- SPRINT 12.2A -->
-        <!-- MOBILE NAVIGATION -->
-        <!-- ===================================== -->
+                <h2 class="practice-heading">How much time?</h2>
+                <p class="practice-description">
+                    Drag to set your available practice time.
+                </p>
 
-        <nav class="mobile-nav" aria-label="Primary navigation">
-            <!-- LOCKER -->
-            <button type="button" class="mobile-nav-item" data-tab="dash" aria-current="page" onclick="showTab('dash')">
-                <svg class="mobile-nav-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                    <path d="M7.5 2.5 4 4.5 1 9l5 3 2-2v11h8V10l2 2 5-3-3-4.5-3.5-2-2 3h-5l-2-3Z" />
-                </svg>
-                <span class="mobile-nav-label">Locker</span>
-            </button>
+                <div class="practice-duration-card">
+                    <output id="practiceDurationValue" for="practiceDurationSlider">
+                        45 min
+                    </output>
 
-            <!-- TRAINING -->
-            <button type="button" class="mobile-nav-item" data-tab="workouts" onclick="showTab('workouts')">
-                <svg class="mobile-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
-                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <circle cx="15.5" cy="3.5" r="2" fill="currentColor" stroke="none" />
-                    <path d="M10 9l4-2 3 3" />
-                    <path d="M14 7l-2 6" />
-                    <path d="M12 13l4 3-3 5" />
-                    <path d="M12 13l-4 4-5 1" />
-                    <path d="M17 10l3 2 2-1" />
-                    <path d="M10 9L7 11 4 11" />
-                </svg>
-                <span class="mobile-nav-label">Training</span>
-            </button>
+                    <label for="practiceDurationSlider">
+                        Available time
+                    </label>
 
-            <!-- PRACTICE -->
-            <button type="button" class="mobile-nav-item" data-tab="practice" onclick="showTab('practice')">
-                <svg class="mobile-nav-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                    <path d="M3 3h18v11l-9 8-9-8V3Z" />
-                </svg>
-                <span class="mobile-nav-label">Practice</span>
-            </button>
-        </nav>
+                    <input type="range" id="practiceDurationSlider" min="5" max="240" step="5" value="45">
 
-        <!-- ===================================== -->
-        <!-- APPLICATION FOOTER -->
-        <!-- ===================================== -->
+                    <div class="practice-duration-limits">
+                        <span>5 min</span>
+                        <span>4 hours</span>
+                    </div>
+                </div>
 
-        <footer class="app-footer">
-            <div class="footer-attribution">
-                Built by <span class="footer-brand">CALCOM</span>
+                <button type="button" id="practiceDurationContinue" class="practice-primary-button">
+                    REVIEW SESSION ›
+                </button>
+
+                <button type="button" id="practiceDurationBack" class="practice-back-button">
+                    ← Back
+                </button>
+
             </div>
-            <div class="footer-version">
-                Version 2.2
-            </div>
-        </footer>
 
-        <!-- ===================================== -->
-        <!-- JAVASCRIPT -->
-        <!-- ===================================== -->
+            <div id="practiceReviewScreen" class="practice-screen" hidden>
+
+                <h2 class="practice-heading">Your practice</h2>
+                <p class="practice-description">
+                    Select the activities to include.
+                </p>
+
+                <div id="practiceReviewSummary" class="practice-review-summary">
+                </div>
+
+                <div id="practiceActivityOptions" class="practice-selection-grid">
+                </div>
+
+                <p id="practiceReviewError" class="practice-selection-error" role="alert" hidden></p>
+
+                <button type="button" id="practiceReviewContinue" class="practice-primary-button">
+                    START SESSION ›
+                </button>
+
+                <button type="button" id="practiceReviewBack" class="practice-back-button">
+                    ← Back
+                </button>
+
+            </div>
+
+    </div>
+
+    </section>
+
+    </div>
+
+    </section>
+
+    <!-- ===================================== -->
+    <!-- SPRINT 12.2A -->
+    <!-- MOBILE NAVIGATION -->
+    <!-- ===================================== -->
+
+    <nav class="mobile-nav" aria-label="Primary navigation">
+        <!-- LOCKER -->
+        <button type="button" class="mobile-nav-item" data-tab="dash" aria-current="page" onclick="showTab('dash')">
+            <svg class="mobile-nav-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M7.5 2.5 4 4.5 1 9l5 3 2-2v11h8V10l2 2 5-3-3-4.5-3.5-2-2 3h-5l-2-3Z" />
+            </svg>
+            <span class="mobile-nav-label">Locker</span>
+        </button>
+
+        <!-- TRAINING -->
+        <button type="button" class="mobile-nav-item" data-tab="workouts" onclick="showTab('workouts')">
+            <svg class="mobile-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="15.5" cy="3.5" r="2" fill="currentColor" stroke="none" />
+                <path d="M10 9l4-2 3 3" />
+                <path d="M14 7l-2 6" />
+                <path d="M12 13l4 3-3 5" />
+                <path d="M12 13l-4 4-5 1" />
+                <path d="M17 10l3 2 2-1" />
+                <path d="M10 9L7 11 4 11" />
+            </svg>
+            <span class="mobile-nav-label">Training</span>
+        </button>
+
+        <!-- PRACTICE -->
+        <button type="button" class="mobile-nav-item" data-tab="practice" onclick="showTab('practice')">
+            <svg class="mobile-nav-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M3 3h18v11l-9 8-9-8V3Z" />
+            </svg>
+            <span class="mobile-nav-label">Practice</span>
+        </button>
+    </nav>
+
+    <!-- ===================================== -->
+    <!-- APPLICATION FOOTER -->
+    <!-- ===================================== -->
+
+    <footer class="app-footer">
+        <div class="footer-attribution">
+            Built by <span class="footer-brand">CALCOM</span>
+        </div>
+        <div class="footer-version">
+            Version 2.2
+        </div>
+    </footer>
+
+    <!-- ===================================== -->
+    <!-- JAVASCRIPT -->
+    <!-- ===================================== -->
 
     </div>
 

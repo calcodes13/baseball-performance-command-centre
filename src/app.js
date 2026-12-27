@@ -1050,12 +1050,243 @@ function initialisePracticeFoundation() {
             return;
         }
 
-        // Sprint 20.2C will introduce the duration stage.
-        // Keep the completed selections visible until then.
-        showError(
-            "Selections ready. Duration follows in 20.2C."
-        );
+        showStage("duration");
+
     });
+
+    // ============================================
+    // SPRINT 20.2C
+    // DURATION AND SESSION REVIEW
+    // ============================================
+
+    const durationScreen =
+        document.getElementById("practiceDurationScreen");
+
+    const reviewScreen =
+        document.getElementById("practiceReviewScreen");
+
+    const durationSlider =
+        document.getElementById("practiceDurationSlider");
+
+    const durationValue =
+        document.getElementById("practiceDurationValue");
+
+    const durationContinue =
+        document.getElementById("practiceDurationContinue");
+
+    const durationBack =
+        document.getElementById("practiceDurationBack");
+
+    const reviewSummary =
+        document.getElementById("practiceReviewSummary");
+
+    const activityOptions =
+        document.getElementById("practiceActivityOptions");
+
+    const reviewContinue =
+        document.getElementById("practiceReviewContinue");
+
+    const reviewBack =
+        document.getElementById("practiceReviewBack");
+
+    const reviewError =
+        document.getElementById("practiceReviewError");
+
+    const activityMap = {
+        "Hitting": [
+            "Tee work",
+            "Dry swings",
+            "Soft toss"
+        ],
+        "Fielding": [
+            "Ground balls",
+            "Fly balls",
+            "Reaction work"
+        ],
+        "Throwing": [
+            "Throwing accuracy",
+            "Long toss",
+            "Arm-care movements"
+        ],
+        "Base running": [
+            "Starts",
+            "Turns",
+            "Acceleration"
+        ],
+        "Footwork": [
+            "Agility patterns",
+            "Lateral movement",
+            "Balance drills"
+        ]
+    };
+
+    const selectedActivities = new Set();
+
+    function getAvailableActivities() {
+        return [
+            ...new Set(
+                [...selections.focus].flatMap(
+                    focus => activityMap[focus] || []
+                )
+            )
+        ];
+    }
+
+    function formatPracticeDuration(minutes) {
+        const hours = Math.floor(minutes / 60);
+        const remainder = minutes % 60;
+
+        if (hours === 0) {
+            return `${minutes} min`;
+        }
+
+        return remainder
+            ? `${hours} hr ${remainder} min`
+            : `${hours} hr`;
+    }
+
+    function showDuration() {
+        currentStage = "duration";
+
+        home.hidden = true;
+        builder.hidden = true;
+        durationScreen.hidden = false;
+        reviewScreen.hidden = true;
+
+        updateProgress(60);
+    }
+
+    function showReview() {
+        currentStage = "review";
+
+        home.hidden = true;
+        builder.hidden = true;
+        durationScreen.hidden = true;
+        reviewScreen.hidden = false;
+
+        updateProgress(80);
+
+        const available = getAvailableActivities();
+
+        for (const activity of [...selectedActivities]) {
+            if (!available.includes(activity)) {
+                selectedActivities.delete(activity);
+            }
+        }
+
+        if (selectedActivities.size === 0) {
+            available.forEach(activity => {
+                selectedActivities.add(activity);
+            });
+        }
+
+        const duration = Number(durationSlider.value);
+
+        reviewSummary.replaceChildren();
+
+        const summary = document.createElement("p");
+
+        summary.textContent = [
+            [...selections.focus].join(", "),
+            [...selections.space].join(", "),
+            formatPracticeDuration(duration)
+        ].join(" · ");
+
+        reviewSummary.appendChild(summary);
+
+        activityOptions.replaceChildren();
+
+        available.forEach(activity => {
+            const tile = document.createElement("button");
+
+            tile.type = "button";
+            tile.className = "practice-selection-tile";
+            tile.textContent = activity;
+
+            const updateState = () => {
+                tile.setAttribute(
+                    "aria-pressed",
+                    String(selectedActivities.has(activity))
+                );
+            };
+
+            tile.addEventListener("click", () => {
+                if (selectedActivities.has(activity)) {
+                    selectedActivities.delete(activity);
+                } else {
+                    selectedActivities.add(activity);
+                }
+
+                updateState();
+                updateReviewButton();
+                reviewError.hidden = true;
+            });
+
+            updateState();
+            activityOptions.appendChild(tile);
+        });
+
+        updateReviewButton();
+    }
+
+    function updateReviewButton() {
+        reviewContinue.textContent =
+            `START SESSION · ${selectedActivities.size} ACTIVITIES ›`;
+    }
+
+    durationSlider.addEventListener("input", () => {
+        const minutes = Number(durationSlider.value);
+
+        durationValue.textContent =
+            formatPracticeDuration(minutes);
+    });
+
+    durationContinue.addEventListener("click", () => {
+        showReview();
+    });
+
+    durationBack.addEventListener("click", () => {
+        durationScreen.hidden = true;
+        showStage("resources");
+    });
+
+    reviewBack.addEventListener("click", () => {
+        showDuration();
+    });
+
+    reviewContinue.addEventListener("click", () => {
+        if (selectedActivities.size === 0) {
+            reviewError.textContent =
+                "Select at least one activity.";
+            reviewError.hidden = false;
+            return;
+        }
+
+        reviewError.textContent =
+            "Session ready. Execution follows in 20.3.";
+        reviewError.hidden = false;
+    });
+
+    // Extend existing stage navigation without
+    // changing Focus, Space or Resource behaviour.
+    const originalShowStage = showStage;
+
+    showStage = function (stage) {
+        if (stage === "duration") {
+            showDuration();
+            return;
+        }
+
+        if (stage === "review") {
+            showReview();
+            return;
+        }
+
+        durationScreen.hidden = true;
+        reviewScreen.hidden = true;
+
+        originalShowStage(stage);
+    };
 
     showStage("home");
 }
