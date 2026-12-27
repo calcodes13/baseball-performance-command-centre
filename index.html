@@ -916,25 +916,66 @@
         <!-- SPRINT 19.2A FOUNDATION -->
         <!-- ===================================== -->
         <section id="practice" class="tab">
-            <div class="practice-foundation">
-                <div class="workout-hero-label">
-                    BASEBALL DEVELOPMENT
+
+            <div class="practice-experience">
+
+                <div class="practice-progress" role="progressbar" aria-label="Practice planning progress"
+                    aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                    <div id="practiceProgressFill" class="practice-progress-fill"></div>
                 </div>
 
-                <h2 class="workout-hero-title">
-                    Practice
-                </h2>
+                <div id="practiceHome" class="practice-screen">
 
-                <p class="workout-hero-description">
-                    Build purposeful baseball practice sessions
-                    around your available activities, facilities
-                    and time.
-                </p>
+                    <h2 class="practice-heading">
+                        Make today count.
+                    </h2>
 
-                <div class="practice-foundation-status">
-                    Practice session builder coming in Sprint 19.3.
+                    <p class="practice-description">
+                        Build a session around your opportunities.
+                    </p>
+
+                    <div class="practice-home-card">
+                        <h3>New practice</h3>
+                        <p>
+                            Choose your focus, spaces and resources.
+                        </p>
+                    </div>
+
+                    <button type="button" id="practiceStartButton" class="practice-primary-button">
+                        START PRACTICE
+                        <span aria-hidden="true">›</span>
+                    </button>
+
+                    <div class="practice-home-card">
+                        <h3>Practice history</h3>
+                        <p>
+                            Your recorded sessions will appear here.
+                        </p>
+                    </div>
+
                 </div>
+
+                <div id="practiceBuilder" class="practice-screen" hidden>
+
+                    <h2 class="practice-heading">
+                        What will you practise?
+                    </h2>
+
+                    <p class="practice-description">
+                        Select all that apply.
+                    </p>
+
+                    <div id="practiceFocusOptions" class="practice-selection-grid">
+                    </div>
+
+                    <button type="button" id="practiceBackButton" class="practice-back-button">
+                        ← Back
+                    </button>
+
+                </div>
+
             </div>
+
         </section>
 
         <!-- ===================================== -->

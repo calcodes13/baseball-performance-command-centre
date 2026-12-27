@@ -755,6 +755,80 @@ function showTab(id) {
         behavior: "instant"
     });
 }
+
+// ============================================
+// SPRINT 20.2A
+// PRACTICE FOUNDATION INTERACTION
+// ============================================
+
+function initialisePracticeFoundation() {
+    const home =
+        document.getElementById("practiceHome");
+
+    const builder =
+        document.getElementById("practiceBuilder");
+
+    const startButton =
+        document.getElementById("practiceStartButton");
+
+    const backButton =
+        document.getElementById("practiceBackButton");
+
+    const progress =
+        document.querySelector(".practice-progress");
+
+    const progressFill =
+        document.getElementById("practiceProgressFill");
+
+    if (
+        !home ||
+        !builder ||
+        !startButton ||
+        !backButton ||
+        !progress ||
+        !progressFill
+    ) {
+        return;
+    }
+
+    function showPracticeScreen(screen) {
+        const building = screen === "builder";
+
+        home.hidden = building;
+        builder.hidden = !building;
+
+        const percentage = building ? 15 : 0;
+
+        progressFill.style.width =
+            `${percentage}%`;
+
+        progress.setAttribute(
+            "aria-valuenow",
+            String(percentage)
+        );
+    }
+
+    startButton.addEventListener("click", () => {
+        showPracticeScreen("builder");
+    });
+
+    backButton.addEventListener("click", () => {
+        showPracticeScreen("home");
+    });
+
+    showPracticeScreen("home");
+}
+
+if (document.readyState === "loading") {
+    document.addEventListener(
+        "DOMContentLoaded",
+        initialisePracticeFoundation,
+        { once: true }
+    );
+} else {
+    initialisePracticeFoundation();
+}
+
 window.showTab = showTab;
 
 window.generateReport =
