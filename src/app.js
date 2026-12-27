@@ -1254,6 +1254,44 @@ function initialisePracticeFoundation() {
         showDuration();
     });
 
+    // ============================================
+    // SPRINT 20.2D
+    // PRACTICE SESSION CONSTRUCTION
+    // ============================================
+
+    let activePracticeSession = null;
+
+    const executionScreen = document.createElement("div");
+    executionScreen.id = "practiceExecutionScreen";
+    executionScreen.className = "practice-screen";
+    executionScreen.hidden = true;
+
+    executionScreen.innerHTML = `
+        <h2 class="practice-heading">
+            Practice in progress
+        </h2>
+
+        <p id="practiceExecutionPosition"
+           class="practice-description">
+        </p>
+
+        <div class="practice-home-card">
+            <h3 id="practiceCurrentActivity"></h3>
+
+            <p id="practiceExecutionContext"></p>
+        </div>
+
+        <p class="practice-description">
+            Activity recording will be connected
+            in the next implementation task.
+        </p>
+    `;
+
+    reviewScreen.insertAdjacentElement(
+        "afterend",
+        executionScreen
+    );
+
     reviewContinue.addEventListener("click", () => {
         if (selectedActivities.size === 0) {
             reviewError.textContent =
@@ -1262,9 +1300,73 @@ function initialisePracticeFoundation() {
             return;
         }
 
-        reviewError.textContent =
-            "Session ready. Execution follows in 20.3.";
-        reviewError.hidden = false;
+        const availableActivities =
+            getAvailableActivities();
+
+        const activities = availableActivities
+            .filter(activity => selectedActivities.has(activity))
+            .map((name, index) => ({
+                id: index + 1,
+                name,
+                state: "pending"
+            }));
+
+        const plannedMinutes =
+            Number(durationSlider.value);
+
+        if (
+            !Number.isFinite(plannedMinutes) ||
+            plannedMinutes < 5 ||
+            plannedMinutes > 240 ||
+            plannedMinutes % 5 !== 0 ||
+            activities.length === 0
+        ) {
+            reviewError.textContent =
+                "Session information is invalid. Review your selections.";
+            reviewError.hidden = false;
+            return;
+        }
+
+        activePracticeSession = {
+            startedAt: new Date().toISOString(),
+            plannedMinutes,
+            focuses: [...selections.focus],
+            spaces: [...selections.space],
+            resources: [...selections.resources],
+            activities,
+            currentActivityIndex: 0,
+            status: "active"
+        };
+
+        const firstActivity =
+            activePracticeSession.activities[0];
+
+        document.getElementById(
+            "practiceCurrentActivity"
+        ).textContent = firstActivity.name;
+
+        document.getElementById(
+            "practiceExecutionPosition"
+        ).textContent =
+            `Activity 1 of ${activities.length}`;
+
+        document.getElementById(
+            "practiceExecutionContext"
+        ).textContent =
+            `${formatPracticeDuration(plannedMinutes)} planned · ` +
+            `${activePracticeSession.spaces.join(", ")}`;
+
+        currentStage = "execution";
+
+        home.hidden = true;
+        builder.hidden = true;
+        durationScreen.hidden = true;
+        reviewScreen.hidden = true;
+        executionScreen.hidden = false;
+
+        reviewError.hidden = true;
+
+        updateProgress(90);
     });
 
     // Extend existing stage navigation without
