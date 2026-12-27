@@ -4339,6 +4339,70 @@ button {
 }
 
 /* ==========================================
+   SPRINT 20.2B
+   PRACTICE MULTI-SELECTION
+========================================== */
+
+#practice .practice-selection-tile {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    min-height: 72px;
+    margin: 0;
+    padding: 10px 6px;
+
+    background: #19283d;
+    border: 1px solid #34465e;
+    border-radius: 10px;
+
+    color: #edf4ff;
+    font-family: inherit;
+    font-size: 0.78rem;
+    font-weight: 600;
+    line-height: 1.25;
+    text-align: center;
+    overflow-wrap: anywhere;
+
+    box-shadow: none;
+}
+
+#practice .practice-selection-tile[aria-pressed="true"] {
+    background: #124751;
+    border-color: #20d9c2;
+
+    box-shadow:
+        inset 0 0 0 1px #20d9c2;
+
+    color: #ffffff;
+}
+
+#practice .practice-selection-tile:hover {
+    transform: none;
+    box-shadow: none;
+}
+
+#practice .practice-selection-tile[aria-pressed="true"]:hover {
+    box-shadow:
+        inset 0 0 0 1px #20d9c2;
+}
+
+#practice .practice-selection-tile:focus-visible {
+    outline: 2px solid #20d9c2;
+    outline-offset: 2px;
+}
+
+#practice .practice-selection-error {
+    margin: 10px 0;
+    color: #ffc3cc;
+    font-size: 0.8rem;
+}
+
+#practice .practice-selection-error[hidden] {
+    display: none;
+}
+
+/* ==========================================
    SPRINT 19.2D-C
    LEGACY DASHBOARD PRESENTATION RETIREMENT
 

@@ -957,16 +957,23 @@
 
                 <div id="practiceBuilder" class="practice-screen" hidden>
 
-                    <h2 class="practice-heading">
+                    <h2 id="practiceStepHeading" class="practice-heading">
                         What will you practise?
                     </h2>
 
-                    <p class="practice-description">
+                    <p id="practiceStepDescription" class="practice-description">
                         Select all that apply.
                     </p>
 
-                    <div id="practiceFocusOptions" class="practice-selection-grid">
+                    <div id="practiceSelectionOptions" class="practice-selection-grid">
                     </div>
+
+                    <p id="practiceSelectionError" class="practice-selection-error" role="alert" hidden>
+                    </p>
+
+                    <button type="button" id="practiceContinueButton" class="practice-primary-button">
+                        CONTINUE
+                    </button>
 
                     <button type="button" id="practiceBackButton" class="practice-back-button">
                         ← Back

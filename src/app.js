@@ -774,6 +774,21 @@ function initialisePracticeFoundation() {
     const backButton =
         document.getElementById("practiceBackButton");
 
+    const continueButton =
+        document.getElementById("practiceContinueButton");
+
+    const heading =
+        document.getElementById("practiceStepHeading");
+
+    const description =
+        document.getElementById("practiceStepDescription");
+
+    const options =
+        document.getElementById("practiceSelectionOptions");
+
+    const errorOutput =
+        document.getElementById("practiceSelectionError");
+
     const progress =
         document.querySelector(".practice-progress");
 
@@ -785,20 +800,88 @@ function initialisePracticeFoundation() {
         !builder ||
         !startButton ||
         !backButton ||
+        !continueButton ||
+        !heading ||
+        !description ||
+        !options ||
+        !errorOutput ||
         !progress ||
         !progressFill
     ) {
         return;
     }
 
-    function showPracticeScreen(screen) {
-        const building = screen === "builder";
+    const focusOptions = [
+        "Hitting",
+        "Fielding",
+        "Throwing",
+        "Base running",
+        "Footwork"
+    ];
 
-        home.hidden = building;
-        builder.hidden = !building;
+    const spaceOptions = [
+        "Infield",
+        "Outfield",
+        "Bullpen",
+        "Batting cage",
+        "Indoor turf",
+        "Gym",
+        "Backyard",
+        "Open field",
+        "Indoor open space"
+    ];
 
-        const percentage = building ? 15 : 0;
+    const resourceMap = {
+        "Hitting": [
+            "Bat",
+            "Baseballs",
+            "Tee",
+            "Net",
+            "Pitching machine",
+            "Partner"
+        ],
+        "Fielding": [
+            "Glove",
+            "Baseballs",
+            "Partner",
+            "Rebounder",
+            "Cones"
+        ],
+        "Throwing": [
+            "Glove",
+            "Baseballs",
+            "Partner",
+            "Target",
+            "Net"
+        ],
+        "Base running": [
+            "Bases",
+            "Cones",
+            "Stopwatch",
+            "Partner"
+        ],
+        "Footwork": [
+            "Cones",
+            "Ladder",
+            "Hurdles"
+        ]
+    };
 
+    const selections = {
+        focus: new Set(),
+        space: new Set(),
+        resources: new Set()
+    };
+
+    const stages = [
+        "focus",
+        "space",
+        "resources"
+    ];
+
+    let currentStage = "home";
+
+    function updateProgress(percentage) {
         progressFill.style.width =
             `${percentage}%`;
 
@@ -808,17 +891,174 @@ function initialisePracticeFoundation() {
         );
     }
 
+    function getResourceOptions() {
+        return [
+            ...new Set(
+                [...selections.focus].flatMap(
+                    focus => resourceMap[focus] || []
+                )
+            )
+        ];
+    }
+
+    function getStageOptions(stage) {
+        if (stage === "focus") {
+            return focusOptions;
+        }
+
+        if (stage === "space") {
+            return spaceOptions;
+        }
+
+        return getResourceOptions();
+    }
+
+    function showError(message) {
+        errorOutput.textContent = message;
+        errorOutput.hidden = !message;
+    }
+
+    function renderTiles(stage) {
+        options.replaceChildren();
+
+        const selected = selections[stage];
+
+        getStageOptions(stage).forEach(label => {
+            const tile =
+                document.createElement("button");
+
+            tile.type = "button";
+            tile.className = "practice-selection-tile";
+
+            tile.textContent = label;
+
+            tile.setAttribute(
+                "aria-pressed",
+                String(selected.has(label))
+            );
+
+            tile.addEventListener("click", () => {
+                if (selected.has(label)) {
+                    selected.delete(label);
+                } else {
+                    selected.add(label);
+                }
+
+                tile.setAttribute(
+                    "aria-pressed",
+                    String(selected.has(label))
+                );
+
+                updateContinueButton();
+                showError("");
+            });
+
+            options.appendChild(tile);
+        });
+    }
+
+    function updateContinueButton() {
+        const count = selections[currentStage].size;
+
+        continueButton.textContent =
+            `CONTINUE · ${count} SELECTED ›`;
+    }
+
+    function showStage(stage) {
+        currentStage = stage;
+
+        home.hidden = stage !== "home";
+        builder.hidden = stage === "home";
+
+        showError("");
+
+        if (stage === "home") {
+            updateProgress(0);
+            return;
+        }
+
+        const stageDetails = {
+            focus: {
+                heading: "What will you practise?",
+                description: "Select all that apply.",
+                progress: 15
+            },
+            space: {
+                heading: "Where can you practise?",
+                description: "Select all available spaces.",
+                progress: 30
+            },
+            resources: {
+                heading: "What do you have?",
+                description: "Select available resources.",
+                progress: 45
+            }
+        };
+
+        const details = stageDetails[stage];
+
+        heading.textContent = details.heading;
+        description.textContent = details.description;
+
+        updateProgress(details.progress);
+
+        renderTiles(stage);
+        updateContinueButton();
+    }
+
     startButton.addEventListener("click", () => {
-        showPracticeScreen("builder");
+        showStage("focus");
     });
 
     backButton.addEventListener("click", () => {
-        showPracticeScreen("home");
+        const index = stages.indexOf(currentStage);
+
+        if (index <= 0) {
+            showStage("home");
+            return;
+        }
+
+        showStage(stages[index - 1]);
     });
 
-    showPracticeScreen("home");
-}
+    continueButton.addEventListener("click", () => {
+        const selected = selections[currentStage];
 
+        if (
+            currentStage !== "resources" &&
+            selected.size === 0
+        ) {
+            showError("Select at least one option.");
+            return;
+        }
+
+        if (currentStage === "focus") {
+            const availableResources =
+                new Set(getResourceOptions());
+
+            selections.resources = new Set(
+                [...selections.resources].filter(
+                    resource => availableResources.has(resource)
+                )
+            );
+        }
+
+        const index = stages.indexOf(currentStage);
+
+        if (index < stages.length - 1) {
+            showStage(stages[index + 1]);
+            return;
+        }
+
+        // Sprint 20.2C will introduce the duration stage.
+        // Keep the completed selections visible until then.
+        showError(
+            "Selections ready. Duration follows in 20.2C."
+        );
+    });
+
+    showStage("home");
+}
 if (document.readyState === "loading") {
     document.addEventListener(
         "DOMContentLoaded",
