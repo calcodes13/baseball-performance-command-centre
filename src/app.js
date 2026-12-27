@@ -1259,6 +1259,11 @@ function initialisePracticeFoundation() {
     // PRACTICE SESSION CONSTRUCTION
     // ============================================
 
+    // ============================================
+    // SPRINT 20.3A
+    // PRACTICE EXECUTION AND ACTIVITY STATES
+    // ============================================
+
     let activePracticeSession = null;
 
     const executionScreen = document.createElement("div");
@@ -1272,25 +1277,225 @@ function initialisePracticeFoundation() {
         </h2>
 
         <p id="practiceExecutionPosition"
-           class="practice-description">
-        </p>
+           class="practice-description"></p>
 
         <div class="practice-home-card">
             <h3 id="practiceCurrentActivity"></h3>
-
             <p id="practiceExecutionContext"></p>
+            <p id="practiceActivityState"></p>
         </div>
 
-        <p class="practice-description">
-            Activity recording will be connected
-            in the next implementation task.
-        </p>
+        <button type="button"
+                id="practiceCompleteActivity"
+                class="practice-primary-button">
+            COMPLETE
+        </button>
+
+        <button type="button"
+                id="practiceSkipActivity"
+                class="practice-primary-button">
+            SKIP ACTIVITY
+        </button>
+
+        <button type="button"
+                id="practicePreviousActivity"
+                class="practice-back-button">
+            ← Previous activity
+        </button>
+    `;
+
+    const completionScreen = document.createElement("div");
+    completionScreen.id = "practiceCompletionScreen";
+    completionScreen.className = "practice-screen";
+    completionScreen.hidden = true;
+
+    completionScreen.innerHTML = `
+        <h2 class="practice-heading">
+            Session complete.
+        </h2>
+
+        <div class="practice-home-card">
+            <h3 id="practiceCompletionCount"></h3>
+            <p id="practiceCompletionSummary"></p>
+        </div>
+
+        <button type="button"
+                id="practiceReviewActivityStates"
+                class="practice-back-button">
+            ← Review activities
+        </button>
     `;
 
     reviewScreen.insertAdjacentElement(
         "afterend",
         executionScreen
     );
+
+    executionScreen.insertAdjacentElement(
+        "afterend",
+        completionScreen
+    );
+
+    const completeActivityButton =
+        document.getElementById("practiceCompleteActivity");
+
+    const skipActivityButton =
+        document.getElementById("practiceSkipActivity");
+
+    const previousActivityButton =
+        document.getElementById("practicePreviousActivity");
+
+    const reviewActivityStatesButton =
+        document.getElementById("practiceReviewActivityStates");
+
+    function renderPracticeActivity() {
+        if (!activePracticeSession) {
+            return;
+        }
+
+        const session = activePracticeSession;
+        const index = session.currentActivityIndex;
+        const activity = session.activities[index];
+
+        if (!activity) {
+            return;
+        }
+
+        document.getElementById(
+            "practiceCurrentActivity"
+        ).textContent = activity.name;
+
+        document.getElementById(
+            "practiceExecutionPosition"
+        ).textContent =
+            `Activity ${index + 1} of ${session.activities.length}`;
+
+        document.getElementById(
+            "practiceExecutionContext"
+        ).textContent =
+            `${formatPracticeDuration(session.plannedMinutes)} planned · ` +
+            session.spaces.join(", ");
+
+        document.getElementById(
+            "practiceActivityState"
+        ).textContent =
+            `Status: ${activity.state}`;
+
+        previousActivityButton.hidden = index === 0;
+
+        completeActivityButton.textContent =
+            activity.state === "complete"
+                ? "COMPLETE ✓"
+                : "COMPLETE";
+
+        skipActivityButton.textContent =
+            activity.state === "skipped"
+                ? "SKIPPED"
+                : "SKIP ACTIVITY";
+
+        currentStage = "execution";
+
+        home.hidden = true;
+        builder.hidden = true;
+        durationScreen.hidden = true;
+        reviewScreen.hidden = true;
+        completionScreen.hidden = true;
+        executionScreen.hidden = false;
+
+        updateProgress(90);
+    }
+
+    function showPracticeCompletion() {
+        if (!activePracticeSession) {
+            return;
+        }
+
+        const session = activePracticeSession;
+
+        session.status = "complete";
+        session.finishedAt = new Date().toISOString();
+
+        const completedCount = session.activities.filter(
+            activity => activity.state === "complete"
+        ).length;
+
+        const skippedCount = session.activities.filter(
+            activity => activity.state === "skipped"
+        ).length;
+
+        document.getElementById(
+            "practiceCompletionCount"
+        ).textContent =
+            `${completedCount} / ${session.activities.length} completed`;
+
+        document.getElementById(
+            "practiceCompletionSummary"
+        ).textContent =
+            `${skippedCount} skipped · ` +
+            `${formatPracticeDuration(session.plannedMinutes)} planned`;
+
+        currentStage = "complete";
+
+        executionScreen.hidden = true;
+        completionScreen.hidden = false;
+
+        updateProgress(100);
+    }
+
+    function markPracticeActivity(state) {
+        if (
+            !activePracticeSession ||
+            activePracticeSession.status !== "active"
+        ) {
+            return;
+        }
+
+        const session = activePracticeSession;
+        const index = session.currentActivityIndex;
+
+        session.activities[index].state = state;
+
+        if (index < session.activities.length - 1) {
+            session.currentActivityIndex = index + 1;
+            renderPracticeActivity();
+            return;
+        }
+
+        showPracticeCompletion();
+    }
+
+    completeActivityButton.addEventListener("click", () => {
+        markPracticeActivity("complete");
+    });
+
+    skipActivityButton.addEventListener("click", () => {
+        markPracticeActivity("skipped");
+    });
+
+    previousActivityButton.addEventListener("click", () => {
+        if (!activePracticeSession) {
+            return;
+        }
+
+        if (activePracticeSession.currentActivityIndex > 0) {
+            activePracticeSession.currentActivityIndex--;
+            renderPracticeActivity();
+        }
+    });
+
+    reviewActivityStatesButton.addEventListener("click", () => {
+        if (!activePracticeSession) {
+            return;
+        }
+
+        activePracticeSession.status = "active";
+        activePracticeSession.finishedAt = null;
+
+        activePracticeSession.currentActivityIndex =
+            activePracticeSession.activities.length - 1;
+
+        renderPracticeActivity();
+    });
 
     reviewContinue.addEventListener("click", () => {
         if (selectedActivities.size === 0) {
@@ -1329,6 +1534,7 @@ function initialisePracticeFoundation() {
 
         activePracticeSession = {
             startedAt: new Date().toISOString(),
+            finishedAt: null,
             plannedMinutes,
             focuses: [...selections.focus],
             spaces: [...selections.space],
@@ -1338,35 +1544,9 @@ function initialisePracticeFoundation() {
             status: "active"
         };
 
-        const firstActivity =
-            activePracticeSession.activities[0];
-
-        document.getElementById(
-            "practiceCurrentActivity"
-        ).textContent = firstActivity.name;
-
-        document.getElementById(
-            "practiceExecutionPosition"
-        ).textContent =
-            `Activity 1 of ${activities.length}`;
-
-        document.getElementById(
-            "practiceExecutionContext"
-        ).textContent =
-            `${formatPracticeDuration(plannedMinutes)} planned · ` +
-            `${activePracticeSession.spaces.join(", ")}`;
-
-        currentStage = "execution";
-
-        home.hidden = true;
-        builder.hidden = true;
-        durationScreen.hidden = true;
-        reviewScreen.hidden = true;
-        executionScreen.hidden = false;
-
         reviewError.hidden = true;
 
-        updateProgress(90);
+        renderPracticeActivity();
     });
 
     // Extend existing stage navigation without
