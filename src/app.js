@@ -1300,6 +1300,34 @@ function initialisePracticeFoundation() {
 
         reviewSummary.appendChild(summary);
 
+        const historicalSuggestion =
+            getHistoricalPracticeSuggestion();
+
+        if (historicalSuggestion) {
+            const suggestion = document.createElement("p");
+
+            suggestion.className =
+                "practice-historical-suggestion";
+
+            const title = document.createElement("strong");
+
+            title.textContent =
+                `WORTH REVISITING: ${historicalSuggestion.name}`;
+
+            const explanation = document.createElement("span");
+
+            explanation.textContent =
+                historicalSuggestion.completed === 0
+                    ? "This activity appears in your recent Practice records, " +
+                    "but has no recorded completions."
+                    : "This activity has fewer recorded completions " +
+                    "than some other activities in your recent Practice history.";
+
+            suggestion.append(title, explanation);
+
+            reviewSummary.appendChild(suggestion);
+        }
+
         activityOptions.replaceChildren();
 
         available.forEach(activity => {
@@ -1948,6 +1976,47 @@ function initialisePracticeFoundation() {
             getPracticeHistory()
         );
     };
+
+    // ============================================
+    // SPRINT 20.4C
+    // HISTORICAL PRACTICE SUGGESTIONS
+    // ============================================
+
+    function getHistoricalPracticeSuggestion() {
+        const analysis = analysePracticeActivityHistory(
+            getPracticeHistory()
+        );
+
+        if (!analysis.available) {
+            return null;
+        }
+
+        const availableActivities = getAvailableActivities();
+
+        const candidates = analysis.activities
+            .filter(activity =>
+                activity.comparativelyUnderrepresented &&
+                availableActivities.includes(activity.name) &&
+                isPracticeActivityRecommended(activity.name)
+            )
+            .sort((a, b) =>
+                a.completed - b.completed ||
+                a.name.localeCompare(b.name)
+            );
+
+        if (candidates.length === 0) {
+            return null;
+        }
+
+        const candidate = candidates[0];
+
+        return {
+            name: candidate.name,
+            completed: candidate.completed,
+            skipped: candidate.skipped,
+            sessionsAnalysed: analysis.sessionsAnalysed
+        };
+    }
 
     // ============================================
     // SPRINT 20.3C
