@@ -1517,8 +1517,135 @@ function initialisePracticeFoundation() {
     // ACTIVE PRACTICE CANCELLATION
     // ============================================
 
+    // ============================================
+    // SPRINT 20.3E
+    // PERSISTENT PRACTICE CANCELLATION
+    // ============================================
+
     const exitPracticeButton =
         document.getElementById("practiceExitSession");
+
+    const practiceExperience =
+        home.closest(".practice-experience");
+
+    // Shared in-app confirmation panel.
+    const confirmationPanel = document.createElement("div");
+
+    confirmationPanel.id = "practiceConfirmationPanel";
+    confirmationPanel.className = "practice-confirmation-panel";
+    confirmationPanel.hidden = true;
+
+    confirmationPanel.innerHTML = `
+        <div class="practice-confirmation-card"
+             role="dialog"
+             aria-modal="true"
+             aria-labelledby="practiceConfirmationTitle"
+             aria-describedby="practiceConfirmationMessage">
+
+            <h3 id="practiceConfirmationTitle">
+                Discard this practice?
+            </h3>
+
+            <p id="practiceConfirmationMessage">
+                Your unsaved progress will be lost.
+                Nothing will be added to Practice History.
+            </p>
+
+            <button type="button"
+                    id="practiceKeepSession"
+                    class="practice-primary-button">
+                KEEP SESSION
+            </button>
+
+            <button type="button"
+                    id="practiceDiscardSession"
+                    class="practice-confirmation-discard">
+                DISCARD SESSION
+            </button>
+
+        </div>
+    `;
+
+    practiceExperience.appendChild(confirmationPanel);
+
+    const keepSessionButton =
+        document.getElementById("practiceKeepSession");
+
+    const discardSessionButton =
+        document.getElementById("practiceDiscardSession");
+
+    let confirmationReturnFocus = null;
+
+    function closePracticeConfirmation() {
+        confirmationPanel.hidden = true;
+
+        if (
+            confirmationReturnFocus &&
+            confirmationReturnFocus.isConnected
+        ) {
+            confirmationReturnFocus.focus();
+        }
+
+        confirmationReturnFocus = null;
+    }
+
+    function openPracticeConfirmation(trigger) {
+        if (!activePracticeSession) {
+            return;
+        }
+
+        confirmationReturnFocus = trigger;
+        confirmationPanel.hidden = false;
+
+        keepSessionButton.focus();
+    }
+
+    function discardPracticeSession() {
+        activePracticeSession = null;
+
+        confirmationPanel.hidden = true;
+        confirmationReturnFocus = null;
+
+        executionScreen.hidden = true;
+        completionScreen.hidden = true;
+
+        showStage("home");
+        renderPracticeHistory();
+    }
+
+    keepSessionButton.addEventListener("click", () => {
+        closePracticeConfirmation();
+    });
+
+    discardSessionButton.addEventListener("click", () => {
+        discardPracticeSession();
+    });
+
+    confirmationPanel.addEventListener("keydown", event => {
+        if (event.key === "Escape") {
+            event.preventDefault();
+            closePracticeConfirmation();
+            return;
+        }
+
+        if (event.key !== "Tab") {
+            return;
+        }
+
+        const firstButton = keepSessionButton;
+        const lastButton = discardSessionButton;
+
+        if (event.shiftKey && document.activeElement === firstButton) {
+            event.preventDefault();
+            lastButton.focus();
+        } else if (
+            !event.shiftKey &&
+            document.activeElement === lastButton
+        ) {
+            event.preventDefault();
+            firstButton.focus();
+        }
+    });
 
     exitPracticeButton.addEventListener("click", () => {
         if (
@@ -1528,25 +1655,52 @@ function initialisePracticeFoundation() {
             return;
         }
 
-        const confirmed = window.confirm(
-            "Cancel this practice session?\n\n" +
-            "Your progress in this session will be discarded. " +
-            "Nothing will be recorded in Practice History."
-        );
+        openPracticeConfirmation(exitPracticeButton);
+    });
 
-        if (!confirmed) {
+    // Cancellation during session planning.
+    function createPlanningCancelButton(screen) {
+        const button = document.createElement("button");
+
+        button.type = "button";
+        button.className = "practice-back-button";
+        button.textContent = "CANCEL PRACTICE";
+
+        button.addEventListener("click", () => {
+            activePracticeSession = null;
+
+            showStage("home");
+            renderPracticeHistory();
+        });
+
+        screen.appendChild(button);
+    }
+
+    [
+        builder,
+        durationScreen,
+        reviewScreen
+    ].forEach(createPlanningCancelButton);
+
+    // Completed sessions may be discarded before saving.
+    const discardCompletedButton =
+        document.createElement("button");
+
+    discardCompletedButton.type = "button";
+    discardCompletedButton.className = "practice-back-button";
+    discardCompletedButton.textContent = "DISCARD SESSION";
+
+    completionScreen.appendChild(discardCompletedButton);
+
+    discardCompletedButton.addEventListener("click", () => {
+        if (
+            !activePracticeSession ||
+            activePracticeSession.status !== "complete"
+        ) {
             return;
         }
 
-        activePracticeSession = null;
-
-        executionScreen.hidden = true;
-        completionScreen.hidden = true;
-
-        currentStage = "home";
-
-        showStage("home");
-        renderPracticeHistory();
+        openPracticeConfirmation(discardCompletedButton);
     });
 
     // ============================================
