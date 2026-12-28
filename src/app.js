@@ -1483,6 +1483,173 @@ function initialisePracticeFoundation() {
         }
     });
 
+    // ============================================
+    // SPRINT 20.3B
+    // LOCAL PRACTICE HISTORY
+    // ============================================
+
+    const PRACTICE_HISTORY_KEY = "readyPracticeHistory";
+
+    function getPracticeHistory() {
+        try {
+            const records = JSON.parse(
+                localStorage.getItem(PRACTICE_HISTORY_KEY) || "[]"
+            );
+
+            if (!Array.isArray(records)) {
+                throw new Error("Invalid Practice history");
+            }
+
+            return records;
+        } catch (error) {
+            console.error(
+                "Practice history could not be read",
+                error
+            );
+
+            return null;
+        }
+    }
+
+    function renderPracticeHistory() {
+        const history = getPracticeHistory();
+
+        const historyCard = home.querySelector(
+            ".practice-home-card:last-of-type"
+        );
+
+        if (!historyCard) {
+            return;
+        }
+
+        let output = document.getElementById(
+            "practiceHistoryRecords"
+        );
+
+        if (!output) {
+            output = document.createElement("div");
+            output.id = "practiceHistoryRecords";
+            historyCard.appendChild(output);
+        }
+
+        output.replaceChildren();
+
+        if (history === null) {
+            output.textContent =
+                "Practice history is unavailable.";
+            return;
+        }
+
+        if (history.length === 0) {
+            output.textContent =
+                "No recorded sessions yet.";
+            return;
+        }
+
+        history.forEach(record => {
+            const entry = document.createElement("div");
+            entry.className = "practice-history-entry";
+
+            const title = document.createElement("strong");
+
+            title.textContent =
+                record.focuses.join(", ");
+
+            const details = document.createElement("p");
+
+            const completed = record.activities.filter(
+                activity => activity.state === "complete"
+            ).length;
+
+            details.textContent =
+                `${new Date(record.finishedAt).toLocaleDateString("en-CA")} · ` +
+                `${completed}/${record.activities.length} completed · ` +
+                `${formatPracticeDuration(record.plannedMinutes)} planned`;
+
+            entry.append(title, details);
+            output.appendChild(entry);
+        });
+    }
+
+    function savePracticeSession() {
+        if (
+            !activePracticeSession ||
+            activePracticeSession.status !== "complete"
+        ) {
+            return;
+        }
+
+        const history = getPracticeHistory();
+
+        if (history === null) {
+            alert(
+                "Practice history could not be read. Session not saved."
+            );
+            return;
+        }
+
+        const session = activePracticeSession;
+
+        const record = {
+            id: session.startedAt,
+            startedAt: session.startedAt,
+            finishedAt: session.finishedAt,
+            plannedMinutes: session.plannedMinutes,
+            focuses: [...session.focuses],
+            spaces: [...session.spaces],
+            resources: [...session.resources],
+            activities: session.activities.map(activity => ({
+                id: activity.id,
+                name: activity.name,
+                state: activity.state
+            }))
+        };
+
+        const updatedHistory = history.filter(
+            existing => existing.id !== record.id
+        );
+
+        updatedHistory.unshift(record);
+
+        try {
+            localStorage.setItem(
+                PRACTICE_HISTORY_KEY,
+                JSON.stringify(updatedHistory)
+            );
+        } catch (error) {
+            console.error(
+                "Practice history save failed",
+                error
+            );
+
+            alert("Practice session could not be saved.");
+            return;
+        }
+
+        activePracticeSession = null;
+
+        completionScreen.hidden = true;
+        executionScreen.hidden = true;
+
+        showStage("home");
+        renderPracticeHistory();
+    }
+
+    const savePracticeButton =
+        document.createElement("button");
+
+    savePracticeButton.type = "button";
+    savePracticeButton.id = "practiceSaveSession";
+    savePracticeButton.className = "practice-primary-button";
+    savePracticeButton.textContent = "SAVE SESSION";
+
+    completionScreen.appendChild(savePracticeButton);
+
+    savePracticeButton.addEventListener(
+        "click",
+        savePracticeSession
+    );
+
     reviewActivityStatesButton.addEventListener("click", () => {
         if (!activePracticeSession) {
             return;
@@ -1496,6 +1663,8 @@ function initialisePracticeFoundation() {
 
         renderPracticeActivity();
     });
+
+    renderPracticeHistory();
 
     reviewContinue.addEventListener("click", () => {
         if (selectedActivities.size === 0) {
