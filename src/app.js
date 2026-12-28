@@ -1006,7 +1006,30 @@ function initialisePracticeFoundation() {
         updateContinueButton();
     }
 
+    // ============================================
+    // SPRINT 20.3D
+    // FRESH PRACTICE STATE
+    // ============================================
+
     startButton.addEventListener("click", () => {
+        // Clear selections from previous sessions.
+        selections.focus.clear();
+        selections.space.clear();
+        selections.resources.clear();
+
+        selectedActivities.clear();
+
+        // Restore the approved default duration.
+        durationSlider.value = "60";
+
+        durationValue.textContent =
+            formatPracticeDuration(60);
+
+        // Clear any previous review messages.
+        reviewError.textContent = "";
+        reviewError.hidden = true;
+
+        // Reset the builder to its first stage.
         showStage("focus");
     });
 
