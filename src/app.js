@@ -1692,6 +1692,10 @@ function initialisePracticeFoundation() {
 
     completionScreen.appendChild(discardCompletedButton);
 
+    reviewActivityStatesButton.style.display = "block";
+    discardCompletedButton.style.display = "block";
+
+
     discardCompletedButton.addEventListener("click", () => {
         if (
             !activePracticeSession ||
@@ -1905,7 +1909,10 @@ function initialisePracticeFoundation() {
     savePracticeButton.className = "practice-primary-button";
     savePracticeButton.textContent = "SAVE SESSION";
 
-    completionScreen.appendChild(savePracticeButton);
+    reviewActivityStatesButton.insertAdjacentElement(
+        "beforebegin",
+        savePracticeButton
+    );
 
     savePracticeButton.addEventListener(
         "click",
