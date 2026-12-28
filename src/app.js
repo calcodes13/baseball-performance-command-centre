@@ -1297,10 +1297,16 @@ function initialisePracticeFoundation() {
             SKIP ACTIVITY
         </button>
 
-        <button type="button"
+               <button type="button"
                 id="practicePreviousActivity"
                 class="practice-back-button">
             ← Previous activity
+        </button>
+
+        <button type="button"
+                id="practiceExitSession"
+                class="practice-back-button">
+            EXIT PRACTICE
         </button>
     `;
 
@@ -1484,6 +1490,43 @@ function initialisePracticeFoundation() {
     });
 
     // ============================================
+    // SPRINT 20.3C
+    // ACTIVE PRACTICE CANCELLATION
+    // ============================================
+
+    const exitPracticeButton =
+        document.getElementById("practiceExitSession");
+
+    exitPracticeButton.addEventListener("click", () => {
+        if (
+            !activePracticeSession ||
+            activePracticeSession.status !== "active"
+        ) {
+            return;
+        }
+
+        const confirmed = window.confirm(
+            "Cancel this practice session?\n\n" +
+            "Your progress in this session will be discarded. " +
+            "Nothing will be recorded in Practice History."
+        );
+
+        if (!confirmed) {
+            return;
+        }
+
+        activePracticeSession = null;
+
+        executionScreen.hidden = true;
+        completionScreen.hidden = true;
+
+        currentStage = "home";
+
+        showStage("home");
+        renderPracticeHistory();
+    });
+
+    // ============================================
     // SPRINT 20.3B
     // LOCAL PRACTICE HISTORY
     // ============================================
@@ -1510,6 +1553,13 @@ function initialisePracticeFoundation() {
             return null;
         }
     }
+
+    // ============================================
+    // SPRINT 20.3C
+    // COMPACT PRACTICE HISTORY
+    // ============================================
+
+    let practiceHistoryExpanded = false;
 
     function renderPracticeHistory() {
         const history = getPracticeHistory();
@@ -1546,7 +1596,17 @@ function initialisePracticeFoundation() {
             return;
         }
 
-        history.forEach(record => {
+        const sortedHistory = [...history].sort(
+            (a, b) =>
+                Date.parse(b.finishedAt) -
+                Date.parse(a.finishedAt)
+        );
+
+        const visibleHistory = practiceHistoryExpanded
+            ? sortedHistory
+            : sortedHistory.slice(0, 3);
+
+        visibleHistory.forEach(record => {
             const entry = document.createElement("div");
             entry.className = "practice-history-entry";
 
@@ -1569,6 +1629,31 @@ function initialisePracticeFoundation() {
             entry.append(title, details);
             output.appendChild(entry);
         });
+
+        if (sortedHistory.length > 3) {
+            const toggle = document.createElement("button");
+
+            toggle.type = "button";
+            toggle.className = "practice-back-button";
+
+            toggle.textContent = practiceHistoryExpanded
+                ? "SHOW RECENT"
+                : "VIEW ALL";
+
+            toggle.setAttribute(
+                "aria-expanded",
+                String(practiceHistoryExpanded)
+            );
+
+            toggle.addEventListener("click", () => {
+                practiceHistoryExpanded =
+                    !practiceHistoryExpanded;
+
+                renderPracticeHistory();
+            });
+
+            output.appendChild(toggle);
+        }
     }
 
     function savePracticeSession() {
