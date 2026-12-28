@@ -1816,6 +1816,117 @@ function initialisePracticeFoundation() {
         reviewScreen
     ].forEach(createPlanningCancelButton);
 
+    // ============================================
+    // SPRINT 20.5A
+    // PRACTICE ACTION LAYOUT
+    // ============================================
+
+    function arrangePracticeActions(
+        screen,
+        secondaryButton,
+        primaryButton,
+        exitButton
+    ) {
+        const row = document.createElement("div");
+        row.className = "practice-action-row";
+
+        secondaryButton.classList.add(
+            "practice-secondary-action"
+        );
+
+        primaryButton.classList.add(
+            "practice-e2-primary"
+        );
+
+        row.append(
+            secondaryButton,
+            primaryButton
+        );
+
+        const footer = document.createElement("div");
+        footer.className = "practice-action-footer";
+
+        exitButton.classList.add(
+            "practice-text-action"
+        );
+
+        footer.appendChild(exitButton);
+
+        screen.append(row, footer);
+    }
+
+    const planningScreens = [
+        {
+            screen: builder,
+            back: backButton,
+            next: continueButton
+        },
+        {
+            screen: durationScreen,
+            back: durationBack,
+            next: durationContinue
+        },
+        {
+            screen: reviewScreen,
+            back: reviewBack,
+            next: reviewContinue
+        }
+    ];
+
+    planningScreens.forEach(({ screen, back, next }) => {
+        const cancel = [...screen.querySelectorAll("button")]
+            .find(button =>
+                button.textContent.trim() === "CANCEL PRACTICE"
+            );
+
+        if (!cancel) {
+            return;
+        }
+
+        arrangePracticeActions(
+            screen,
+            back,
+            next,
+            cancel
+        );
+    });
+
+    const executionActions = document.createElement("div");
+    executionActions.className = "practice-action-row";
+
+    skipActivityButton.classList.add(
+        "practice-secondary-action"
+    );
+
+    completeActivityButton.classList.add(
+        "practice-e2-primary"
+    );
+
+    executionActions.append(
+        skipActivityButton,
+        completeActivityButton
+    );
+
+    const executionFooter = document.createElement("div");
+    executionFooter.className = "practice-action-footer";
+
+    exitPracticeButton.classList.add(
+        "practice-text-action"
+    );
+
+    executionFooter.appendChild(exitPracticeButton);
+
+    previousActivityButton.classList.add(
+        "practice-text-action",
+        "practice-previous-action"
+    );
+
+    executionScreen.append(
+        executionActions,
+        previousActivityButton,
+        executionFooter
+    );
+
     // Completed sessions may be discarded before saving.
     const discardCompletedButton =
         document.createElement("button");
@@ -2192,9 +2303,34 @@ function initialisePracticeFoundation() {
     savePracticeButton.className = "practice-primary-button";
     savePracticeButton.textContent = "SAVE SESSION";
 
-    reviewActivityStatesButton.insertAdjacentElement(
-        "beforebegin",
-        savePracticeButton
+    // ============================================
+    // SPRINT 20.5A
+    // COMPLETION ACTION LAYOUT
+    // ============================================
+
+    savePracticeButton.classList.add(
+        "practice-e2-primary"
+    );
+
+    reviewActivityStatesButton.classList.add(
+        "practice-secondary-action"
+    );
+
+    discardCompletedButton.classList.add(
+        "practice-secondary-action"
+    );
+
+    const completionActions = document.createElement("div");
+    completionActions.className = "practice-action-row";
+
+    completionActions.append(
+        reviewActivityStatesButton,
+        discardCompletedButton
+    );
+
+    completionScreen.append(
+        savePracticeButton,
+        completionActions
     );
 
     savePracticeButton.addEventListener(

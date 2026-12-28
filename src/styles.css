@@ -4596,6 +4596,150 @@ button {
 }
 
 /* ==========================================
+   SPRINT 20.5A
+   PRACTICE E2 ACTION SYSTEM
+========================================== */
+
+#practice .practice-e2-primary,
+#practice .practice-primary-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    min-width: 0;
+    min-height: 48px;
+    padding: 12px 14px;
+    margin: 0;
+
+    box-sizing: border-box;
+
+    background: linear-gradient(135deg,
+            #ff326b,
+            #db1653);
+
+    border: none;
+    border-radius: 0;
+
+    clip-path: polygon(12px 0,
+            100% 0,
+            calc(100% - 12px) 100%,
+            0 100%);
+
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 0.9rem;
+    font-weight: 700;
+    line-height: 1.2;
+    text-align: center;
+}
+
+#practice .practice-secondary-action {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 100%;
+    min-width: 0;
+    min-height: 48px;
+    padding: 12px 14px;
+    margin: 0;
+
+    box-sizing: border-box;
+
+    background: linear-gradient(135deg,
+            #173244,
+            #102334);
+
+    border: 2px solid #20d9c2;
+    border-radius: 0;
+
+    clip-path: polygon(12px 0,
+            100% 0,
+            calc(100% - 12px) 100%,
+            0 100%);
+
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 0.85rem;
+    font-weight: 700;
+    line-height: 1.2;
+    text-align: center;
+    box-shadow: none;
+}
+
+#practice .practice-action-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    align-items: stretch;
+
+    width: 100%;
+    margin: 18px 0 0;
+}
+
+#practice .practice-action-row>button {
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+    white-space: normal;
+}
+
+#practice .practice-action-footer {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+    margin-top: 14px;
+}
+
+#practice .practice-text-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    min-height: 44px;
+    margin: 0;
+    padding: 10px 12px;
+
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    clip-path: none;
+
+    color: #20d9c2;
+    font-family: inherit;
+    font-size: 0.85rem;
+    font-weight: 700;
+    box-shadow: none;
+}
+
+#practice .practice-previous-action {
+    display: flex;
+    width: fit-content;
+    margin: 12px auto 0;
+}
+
+#practice .practice-text-action:hover,
+#practice .practice-secondary-action:hover {
+    transform: none;
+    box-shadow: none;
+}
+
+#practice .practice-action-row button:focus-visible,
+#practice .practice-text-action:focus-visible {
+    outline: 2px solid #ffffff;
+    outline-offset: 3px;
+}
+
+#practice #practiceSaveSession {
+    width: 100%;
+    margin-top: 18px;
+}
+
+#practice #practiceCompletionScreen .practice-action-row {
+    margin-top: 12px;
+}
+
+/* ==========================================
    SPRINT 19.2D-C
    LEGACY DASHBOARD PRESENTATION RETIREMENT
 
