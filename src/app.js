@@ -1842,6 +1842,114 @@ function initialisePracticeFoundation() {
     }
 
     // ============================================
+    // SPRINT 20.4B
+    // HISTORICAL PRACTICE ACTIVITY ANALYSIS
+    // ============================================
+
+    const PRACTICE_ANALYSIS_SESSION_LIMIT = 10;
+    const PRACTICE_ANALYSIS_MIN_SESSIONS = 3;
+
+    function analysePracticeActivityHistory(history) {
+        if (!Array.isArray(history)) {
+            return {
+                available: false,
+                reason: "History unavailable",
+                sessionsAnalysed: 0,
+                activities: []
+            };
+        }
+
+        const validSessions = history
+            .filter(session =>
+                session &&
+                Number.isFinite(Date.parse(session.finishedAt)) &&
+                Array.isArray(session.activities)
+            )
+            .sort((a, b) =>
+                Date.parse(b.finishedAt) -
+                Date.parse(a.finishedAt)
+            )
+            .slice(0, PRACTICE_ANALYSIS_SESSION_LIMIT);
+
+        const activityCounts = new Map();
+
+        validSessions.forEach(session => {
+            session.activities.forEach(activity => {
+                if (
+                    !activity ||
+                    typeof activity.name !== "string" ||
+                    !activity.name.trim()
+                ) {
+                    return;
+                }
+
+                const name = activity.name.trim();
+
+                if (!activityCounts.has(name)) {
+                    activityCounts.set(name, {
+                        name,
+                        completed: 0,
+                        skipped: 0
+                    });
+                }
+
+                const counts = activityCounts.get(name);
+
+                if (activity.state === "complete") {
+                    counts.completed++;
+                } else if (activity.state === "skipped") {
+                    counts.skipped++;
+                }
+            });
+        });
+
+        const sessionsWithCompletions = validSessions.filter(
+            session => session.activities.some(
+                activity => activity?.state === "complete"
+            )
+        ).length;
+
+        const sufficientHistory =
+            sessionsWithCompletions >=
+            PRACTICE_ANALYSIS_MIN_SESSIONS;
+
+        const activities = [...activityCounts.values()]
+            .sort((a, b) =>
+                a.completed - b.completed ||
+                a.name.localeCompare(b.name)
+            );
+
+        const maximumCompletions = activities.reduce(
+            (maximum, activity) =>
+                Math.max(maximum, activity.completed),
+            0
+        );
+
+        return {
+            available: sufficientHistory,
+            reason: sufficientHistory
+                ? null
+                : "Insufficient completed Practice history",
+            sessionsAnalysed: validSessions.length,
+            sessionsWithCompletions,
+            activities: activities.map(activity => ({
+                ...activity,
+                comparativelyUnderrepresented:
+                    sufficientHistory &&
+                    maximumCompletions > 0 &&
+                    activity.completed < maximumCompletions
+            }))
+        };
+    }
+
+    // Read-only diagnostic for Sprint 20.4B validation.
+    window.inspectPracticeActivityHistory = function () {
+        return analysePracticeActivityHistory(
+            getPracticeHistory()
+        );
+    };
+
+    // ============================================
     // SPRINT 20.3C
     // COMPACT PRACTICE HISTORY
     // ============================================
