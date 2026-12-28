@@ -4378,8 +4378,44 @@ button {
     color: #ffffff;
 }
 
+/* ==========================================
+   SPRINT 20.4A
+   ADVISORY PRACTICE RECOMMENDATIONS
+========================================== */
+
+#practice .practice-selection-tile.is-recommended[aria-pressed="false"] {
+    background: #352748;
+    border-color: #9870b4;
+    color: #ffffff;
+    box-shadow: none;
+}
+
+#practice .practice-selection-tile.is-recommended {
+    flex-direction: column;
+    gap: 6px;
+}
+
+#practice .practice-recommendation-label {
+    display: block;
+    color: #e5b9ff;
+    font-size: 0.58rem;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    line-height: 1.2;
+}
+
+#practice .practice-selection-tile.is-recommended[aria-pressed="true"] .practice-recommendation-label {
+    color: #ffffff;
+}
+
 #practice .practice-selection-tile:hover {
     transform: none;
+    box-shadow: none;
+}
+
+#practice .practice-selection-tile.is-recommended[aria-pressed="false"]:hover {
+    background: #423052;
+    border-color: #b18acb;
     box-shadow: none;
 }
 

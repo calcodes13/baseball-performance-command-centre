@@ -1143,6 +1143,92 @@ function initialisePracticeFoundation() {
         ]
     };
 
+    // ============================================
+    // SPRINT 20.4A
+    // ADVISORY ACTIVITY COMPATIBILITY
+    // ============================================
+
+    const practiceActivityRequirements = {
+        "Tee work": {
+            spaces: ["Batting cage", "Indoor turf", "Backyard", "Open field"],
+            resources: ["Bat", "Tee"]
+        },
+        "Dry swings": {
+            spaces: ["Batting cage", "Indoor turf", "Gym", "Backyard", "Open field", "Indoor open space"],
+            resources: ["Bat"]
+        },
+        "Soft toss": {
+            spaces: ["Batting cage", "Indoor turf", "Backyard", "Open field"],
+            resources: ["Bat", "Baseballs", "Partner"]
+        },
+        "Ground balls": {
+            spaces: ["Infield", "Indoor turf", "Open field", "Backyard"],
+            resources: ["Glove", "Baseballs"]
+        },
+        "Fly balls": {
+            spaces: ["Outfield", "Open field"],
+            resources: ["Glove", "Baseballs"]
+        },
+        "Reaction work": {
+            spaces: ["Infield", "Indoor turf", "Gym", "Backyard", "Open field", "Indoor open space"],
+            resources: ["Glove", "Baseballs"]
+        },
+        "Throwing accuracy": {
+            spaces: ["Bullpen", "Infield", "Outfield", "Open field", "Backyard"],
+            resources: ["Baseballs", "Target"]
+        },
+        "Long toss": {
+            spaces: ["Outfield", "Open field"],
+            resources: ["Glove", "Baseballs"]
+        },
+        "Arm-care movements": {
+            spaces: ["Gym", "Indoor turf", "Indoor open space", "Backyard", "Open field"],
+            resources: []
+        },
+        "Starts": {
+            spaces: ["Infield", "Indoor turf", "Open field"],
+            resources: []
+        },
+        "Turns": {
+            spaces: ["Infield", "Indoor turf", "Open field"],
+            resources: ["Bases"]
+        },
+        "Acceleration": {
+            spaces: ["Infield", "Outfield", "Indoor turf", "Open field"],
+            resources: []
+        },
+        "Agility patterns": {
+            spaces: ["Gym", "Indoor turf", "Open field", "Indoor open space"],
+            resources: ["Cones"]
+        },
+        "Lateral movement": {
+            spaces: ["Gym", "Indoor turf", "Open field", "Indoor open space"],
+            resources: []
+        },
+        "Balance drills": {
+            spaces: ["Gym", "Indoor turf", "Backyard", "Open field", "Indoor open space"],
+            resources: []
+        }
+    };
+
+    function isPracticeActivityRecommended(activity) {
+        const requirements = practiceActivityRequirements[activity];
+
+        if (!requirements) {
+            return false;
+        }
+
+        const spaceMatches = requirements.spaces.some(
+            space => selections.space.has(space)
+        );
+
+        const resourcesMatch = requirements.resources.every(
+            resource => selections.resources.has(resource)
+        );
+
+        return spaceMatches && resourcesMatch;
+    }
+
     const selectedActivities = new Set();
 
     function getAvailableActivities() {
@@ -1197,11 +1283,8 @@ function initialisePracticeFoundation() {
             }
         }
 
-        if (selectedActivities.size === 0) {
-            available.forEach(activity => {
-                selectedActivities.add(activity);
-            });
-        }
+        // Recommendations do not automatically select activities.
+        // The athlete makes every activity selection explicitly.
 
         const duration = Number(durationSlider.value);
 
@@ -1225,6 +1308,29 @@ function initialisePracticeFoundation() {
             tile.type = "button";
             tile.className = "practice-selection-tile";
             tile.textContent = activity;
+
+            const recommended =
+                isPracticeActivityRecommended(activity);
+
+            tile.classList.toggle(
+                "is-recommended",
+                recommended
+            );
+
+            if (recommended) {
+                const label = document.createElement("span");
+
+                label.className = "practice-recommendation-label";
+                label.textContent = "RECOMMENDED";
+                label.setAttribute("aria-hidden", "true");
+
+                tile.appendChild(label);
+
+                tile.setAttribute(
+                    "aria-label",
+                    `${activity}, recommended for your available space and resources`
+                );
+            }
 
             const updateState = () => {
                 tile.setAttribute(
