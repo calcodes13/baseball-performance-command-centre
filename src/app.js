@@ -1469,10 +1469,32 @@ function initialisePracticeFoundation() {
         updateReviewButton();
     }
 
+    // ============================================
+    // SPRINT 20.5E
+    // SESSION REVIEW ACTIVITY COUNTER
+    // ============================================
+
+    const practiceActivityCount =
+        document.createElement("div");
+
+    practiceActivityCount.id = "practiceActivityCount";
+    practiceActivityCount.className = "practice-selection-count";
+
+    practiceActivityCount.setAttribute(
+        "aria-live",
+        "polite"
+    );
+
+    // Attach after action-row construction.
+    // The row is created later during initialisation.
+
     function updateReviewButton() {
-        reviewContinue.textContent =
-            `START SESSION · ${selectedActivities.size} ACTIVITIES ›`;
+        reviewContinue.textContent = "START SESSION ›";
+
+        practiceActivityCount.textContent =
+            `${selectedActivities.size} ACTIVITIES SELECTED`;
     }
+
 
     durationSlider.addEventListener("input", () => {
         const minutes = Number(durationSlider.value);
@@ -2034,6 +2056,175 @@ function initialisePracticeFoundation() {
         screen.append(row, footer);
     }
 
+    // ============================================
+    // SPRINT 20.5E
+    // UNIFIED PRACTICE STAGE TRANSITIONS
+    // ============================================
+
+    let practiceStageTransitionRunning = false;
+    let practiceStageTransitionBypass = false;
+
+    const practiceStageMotionPreference = window.matchMedia(
+        "(prefers-reduced-motion: reduce)"
+    );
+
+    const practiceStageNavigation = {
+        practiceStartButton: "forward",
+        practiceContinueButton: "forward",
+        practiceBackButton: "backward",
+        practiceDurationContinue: "forward",
+        practiceDurationBack: "backward",
+        practiceReviewContinue: "forward",
+        practiceReviewBack: "backward",
+        practiceReviewActivityStates: "backward"
+    };
+
+    function getVisiblePracticeScreen() {
+        return [
+            home,
+            builder,
+            durationScreen,
+            reviewScreen,
+            executionScreen,
+            completionScreen
+        ].find(screen => !screen.hidden) || null;
+    }
+
+    async function animatePracticeStage(
+        element,
+        direction,
+        entering
+    ) {
+        if (
+            !element ||
+            practiceStageMotionPreference.matches
+        ) {
+            return;
+        }
+
+        const distance =
+            direction === "forward" ? -36 : 36;
+
+        const frames = entering
+            ? [
+                {
+                    transform: `translateX(${-distance}px)`,
+                    opacity: 0
+                },
+                {
+                    transform: "translateX(0)",
+                    opacity: 1
+                }
+            ]
+            : [
+                {
+                    transform: "translateX(0)",
+                    opacity: 1
+                },
+                {
+                    transform: `translateX(${distance}px)`,
+                    opacity: 0
+                }
+            ];
+
+        const animation = element.animate(frames, {
+            duration: 110,
+            easing: entering ? "ease-out" : "ease-in",
+            fill: "both"
+        });
+
+        try {
+            await animation.finished;
+        } finally {
+            animation.cancel();
+        }
+    }
+
+    document.getElementById("practice").addEventListener(
+        "click",
+        async event => {
+            const button = event.target.closest("button");
+
+            if (!button || practiceStageTransitionBypass) {
+                return;
+            }
+
+            const direction =
+                practiceStageNavigation[button.id];
+
+            if (!direction) {
+                return;
+            }
+
+            if (practiceStageTransitionRunning) {
+                event.preventDefault();
+                event.stopImmediatePropagation();
+                return;
+            }
+
+            // Preserve existing selection validation.
+            if (
+                button === continueButton &&
+                currentStage !== "resources" &&
+                selections[currentStage].size === 0
+            ) {
+                return;
+            }
+
+            if (
+                button === reviewContinue &&
+                selectedActivities.size === 0
+            ) {
+                return;
+            }
+
+            const outgoing = getVisiblePracticeScreen();
+
+            if (!outgoing) {
+                return;
+            }
+
+            event.preventDefault();
+            event.stopImmediatePropagation();
+
+            practiceStageTransitionRunning = true;
+
+            try {
+                await animatePracticeStage(
+                    outgoing,
+                    direction,
+                    false
+                );
+
+                practiceStageTransitionBypass = true;
+
+                try {
+                    button.click();
+                } finally {
+                    practiceStageTransitionBypass = false;
+                }
+
+                const incoming = getVisiblePracticeScreen();
+
+                if (incoming && incoming !== outgoing) {
+                    await animatePracticeStage(
+                        incoming,
+                        direction,
+                        true
+                    );
+                }
+            } catch (error) {
+                console.error(
+                    "Practice stage transition failed",
+                    error
+                );
+            } finally {
+                practiceStageTransitionRunning = false;
+            }
+        },
+        true
+    );
+
     const planningScreens = [
         {
             screen: builder,
@@ -2069,6 +2260,19 @@ function initialisePracticeFoundation() {
             cancel
         );
     });
+
+    // Place the activity counter directly above
+    // the Session Review action row.
+    const reviewActionRow = reviewContinue.closest(
+        ".practice-action-row"
+    );
+
+    if (reviewActionRow) {
+        reviewActionRow.insertAdjacentElement(
+            "beforebegin",
+            practiceActivityCount
+        );
+    }
 
     const executionActions = document.createElement("div");
     executionActions.className = "practice-action-row";
