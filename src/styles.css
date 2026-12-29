@@ -4271,6 +4271,42 @@ button {
     border-radius: 14px;
 }
 
+/* ==========================================
+   SPRINT 20.5B-2
+   UNIFIED PRACTICE HOME
+========================================== */
+
+#practice .practice-home-primary-card {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 22px 18px;
+}
+
+#practice .practice-home-primary-card h3 {
+    margin: 0;
+    font-size: 1.1rem;
+}
+
+#practice .practice-home-primary-card p {
+    margin: 0;
+    line-height: 1.55;
+}
+
+#practice .practice-home-primary-card #practiceStartButton {
+    width: 100%;
+    margin: 8px 0 0;
+}
+
+#practice .practice-home-primary-card .practice-progress {
+    width: 100%;
+    margin: 12px 0 0;
+}
+
+#practice .practice-home-primary-card .practice-progress-fill {
+    transition: width 200ms ease;
+}
+
 #practice .practice-home-card h3 {
     margin: 0 0 8px;
     color: #ffffff;
@@ -4637,20 +4673,18 @@ button {
     display: flex;
     align-items: center;
     justify-content: center;
-
     width: 100%;
     min-width: 0;
     min-height: 48px;
     padding: 12px 14px;
     margin: 0;
-
     box-sizing: border-box;
 
     background: linear-gradient(135deg,
-            #173244,
-            #102334);
+            #34465c,
+            #26364a);
 
-    border: 2px solid #20d9c2;
+    border: none;
     border-radius: 0;
 
     clip-path: polygon(12px 0,
@@ -4682,6 +4716,15 @@ button {
     min-width: 0;
     margin: 0;
     white-space: normal;
+}
+
+#practice .practice-selection-count {
+    margin: 18px 0 0;
+    color: #aebed1;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-align: right;
 }
 
 #practice .practice-action-footer {

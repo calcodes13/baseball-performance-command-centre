@@ -881,7 +881,43 @@ function initialisePracticeFoundation() {
 
     let currentStage = "home";
 
+    // ============================================
+    // SPRINT 20.5B-2
+    // UNIFIED PRACTICE HOME
+    // ============================================
+
+    const practiceHomeCard =
+        home.querySelector(".practice-home-card");
+
+    const practiceHomeDescription =
+        practiceHomeCard?.querySelector("p");
+
+    const progressOriginalParent = progress.parentElement;
+    const progressOriginalNextSibling = progress.nextSibling;
+
+    if (practiceHomeCard) {
+        startButton.classList.add("practice-e2-primary");
+
+        practiceHomeCard.append(
+            startButton,
+            progress
+        );
+
+        practiceHomeCard.classList.add(
+            "practice-home-primary-card"
+        );
+    }
+
     function updateProgress(percentage) {
+        if (currentStage === "home" && practiceHomeCard) {
+            practiceHomeCard.appendChild(progress);
+        } else if (progressOriginalParent) {
+            progressOriginalParent.insertBefore(
+                progress,
+                progressOriginalNextSibling
+            );
+        }
+
         progressFill.style.width =
             `${percentage}%`;
 
@@ -957,11 +993,58 @@ function initialisePracticeFoundation() {
         });
     }
 
+    // ============================================
+    // SPRINT 20.5B
+    // SIMPLIFIED PROGRESSION FEEDBACK
+    // ============================================
+
+    const practiceSelectionCount =
+        document.createElement("div");
+
+    practiceSelectionCount.className =
+        "practice-selection-count";
+
+    practiceSelectionCount.setAttribute(
+        "aria-live",
+        "polite"
+    );
+
+    continueButton.closest(
+        ".practice-action-row"
+    )?.insertAdjacentElement(
+        "beforebegin",
+        practiceSelectionCount
+    );
+
     function updateContinueButton() {
         const count = selections[currentStage].size;
 
-        continueButton.textContent =
-            `CONTINUE · ${count} SELECTED ›`;
+        continueButton.textContent = "CONTINUE ›";
+
+        let countOutput = document.getElementById(
+            "practiceSelectionCount"
+        );
+
+        if (!countOutput) {
+            countOutput = document.createElement("div");
+            countOutput.id = "practiceSelectionCount";
+            countOutput.className = "practice-selection-count";
+            countOutput.setAttribute("aria-live", "polite");
+
+            const actionRow = continueButton.closest(
+                ".practice-action-row"
+            );
+
+            if (actionRow) {
+                actionRow.insertAdjacentElement(
+                    "beforebegin",
+                    countOutput
+                );
+            }
+        }
+
+        countOutput.textContent =
+            `${count} SELECTED`;
     }
 
     function showStage(stage) {
@@ -2138,6 +2221,31 @@ function initialisePracticeFoundation() {
 
     function renderPracticeHistory() {
         const history = getPracticeHistory();
+
+        // Update the Practice Home observation.
+        if (practiceHomeDescription) {
+            const analysis =
+                analysePracticeActivityHistory(history);
+
+            const candidate = analysis.available
+                ? analysis.activities.find(activity =>
+                    activity.comparativelyUnderrepresented
+                )
+                : null;
+
+            if (candidate) {
+                practiceHomeDescription.textContent =
+                    candidate.completed === 0
+                        ? `${candidate.name} appears in your recent Practice records, ` +
+                        "but has no recorded completions."
+                        : `${candidate.name} has received less recorded attention ` +
+                        "than some other activities recently.";
+            } else {
+                practiceHomeDescription.textContent =
+                    "Choose your focus, spaces and resources " +
+                    "to build a purposeful session.";
+            }
+        }
 
         const historyCard = home.querySelector(
             ".practice-home-card:last-of-type"
