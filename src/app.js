@@ -1688,10 +1688,99 @@ function initialisePracticeFoundation() {
         updateProgress(100);
     }
 
+    // ============================================
+    // SPRINT 20.5D
+    // DIRECTIONAL ACTIVITY TRANSITIONS
+    // ============================================
+
+    let practiceTransitionRunning = false;
+
+    const practiceReducedMotion = window.matchMedia(
+        "(prefers-reduced-motion: reduce)"
+    );
+
+    async function transitionPracticeActivity(direction, changeActivity) {
+        if (practiceTransitionRunning) {
+            return;
+        }
+
+        practiceTransitionRunning = true;
+
+        const activityCard = executionScreen.querySelector(
+            ".practice-home-card"
+        );
+
+        const shouldAnimate =
+            activityCard &&
+            !practiceReducedMotion.matches;
+
+        const distance = direction === "forward"
+            ? -36
+            : 36;
+
+        try {
+            if (shouldAnimate) {
+                const outgoing = activityCard.animate(
+                    [
+                        {
+                            transform: "translateX(0)",
+                            opacity: 1
+                        },
+                        {
+                            transform: `translateX(${distance}px)`,
+                            opacity: 0
+                        }
+                    ],
+                    {
+                        duration: 110,
+                        easing: "ease-in",
+                        fill: "forwards"
+                    }
+                );
+
+                await outgoing.finished;
+                outgoing.cancel();
+            }
+
+            changeActivity();
+
+            if (shouldAnimate && !executionScreen.hidden) {
+                const incoming = activityCard.animate(
+                    [
+                        {
+                            transform: `translateX(${-distance}px)`,
+                            opacity: 0
+                        },
+                        {
+                            transform: "translateX(0)",
+                            opacity: 1
+                        }
+                    ],
+                    {
+                        duration: 110,
+                        easing: "ease-out",
+                        fill: "both"
+                    }
+                );
+
+                await incoming.finished;
+                incoming.cancel();
+            }
+        } catch (error) {
+            // Ensure the activity remains usable if animation fails.
+            if (activePracticeSession) {
+                renderPracticeActivity();
+            }
+        } finally {
+            practiceTransitionRunning = false;
+        }
+    }
+
     function markPracticeActivity(state) {
         if (
             !activePracticeSession ||
-            activePracticeSession.status !== "active"
+            activePracticeSession.status !== "active" ||
+            practiceTransitionRunning
         ) {
             return;
         }
@@ -1701,13 +1790,14 @@ function initialisePracticeFoundation() {
 
         session.activities[index].state = state;
 
-        if (index < session.activities.length - 1) {
-            session.currentActivityIndex = index + 1;
-            renderPracticeActivity();
-            return;
-        }
-
-        showPracticeCompletion();
+        transitionPracticeActivity("forward", () => {
+            if (index < session.activities.length - 1) {
+                session.currentActivityIndex = index + 1;
+                renderPracticeActivity();
+            } else {
+                showPracticeCompletion();
+            }
+        });
     }
 
     completeActivityButton.addEventListener("click", () => {
@@ -1719,13 +1809,19 @@ function initialisePracticeFoundation() {
     });
 
     previousActivityButton.addEventListener("click", () => {
-        if (!activePracticeSession) {
+        if (
+            !activePracticeSession ||
+            activePracticeSession.status !== "active" ||
+            practiceTransitionRunning
+        ) {
             return;
         }
 
         if (activePracticeSession.currentActivityIndex > 0) {
-            activePracticeSession.currentActivityIndex--;
-            renderPracticeActivity();
+            transitionPracticeActivity("backward", () => {
+                activePracticeSession.currentActivityIndex--;
+                renderPracticeActivity();
+            });
         }
     });
 

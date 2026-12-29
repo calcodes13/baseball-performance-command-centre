@@ -4624,6 +4624,62 @@ button {
 }
 
 /* ==========================================
+   SPRINT 20.5D
+   PRACTICE REVIEW PRESENTATION
+========================================== */
+
+#practice .practice-review-summary {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+#practice .practice-review-summary > p:first-child {
+    margin: 0;
+    color: #e3edf9;
+    font-size: 0.85rem;
+    line-height: 1.6;
+}
+
+#practice .practice-historical-suggestion {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+
+    margin: 0;
+    padding: 14px 12px;
+
+    background: rgba(128, 61, 156, 0.14);
+    border-left: 3px solid #9870b4;
+    border-radius: 0 8px 8px 0;
+}
+
+#practice .practice-historical-suggestion strong {
+    display: block;
+
+    color: #e5b9ff;
+    font-size: 0.78rem;
+    font-weight: 700;
+    line-height: 1.4;
+    letter-spacing: 0.03em;
+}
+
+#practice .practice-historical-suggestion span {
+    display: block;
+
+    color: #d9e3f0;
+    font-size: 0.82rem;
+    line-height: 1.55;
+}
+
+/* Prevent horizontal activity movement from
+   creating page-level horizontal scrolling. */
+
+#practice #practiceExecutionScreen {
+    overflow-x: clip;
+}
+
+/* ==========================================
    SPRINT 20.3E
    IN-APP PRACTICE CONFIRMATION
    TODAY CHERRY-VIOLET SURFACE
