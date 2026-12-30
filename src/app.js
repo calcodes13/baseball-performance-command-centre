@@ -4670,6 +4670,120 @@ async function build() {
         return results;
     };
 
+    // ============================================
+    // SPRINT 21.1D
+    // GRANULAR ATHLETE EVIDENCE VALIDATION
+    // ============================================
+
+    window.validateREADYGranularEvidence = function () {
+        const evidence = window.inspectREADYEvidenceIntegrity();
+
+        const results = {};
+
+        const checkinFields = [
+            "sleep",
+            "energy",
+            "capability",
+            "mood",
+            "confidence",
+            "commitment"
+        ];
+
+        for (const [name, source] of Object.entries(evidence)) {
+            const accepted = [];
+            const rejected = [];
+
+            for (const record of source.records) {
+                let valid = false;
+
+                if (name === "checkin") {
+                    const responses = record.responses;
+                    const soreness = record.soreness;
+
+                    const measurementsValid =
+                        checkinFields.every(field =>
+                            typeof responses[field] === "number" &&
+                            Number.isInteger(responses[field]) &&
+                            responses[field] >= 0 &&
+                            responses[field] <= 10
+                        );
+
+                    const sorenessValid =
+                        typeof soreness.reported === "boolean" &&
+                        Array.isArray(soreness.regions) &&
+                        (
+                            !soreness.reported ||
+                            soreness.regions.length > 0
+                        );
+
+                    const regionsValid =
+                        soreness.regions.every(region =>
+                            region &&
+                            typeof region.name === "string" &&
+                            region.name.trim().length > 0 &&
+                            Array.isArray(region.sides) &&
+                            region.sides.every(side =>
+                                side === "L" || side === "R"
+                            )
+                        );
+
+                    valid =
+                        measurementsValid &&
+                        sorenessValid &&
+                        regionsValid;
+                }
+
+                if (name === "training") {
+                    valid = record.exercises.every(exercise =>
+                        exercise &&
+                        typeof exercise.id === "string" &&
+                        exercise.id.trim().length > 0 &&
+                        typeof exercise.completed === "boolean" &&
+                        exercise.inputs &&
+                        typeof exercise.inputs === "object" &&
+                        !Array.isArray(exercise.inputs)
+                    );
+                }
+
+                if (name === "practice") {
+                    const activitiesValid =
+                        record.activities.every(activity =>
+                            activity &&
+                            typeof activity.name === "string" &&
+                            activity.name.trim().length > 0 &&
+                            (
+                                activity.state === "complete" ||
+                                activity.state === "skipped"
+                            )
+                        );
+
+                    const durationValid =
+                        Number.isFinite(record.plannedMinutes) &&
+                        record.plannedMinutes >= 5 &&
+                        record.plannedMinutes <= 240;
+
+                    valid = activitiesValid && durationValid;
+                }
+
+                if (valid) {
+                    accepted.push(record);
+                } else {
+                    rejected.push(record);
+                }
+            }
+
+            results[name] = {
+                available: source.available,
+                accepted: accepted.length,
+                rejected:
+                    source.rejected + rejected.length,
+                records: structuredClone(accepted)
+            };
+        }
+
+        return results;
+    };
+
     function mergeREADYCheckins(local, cloud) {
         const recordsByDay = new Map();
 
