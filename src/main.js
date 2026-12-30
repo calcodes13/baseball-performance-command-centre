@@ -7,6 +7,55 @@ import {
     getAccessToken
 } from './auth.js';
 
+// ==========================================
+// SPRINT 21.1B-2
+// CHECK-IN HISTORY RESTORATION COORDINATOR
+// ==========================================
+
+let checkinRestorationPending = false;
+
+function restoreREADYCheckinHistory() {
+    if (checkinRestorationPending) {
+        return;
+    }
+
+    checkinRestorationPending = true;
+
+    const restore = async () => {
+        try {
+            const records =
+                await window.synchroniseREADYCheckins();
+
+            console.log(
+                "READY Check-In history restored from OneDrive.",
+                {
+                    records: records.length
+                }
+            );
+        } catch (error) {
+            console.error(
+                "READY Check-In history restoration failed; local history retained.",
+                error
+            );
+        } finally {
+            checkinRestorationPending = false;
+        }
+    };
+
+    if (
+        typeof window.synchroniseREADYCheckins ===
+        "function"
+    ) {
+        restore();
+    } else {
+        document.addEventListener(
+            "readyCheckinSyncReady",
+            restore,
+            { once: true }
+        );
+    }
+}
+
 document.addEventListener(
     'DOMContentLoaded',
     () => {
@@ -30,6 +79,10 @@ document.addEventListener(
                 );
 
             if (accounts.length > 0) {
+
+                // Restore historical Check-In records
+                // when an existing Microsoft session is detected.
+                restoreREADYCheckinHistory();
 
                 if (welcomeScreen) {
                     welcomeScreen.style.display =
@@ -133,7 +186,16 @@ document.addEventListener(
 
             loginButton.addEventListener(
                 'click',
-                signIn
+                async () => {
+                    await signIn();
+
+                    const { msalInstance } =
+                        await import('./auth.js');
+
+                    if (msalInstance.getActiveAccount()) {
+                        restoreREADYCheckinHistory();
+                    }
+                }
             );
 
         }
@@ -484,6 +546,138 @@ window.loadREADYPracticeHistory =
 
 window.saveREADYHistory = saveREADYHistory;
 window.loadREADYHistory = loadREADYHistory;
+
+// ==========================================
+// SPRINT 21.1B-2
+// READY 3.0 CHECK-IN HISTORY CLOUD STORAGE
+// ==========================================
+
+const CHECKIN_HISTORY_FILE_URL =
+    "https://graph.microsoft.com/v1.0/me/drive/special/approot:/READY-checkin-history.json:/content";
+
+const CHECKIN_RETENTION_DAYS = 365;
+
+function applyCheckinRetention(records) {
+    const cutoff = new Date();
+
+    cutoff.setDate(
+        cutoff.getDate() - CHECKIN_RETENTION_DAYS
+    );
+
+    return records
+        .filter(record =>
+            record &&
+            typeof record.id === "string" &&
+            typeof record.recordedAt === "string" &&
+            Number.isFinite(
+                Date.parse(record.recordedAt)
+            ) &&
+            new Date(record.recordedAt) >= cutoff &&
+            new Date(record.recordedAt) <= new Date()
+        )
+        .sort((a, b) =>
+            Date.parse(b.recordedAt) -
+            Date.parse(a.recordedAt)
+        );
+}
+
+export async function saveREADYCheckinHistory(records) {
+    if (!Array.isArray(records)) {
+        throw new Error(
+            "Check-In history must be an array."
+        );
+    }
+
+    const retainedRecords =
+        applyCheckinRetention(records);
+
+    const token = await getAccessToken();
+
+    const response = await fetch(
+        CHECKIN_HISTORY_FILE_URL,
+        {
+            method: "PUT",
+            headers: {
+                Authorization: `Bearer ${token}`,
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(
+                {
+                    version: "3.0",
+                    checkins: retainedRecords
+                },
+                null,
+                2
+            )
+        }
+    );
+
+    if (!response.ok) {
+        throw new Error(
+            `Check-In history save failed: ${response.status}`
+        );
+    }
+
+    // ==========================================
+    // SPRINT 21.1B-2
+    // CHECK-IN CLOUD SAVE CONFIRMATION
+    // ==========================================
+
+    console.log(
+        "READY Check-In history saved to OneDrive.",
+        {
+            file: "READY-checkin-history.json",
+            records: retainedRecords.length,
+            status: response.status
+        }
+    );
+
+    return retainedRecords;
+}
+
+export async function loadREADYCheckinHistory() {
+    const token = await getAccessToken();
+
+    const response = await fetch(
+        CHECKIN_HISTORY_FILE_URL,
+        {
+            headers: {
+                Authorization: `Bearer ${token}`
+            }
+        }
+    );
+
+    if (response.status === 404) {
+        return [];
+    }
+
+    if (!response.ok) {
+        throw new Error(
+            `Check-In history load failed: ${response.status}`
+        );
+    }
+
+    const documentData = await response.json();
+
+    if (
+        !documentData ||
+        !Array.isArray(documentData.checkins)
+    ) {
+        throw new Error(
+            "Invalid Check-In history archive."
+        );
+    }
+
+    return applyCheckinRetention(
+        documentData.checkins
+    );
+}
+
+window.saveREADYCheckinHistory =
+    saveREADYCheckinHistory;
+
+window.loadREADYCheckinHistory =
+    loadREADYCheckinHistory;
 
 export async function loadBPCCDocument() {
 

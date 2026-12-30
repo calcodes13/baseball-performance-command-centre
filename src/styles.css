@@ -2731,6 +2731,9 @@ button {
 }
 
 .locker-checkin-region-tile {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
     min-width: 0;
     min-height: 48px;
     padding: 5px;
@@ -2739,13 +2742,21 @@ button {
     border-radius: 8px;
 }
 
+/* ==========================================
+   SPRINT 21.1B-2
+   CHECK-IN REGION LABEL ALIGNMENT
+   Consolidated into existing component rules.
+========================================== */
+
 .locker-checkin-region-tile.is-selected {
     background: #123842;
     border-color: #20d9c2;
 }
 
 .locker-checkin-region-button {
-    display: block;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     width: 100%;
     min-height: 36px;
     margin: 0;
@@ -2782,6 +2793,44 @@ button {
     margin: 0;
     padding: 7px 0;
     font-size: 0.7rem;
+}
+
+/* ==========================================
+   SPRINT 21.1B-2
+   SECONDARY CHECK-IN REVIEW ACTION
+========================================== */
+
+#lockerCheckinReviewButton {
+    display: block;
+    width: fit-content;
+    min-width: 0;
+    min-height: 44px;
+    margin: 12px auto 0;
+    padding: 10px 14px;
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    clip-path: none;
+    box-shadow: none;
+    color: #20d9c2;
+    font-family: inherit;
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-align: center;
+    cursor: pointer;
+}
+
+#lockerCheckinReviewButton:hover,
+#lockerCheckinReviewButton:active {
+    background: transparent;
+    box-shadow: none;
+    filter: none;
+    transform: none;
+}
+
+#lockerCheckinReviewButton:focus-visible {
+    outline: 2px solid #20d9c2;
+    outline-offset: 3px;
 }
 
 .locker-checkin-review-button {
@@ -3012,6 +3061,27 @@ button {
                 #20d9c2 100%);
 
         pointer-events: none;
+    }
+}
+
+/* ==========================================
+   SPRINT 21.1B-2
+   PERSISTENT MOBILE HEADER
+========================================== */
+
+@media (max-width: 768px) {
+    .mobile-header {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        width: 100%;
+        box-sizing: border-box;
+        z-index: 200;
+    }
+
+    #dashboardShell {
+        padding-top: 70px;
     }
 }
 
@@ -4634,7 +4704,7 @@ button {
     gap: 16px;
 }
 
-#practice .practice-review-summary > p:first-child {
+#practice .practice-review-summary>p:first-child {
     margin: 0;
     color: #e3edf9;
     font-size: 0.85rem;

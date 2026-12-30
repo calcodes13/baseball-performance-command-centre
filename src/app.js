@@ -4234,8 +4234,38 @@ async function build() {
     const lockerCheckinReviewButton =
         document.getElementById("lockerCheckinReviewButton");
 
+    if (lockerCheckinReviewButton) {
+        lockerCheckinReviewButton.textContent =
+            "REVIEW ANSWERS";
+
+        lockerCheckinReviewButton.setAttribute(
+            "aria-expanded",
+            "false"
+        );
+
+        lockerCheckinReviewButton.setAttribute(
+            "aria-controls",
+            "lockerCheckinReviewOutput"
+        );
+    }
+
     if (lockerCheckinReviewButton && lockerCheckinReviewOutput) {
         lockerCheckinReviewButton.addEventListener("click", () => {
+            // Collapse the existing summary when review is tapped again.
+            if (!lockerCheckinReviewOutput.hidden) {
+                lockerCheckinReviewOutput.hidden = true;
+                lockerCheckinReviewButton.setAttribute(
+                    "aria-expanded",
+                    "false"
+                );
+                return;
+            }
+
+            lockerCheckinReviewButton.setAttribute(
+                "aria-expanded",
+                "true"
+            );
+
             const lines = [];
 
             const addField = id => {
@@ -4308,6 +4338,343 @@ async function build() {
 
             lockerCheckinReviewOutput.hidden = false;
         });
+    }
+
+    // ============================================
+    // SPRINT 21.1B-2
+    // READY 3.0 CHECK-IN HISTORY CAPTURE
+    // ============================================
+
+    const READY_CHECKIN_HISTORY_KEY =
+        "readyCheckinHistory";
+
+    const READY_CHECKIN_RETENTION_DAYS = 365;
+
+    function retainREADYCheckins(records) {
+        const cutoff = Date.now() -
+            READY_CHECKIN_RETENTION_DAYS * 86400000;
+
+        return records.filter(record => {
+            if (
+                !record ||
+                typeof record.id !== "string" ||
+                typeof record.recordedAt !== "string"
+            ) {
+                return false;
+            }
+
+            const timestamp = Date.parse(record.recordedAt);
+
+            return Number.isFinite(timestamp) &&
+                timestamp >= cutoff &&
+                timestamp <= Date.now();
+        }).sort(
+            (a, b) =>
+                Date.parse(b.recordedAt) -
+                Date.parse(a.recordedAt)
+        );
+    }
+
+    function readLocalREADYCheckins() {
+        const stored = JSON.parse(
+            localStorage.getItem(
+                READY_CHECKIN_HISTORY_KEY
+            ) || "[]"
+        );
+
+        if (!Array.isArray(stored)) {
+            throw new Error(
+                "Invalid local Check-In history."
+            );
+        }
+
+        return retainREADYCheckins(stored);
+    }
+
+    function mergeREADYCheckins(local, cloud) {
+        const recordsByDay = new Map();
+
+        for (const record of [...cloud, ...local]) {
+            if (
+                !record ||
+                typeof record.id !== "string" ||
+                typeof record.recordedAt !== "string"
+            ) {
+                continue;
+            }
+
+            const timestamp = Date.parse(record.recordedAt);
+
+            if (!Number.isFinite(timestamp)) {
+                continue;
+            }
+
+            const date = new Date(timestamp);
+
+            // Existing daily IDs preserve the recorded
+            // local calendar date. Older timestamp IDs
+            // are interpreted using the current local timezone.
+            const day = /^\d{4}-\d{2}-\d{2}$/.test(record.id)
+                ? record.id
+                : [
+                    date.getFullYear(),
+                    String(date.getMonth() + 1).padStart(2, "0"),
+                    String(date.getDate()).padStart(2, "0")
+                ].join("-");
+
+            const previous = recordsByDay.get(day);
+
+            if (
+                !previous ||
+                timestamp > Date.parse(previous.recordedAt)
+            ) {
+                recordsByDay.set(day, {
+                    ...record,
+                    id: day
+                });
+            }
+        }
+
+        return retainREADYCheckins(
+            [...recordsByDay.values()]
+        );
+    }
+
+    let readyCheckinSyncPromise = Promise.resolve();
+
+    function synchroniseREADYCheckins() {
+        const operation = readyCheckinSyncPromise
+            .catch(() => { })
+            .then(async () => {
+                const local = readLocalREADYCheckins();
+
+                if (
+                    typeof window.loadREADYCheckinHistory !==
+                    "function" ||
+                    typeof window.saveREADYCheckinHistory !==
+                    "function"
+                ) {
+                    throw new Error(
+                        "Check-In cloud storage unavailable."
+                    );
+                }
+
+                const cloud =
+                    await window.loadREADYCheckinHistory();
+
+                const merged = mergeREADYCheckins(
+                    local,
+                    cloud
+                );
+
+                await window.saveREADYCheckinHistory(
+                    merged
+                );
+
+                localStorage.setItem(
+                    READY_CHECKIN_HISTORY_KEY,
+                    JSON.stringify(merged)
+                );
+
+                return merged;
+            });
+
+        readyCheckinSyncPromise = operation;
+
+        return operation;
+    }
+
+    window.synchroniseREADYCheckins =
+        synchroniseREADYCheckins;
+
+    // ============================================
+    // SPRINT 21.1B-2
+    // CHECK-IN HISTORY INITIALISATION SIGNAL
+    // ============================================
+
+    document.dispatchEvent(
+        new Event("readyCheckinSyncReady")
+    );
+
+    // Explicit historical recording action.
+    if (
+        lockerCheckinReviewButton &&
+        lockerCheckinReviewOutput
+    ) {
+        const saveCheckinButton =
+            document.createElement("button");
+
+        saveCheckinButton.type = "button";
+        saveCheckinButton.id = "lockerCheckinSaveButton";
+        saveCheckinButton.className =
+            "locker-checkin-review-button";
+
+        saveCheckinButton.textContent =
+            "SUBMIT ›";
+
+        const saveMessage =
+            document.createElement("p");
+
+        saveMessage.id = "lockerCheckinSaveMessage";
+        saveMessage.className =
+            "locker-checkin-help";
+
+        saveMessage.setAttribute(
+            "aria-live",
+            "polite"
+        );
+
+        lockerCheckinReviewOutput.insertAdjacentElement(
+            "afterend",
+            saveCheckinButton
+        );
+
+        saveCheckinButton.insertAdjacentElement(
+            "afterend",
+            saveMessage
+        );
+
+        saveCheckinButton.addEventListener(
+            "click",
+            async () => {
+                const requiredFields = [
+                    "sleep",
+                    "energy",
+                    "capability",
+                    "mood",
+                    "confidence",
+                    "commitment"
+                ];
+
+                const unanswered = requiredFields.filter(
+                    id => !lockerCheckinTouched.has(id)
+                );
+
+                if (
+                    unanswered.length > 0 ||
+                    lockerCheckinSorenessAnswer === null
+                ) {
+                    saveMessage.textContent =
+                        "Complete all Check-In questions before saving.";
+                    return;
+                }
+
+                if (
+                    lockerCheckinSorenessAnswer === "yes" &&
+                    lockerCheckinSelectedRegions.size === 0
+                ) {
+                    saveMessage.textContent =
+                        "Select the affected body region.";
+                    return;
+                }
+
+                const regions = [];
+
+                if (lockerCheckinSorenessAnswer === "yes") {
+                    let invalidRegion = false;
+
+                    lockerCheckinSelectedRegions.forEach(
+                        (sides, name) => {
+                            if (
+                                sides instanceof Set &&
+                                sides.size === 0
+                            ) {
+                                invalidRegion = true;
+                            }
+
+                            regions.push({
+                                name,
+                                sides: sides instanceof Set
+                                    ? [...sides]
+                                    : []
+                            });
+                        }
+                    );
+
+                    if (invalidRegion) {
+                        saveMessage.textContent =
+                            "Select L and/or R for each paired region.";
+                        return;
+                    }
+                }
+
+                const responses = {};
+
+                requiredFields.forEach(id => {
+                    responses[id] = Number(
+                        document.getElementById(
+                            `locker-ci-${id}`
+                        ).value
+                    );
+                });
+
+                const now = new Date();
+                const recordedAt = now.toISOString();
+
+                // Identify the Check-In by the athlete's
+                // local calendar date, not UTC date.
+                const checkinDate = [
+                    now.getFullYear(),
+                    String(now.getMonth() + 1).padStart(2, "0"),
+                    String(now.getDate()).padStart(2, "0")
+                ].join("-");
+
+                const record = {
+                    id: checkinDate,
+                    recordedAt,
+                    responses,
+                    soreness: {
+                        reported:
+                            lockerCheckinSorenessAnswer === "yes",
+                        regions
+                    }
+                };
+
+                saveCheckinButton.disabled = true;
+                saveMessage.textContent =
+                    "Saving Check-In...";
+
+                try {
+                    const existing =
+                        readLocalREADYCheckins();
+
+                    const updated = mergeREADYCheckins(
+                        [record],
+                        existing
+                    );
+
+                    localStorage.setItem(
+                        READY_CHECKIN_HISTORY_KEY,
+                        JSON.stringify(updated)
+                    );
+
+                    try {
+                        await synchroniseREADYCheckins();
+
+                        saveMessage.textContent =
+                            "Check-In saved locally and to OneDrive.";
+                    } catch (cloudError) {
+                        console.error(
+                            "Check-In cloud save failed:",
+                            cloudError
+                        );
+
+                        saveMessage.textContent =
+                            "Check-In saved locally. OneDrive synchronisation pending.";
+                    }
+                } catch (error) {
+                    console.error(
+                        "Check-In save failed:",
+                        error
+                    );
+
+                    saveMessage.textContent =
+                        "Check-In could not be saved.";
+                } finally {
+                    saveCheckinButton.disabled = false;
+                }
+            }
+        );
     }
 
     const checkinV2Questionnaire =
