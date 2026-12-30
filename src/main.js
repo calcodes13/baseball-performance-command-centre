@@ -87,6 +87,24 @@ document.addEventListener(
                         accounts[0].username;
                     mobileUserDisplayHeader.style.color =
                         "#7fc97f";
+
+                    // ============================================
+                    // SPRINT 21.1B-1
+                    // RESTORE PRACTICE HISTORY ON APP REOPEN
+                    // ============================================
+
+                    if (
+                        typeof window.synchroniseREADYPracticeHistory ===
+                        "function"
+                    ) {
+                        window.synchroniseREADYPracticeHistory()
+                            .catch(error => {
+                                console.error(
+                                    "Practice history startup sync failed.",
+                                    error
+                                );
+                            });
+                    }
                 }
 
             }
@@ -382,6 +400,87 @@ export async function loadREADYHistory() {
 
     return await response.json();
 }
+
+// ==========================================
+// SPRINT 21.1B-1
+// READY PRACTICE HISTORY CLOUD STORAGE
+// ==========================================
+
+const PRACTICE_HISTORY_FILE_URL =
+    "https://graph.microsoft.com/v1.0/me/drive/special/approot:/READY-practice-history.json:/content";
+
+export async function saveREADYPracticeHistory(history) {
+    if (!Array.isArray(history)) {
+        throw new Error("Practice history must be an array.");
+    }
+
+    const token = await getAccessToken();
+
+    const response = await fetch(
+        PRACTICE_HISTORY_FILE_URL,
+        {
+            method: "PUT",
+            headers: {
+                Authorization: `Bearer ${token}`,
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(
+                {
+                    version: "1.0",
+                    practices: history
+                },
+                null,
+                2
+            )
+        }
+    );
+
+    if (!response.ok) {
+        throw new Error(
+            `Practice history save failed: ${response.status}`
+        );
+    }
+}
+
+export async function loadREADYPracticeHistory() {
+    const token = await getAccessToken();
+
+    const response = await fetch(
+        PRACTICE_HISTORY_FILE_URL,
+        {
+            headers: {
+                Authorization: `Bearer ${token}`
+            }
+        }
+    );
+
+    if (response.status === 404) {
+        return null;
+    }
+
+    if (!response.ok) {
+        throw new Error(
+            `Practice history load failed: ${response.status}`
+        );
+    }
+
+    const history = await response.json();
+
+    if (
+        !history ||
+        !Array.isArray(history.practices)
+    ) {
+        throw new Error("Invalid cloud Practice history.");
+    }
+
+    return history.practices;
+}
+
+window.saveREADYPracticeHistory =
+    saveREADYPracticeHistory;
+
+window.loadREADYPracticeHistory =
+    loadREADYPracticeHistory;
 
 window.saveREADYHistory = saveREADYHistory;
 window.loadREADYHistory = loadREADYHistory;

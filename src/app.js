@@ -2639,6 +2639,98 @@ function initialisePracticeFoundation() {
         }
     }
 
+    // ============================================
+    // SPRINT 21.1B-1
+    // PRACTICE HISTORY CLOUD SYNCHRONISATION
+    // ============================================
+
+    function mergePracticeHistories(local, cloud) {
+        const recordsById = new Map();
+
+        for (const record of [...cloud, ...local]) {
+            if (
+                !record ||
+                typeof record.id !== "string" ||
+                !record.id ||
+                !Number.isFinite(Date.parse(record.finishedAt)) ||
+                !Array.isArray(record.activities)
+            ) {
+                continue;
+            }
+
+            const previous = recordsById.get(record.id);
+
+            if (
+                !previous ||
+                Date.parse(record.finishedAt) >
+                Date.parse(previous.finishedAt)
+            ) {
+                recordsById.set(record.id, record);
+            }
+        }
+
+        return [...recordsById.values()].sort(
+            (a, b) =>
+                Date.parse(b.finishedAt) -
+                Date.parse(a.finishedAt)
+        );
+    }
+
+    let practiceSyncPromise = Promise.resolve();
+
+    function synchronisePracticeHistory() {
+        const operation = practiceSyncPromise
+            .catch(() => { })
+            .then(async () => {
+                const local = getPracticeHistory();
+
+                if (local === null) {
+                    throw new Error(
+                        "Local Practice history is unavailable."
+                    );
+                }
+
+                if (
+                    typeof window.loadREADYPracticeHistory !==
+                    "function" ||
+                    typeof window.saveREADYPracticeHistory !==
+                    "function"
+                ) {
+                    throw new Error(
+                        "Practice cloud storage is unavailable."
+                    );
+                }
+
+                const cloud =
+                    await window.loadREADYPracticeHistory();
+
+                const merged = mergePracticeHistories(
+                    local,
+                    cloud ?? []
+                );
+
+                // Cloud write must succeed before replacing
+                // the local history with the merged records.
+                await window.saveREADYPracticeHistory(merged);
+
+                localStorage.setItem(
+                    PRACTICE_HISTORY_KEY,
+                    JSON.stringify(merged)
+                );
+
+                renderPracticeHistory();
+
+                return merged;
+            });
+
+        practiceSyncPromise = operation;
+        return operation;
+    }
+
+    window.synchroniseREADYPracticeHistory =
+        synchronisePracticeHistory;
+
+
     function savePracticeSession() {
         if (
             !activePracticeSession ||
@@ -2689,10 +2781,24 @@ function initialisePracticeFoundation() {
                 "Practice history save failed",
                 error
             );
-
             alert("Practice session could not be saved.");
             return;
         }
+
+        // Preserve the successful local save even if
+        // OneDrive synchronisation subsequently fails.
+        synchronisePracticeHistory()
+            .then(() => {
+                console.log(
+                    "Practice history synchronised with OneDrive."
+                );
+            })
+            .catch(error => {
+                console.error(
+                    "Practice history cloud sync failed; local history retained.",
+                    error
+                );
+            });
 
         activePracticeSession = null;
 

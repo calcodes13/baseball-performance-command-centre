@@ -133,6 +133,25 @@ export async function signIn() {
             "function"
         ) {
             await window.load();
+
+            // ============================================
+            // SPRINT 21.1B-1
+            // RESTORE PRACTICE HISTORY AFTER SIGN-IN
+            // ============================================
+
+            if (
+                typeof window.synchroniseREADYPracticeHistory ===
+                "function"
+            ) {
+                window.synchroniseREADYPracticeHistory()
+                    .catch(error => {
+                        console.error(
+                            "Practice history restoration failed.",
+                            error
+                        );
+                    });
+            }
+
         }
 
     }
