@@ -2647,13 +2647,26 @@ function initialisePracticeFoundation() {
     function mergePracticeHistories(local, cloud) {
         const recordsById = new Map();
 
+        const now = Date.now();
+        const retentionCutoff =
+            now - 365 * 24 * 60 * 60 * 1000;
+
         for (const record of [...cloud, ...local]) {
             if (
                 !record ||
                 typeof record.id !== "string" ||
                 !record.id ||
-                !Number.isFinite(Date.parse(record.finishedAt)) ||
                 !Array.isArray(record.activities)
+            ) {
+                continue;
+            }
+
+            const finishedAt = Date.parse(record.finishedAt);
+
+            if (
+                !Number.isFinite(finishedAt) ||
+                finishedAt < retentionCutoff ||
+                finishedAt > now
             ) {
                 continue;
             }
@@ -2662,8 +2675,7 @@ function initialisePracticeFoundation() {
 
             if (
                 !previous ||
-                Date.parse(record.finishedAt) >
-                Date.parse(previous.finishedAt)
+                finishedAt > Date.parse(previous.finishedAt)
             ) {
                 recordsById.set(record.id, record);
             }
@@ -2728,7 +2740,52 @@ function initialisePracticeFoundation() {
     }
 
     window.synchroniseREADYPracticeHistory =
-        synchronisePracticeHistory;
+        synchronisePracticeHistory
+
+    // ============================================
+    // SPRINT 21.1B-3
+    // ATHLETE INTELLIGENCE PRACTICE EVIDENCE
+    // ============================================
+
+    window.getREADYPracticeEvidence = function () {
+        const history = getPracticeHistory();
+
+        if (history === null) {
+            return {
+                available: false,
+                reason: "Practice history unavailable",
+                records: []
+            };
+        }
+
+        const now = Date.now();
+        const cutoff = now - 365 * 86400000;
+
+        const records = history
+            .filter(record => {
+                if (
+                    !record ||
+                    typeof record.id !== "string" ||
+                    !Array.isArray(record.activities)
+                ) {
+                    return false;
+                }
+
+                const timestamp =
+                    Date.parse(record.finishedAt);
+
+                return Number.isFinite(timestamp) &&
+                    timestamp >= cutoff &&
+                    timestamp <= now;
+            })
+            .map(record => structuredClone(record));
+
+        return {
+            available: true,
+            reason: null,
+            records
+        };
+    };
 
 
     function savePracticeSession() {
@@ -3768,6 +3825,52 @@ async function build() {
         }
     }
 
+    // ============================================
+    // SPRINT 21.1B-3
+    // ATHLETE INTELLIGENCE WORKOUT EVIDENCE
+    // ============================================
+
+    window.getREADYWorkoutEvidence = function () {
+        const history = getWorkoutHistory();
+
+        if (history === null) {
+            return {
+                available: false,
+                reason: "Workout history unavailable",
+                records: []
+            };
+        }
+
+        const now = Date.now();
+        const cutoff = now - 365 * 86400000;
+
+        const records = history
+            .filter(record => {
+                if (
+                    !record ||
+                    typeof record.id !== "string" ||
+                    typeof record.workout !== "string" ||
+                    !Array.isArray(record.exercises)
+                ) {
+                    return false;
+                }
+
+                const timestamp =
+                    Date.parse(record.finishedAt);
+
+                return Number.isFinite(timestamp) &&
+                    timestamp >= cutoff &&
+                    timestamp <= now;
+            })
+            .map(record => structuredClone(record));
+
+        return {
+            available: true,
+            reason: null,
+            records
+        };
+    };
+
     function limitWorkoutHistory(records) {
         const cutoff = new Date();
         cutoff.setDate(cutoff.getDate() - WORKOUT_RETENTION_DAYS);
@@ -4390,6 +4493,116 @@ async function build() {
 
         return retainREADYCheckins(stored);
     }
+
+    // ============================================
+    // SPRINT 21.1B-3
+    // ATHLETE INTELLIGENCE CHECK-IN EVIDENCE
+    // ============================================
+
+    window.getREADYCheckinEvidence = function () {
+        let history;
+
+        try {
+            history = readLocalREADYCheckins();
+        } catch (error) {
+            console.error(
+                "Check-In evidence could not be read.",
+                error
+            );
+
+            return {
+                available: false,
+                reason: "Check-In history unavailable",
+                records: []
+            };
+        }
+
+        const records = history
+            .filter(record =>
+                record &&
+                typeof record.id === "string" &&
+                record.responses &&
+                typeof record.responses === "object" &&
+                record.soreness &&
+                typeof record.soreness === "object"
+            )
+            .map(record => structuredClone(record));
+
+        return {
+            available: true,
+            reason: null,
+            records
+        };
+    };
+
+    // ============================================
+    // SPRINT 21.1B-3
+    // UNIFIED ATHLETE INTELLIGENCE 3.0 EVIDENCE
+    // ============================================
+
+    window.getREADYAthleteEvidence = function () {
+        const sources = {
+            training: window.getREADYWorkoutEvidence,
+            practice: window.getREADYPracticeEvidence,
+            checkin: window.getREADYCheckinEvidence
+        };
+
+        const evidence = {};
+
+        for (const [name, reader] of Object.entries(sources)) {
+            if (typeof reader !== "function") {
+                evidence[name] = {
+                    available: false,
+                    reason: "Evidence source unavailable",
+                    records: []
+                };
+                continue;
+            }
+
+            try {
+                const result = reader();
+
+                if (
+                    !result ||
+                    typeof result.available !== "boolean" ||
+                    !Array.isArray(result.records)
+                ) {
+                    throw new Error(
+                        "Invalid evidence source response"
+                    );
+                }
+
+                evidence[name] = {
+                    available: result.available,
+                    reason: result.reason ?? null,
+                    records: result.records
+                };
+            } catch (error) {
+                console.error(
+                    `READY 3.0 ${name} evidence failed:`,
+                    error
+                );
+
+                evidence[name] = {
+                    available: false,
+                    reason: "Evidence source could not be read",
+                    records: []
+                };
+            }
+        }
+
+        return {
+            version: "3.0",
+            sources: evidence,
+            summary: {
+                trainingRecords: evidence.training.records.length,
+                practiceRecords: evidence.practice.records.length,
+                checkinRecords: evidence.checkin.records.length,
+                allSourcesAvailable: Object.values(evidence)
+                    .every(source => source.available)
+            }
+        };
+    };
 
     function mergeREADYCheckins(local, cloud) {
         const recordsByDay = new Map();
