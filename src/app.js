@@ -4604,6 +4604,72 @@ async function build() {
         };
     };
 
+    // ============================================
+    // SPRINT 21.1C
+    // ATHLETE INTELLIGENCE EVIDENCE INTEGRITY
+    // ============================================
+
+    window.inspectREADYEvidenceIntegrity = function () {
+        const evidence = window.getREADYAthleteEvidence();
+        const requiredFields = {
+            training: ["id", "workout", "exercises"],
+            practice: ["id", "activities"],
+            checkin: ["id", "responses", "soreness"]
+        };
+
+        const results = {};
+
+        for (const [name, fields] of Object.entries(requiredFields)) {
+            const source = evidence.sources[name];
+            const valid = [];
+            const rejected = [];
+
+            for (const record of source.records) {
+                const complete = fields.every(field => {
+                    const value = record[field];
+
+                    if (typeof value === "string") {
+                        return value.trim().length > 0;
+                    }
+
+                    if (Array.isArray(value)) {
+                        return value.length > 0;
+                    }
+
+                    return value !== null &&
+                        typeof value === "object" &&
+                        !Array.isArray(value);
+                });
+
+                const timestampField =
+                    name === "checkin" ? "recordedAt" : "finishedAt";
+
+                const timestamp = Date.parse(
+                    record[timestampField]
+                );
+
+                const timestampValid =
+                    Number.isFinite(timestamp) &&
+                    timestamp <= Date.now();
+
+                if (complete && timestampValid) {
+                    valid.push(record);
+                } else {
+                    rejected.push(record);
+                }
+            }
+
+            results[name] = {
+                available: source.available,
+                accepted: valid.length,
+                rejected: rejected.length,
+                records: structuredClone(valid)
+            };
+        }
+
+        return results;
+    };
+
     function mergeREADYCheckins(local, cloud) {
         const recordsByDay = new Map();
 
