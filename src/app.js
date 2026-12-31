@@ -5138,6 +5138,38 @@ async function build() {
     };
 
     // ============================================
+    // SPRINT 21.3A
+    // TIMED EXERCISE MEASUREMENT SEMANTICS
+    // ============================================
+
+    const readyTimedMeasurementSemantics = {
+        sprint10: {
+            category: "speed",
+            preferredDirection: "decreasing"
+        },
+        sprint20: {
+            category: "speed",
+            preferredDirection: "decreasing"
+        },
+        sprint30: {
+            category: "speed",
+            preferredDirection: "decreasing"
+        },
+        shuttle_5105: {
+            category: "speed",
+            preferredDirection: "decreasing"
+        },
+        side_plank: {
+            category: "endurance",
+            preferredDirection: "increasing"
+        },
+        anti_rotation: {
+            category: "endurance",
+            preferredDirection: "increasing"
+        }
+    };
+
+    // ============================================
     // SPRINT 21.2D
     // PERFORMANCE COMPARISON INTERPRETATION
     // ============================================
@@ -5170,6 +5202,30 @@ async function build() {
                 change: item.change,
                 direction: item.direction,
                 description,
+                measurementSemantics: (() => {
+                    const semantics =
+                        readyTimedMeasurementSemantics[item.exerciseId];
+
+                    if (!semantics) {
+                        return {
+                            category: "unclassified",
+                            preferredDirection: null,
+                            performanceInterpretation: "not-established"
+                        };
+                    }
+
+                    return {
+                        category: semantics.category,
+                        preferredDirection:
+                            semantics.preferredDirection,
+                        performanceInterpretation:
+                            "not-established",
+                        reason:
+                            "Measurement direction is defined, but " +
+                            "actual achieved duration, units and " +
+                            "comparable conditions are not yet verified."
+                    };
+                })(),
                 athleticImprovementEstablished: false
             };
         });
