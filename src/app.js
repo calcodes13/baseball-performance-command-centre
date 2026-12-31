@@ -5137,6 +5137,54 @@ async function build() {
         };
     };
 
+    // ============================================
+    // SPRINT 21.2D
+    // PERFORMANCE COMPARISON INTERPRETATION
+    // ============================================
+
+    window.interpretREADYTrainingPerformance = function () {
+        const comparison =
+            window.compareREADYTrainingPerformance();
+
+        const results = comparison.comparisons.map(item => {
+            let description;
+
+            if (item.direction === "increasing") {
+                description =
+                    "The recorded measurement increased.";
+            } else if (item.direction === "decreasing") {
+                description =
+                    "The recorded measurement decreased.";
+            } else {
+                description =
+                    "The recorded measurement was unchanged.";
+            }
+
+            return {
+                workout: item.workout,
+                exerciseId: item.exerciseId,
+                measurement: item.measurement,
+                observations: item.observations,
+                first: item.first,
+                latest: item.latest,
+                change: item.change,
+                direction: item.direction,
+                description,
+                athleticImprovementEstablished: false
+            };
+        });
+
+        return {
+            available: comparison.available,
+            status: comparison.status,
+            comparisons: results,
+            interpretation: results.length > 0
+                ? "Comparable numerical changes identified. Athletic improvement is not established."
+                : "Insufficient comparable measurements for interpretation.",
+            developmentEstablished: false
+        };
+    };
+
     function mergeREADYCheckins(local, cloud) {
         const recordsByDay = new Map();
 
