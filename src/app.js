@@ -4826,6 +4826,56 @@ async function build() {
         return results;
     };
 
+    // ============================================
+    // SPRINT 21.1G
+    // UNIFIED ATHLETE INTELLIGENCE AVAILABILITY
+    // ============================================
+
+    window.getREADYAthleteIntelligenceFoundation = function () {
+        const validation =
+            window.validateREADYGranularEvidence();
+
+        const sufficiency =
+            window.assessREADYEvidenceSufficiency();
+
+        const sources = {};
+
+        for (const name of [
+            "training",
+            "practice",
+            "checkin"
+        ]) {
+            const validated = validation[name];
+            const assessment = sufficiency[name];
+
+            sources[name] = {
+                available: validated.available,
+                status: assessment.status,
+                reason: assessment.reason,
+                observations: assessment.observations,
+                rejected: validated.rejected,
+                sufficientForPreliminaryComparison:
+                    assessment.sufficientForPreliminaryComparison,
+                records: structuredClone(validated.records)
+            };
+        }
+
+        return {
+            version: "3.0",
+            sources,
+            summary: {
+                allSourcesAvailable:
+                    Object.values(sources)
+                        .every(source => source.available),
+                sourcesWithPreliminaryEvidence:
+                    Object.values(sources)
+                        .filter(source =>
+                            source.sufficientForPreliminaryComparison
+                        ).length
+            }
+        };
+    };
+
     function mergeREADYCheckins(local, cloud) {
         const recordsByDay = new Map();
 
