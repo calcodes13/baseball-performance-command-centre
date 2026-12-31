@@ -4876,6 +4876,74 @@ async function build() {
         };
     };
 
+    // ============================================
+    // SPRINT 21.2A
+    // CHECK-IN CONDITION TREND INTERPRETATION
+    // ============================================
+
+    window.interpretREADYCheckinTrends = function () {
+        const foundation =
+            window.getREADYAthleteIntelligenceFoundation();
+
+        const checkin = foundation.sources.checkin;
+
+        if (!checkin.sufficientForPreliminaryComparison) {
+            return {
+                available: false,
+                status: checkin.status,
+                reason: checkin.reason,
+                observations: checkin.observations,
+                trends: {}
+            };
+        }
+
+        const records = [...checkin.records].sort(
+            (a, b) =>
+                Date.parse(a.recordedAt) -
+                Date.parse(b.recordedAt)
+        );
+
+        const fields = [
+            "sleep",
+            "energy",
+            "capability",
+            "mood",
+            "confidence",
+            "commitment"
+        ];
+
+        const trends = {};
+
+        for (const field of fields) {
+            const first = records[0].responses[field];
+            const last =
+                records[records.length - 1].responses[field];
+
+            const change = last - first;
+
+            trends[field] = {
+                first,
+                last,
+                change,
+                direction:
+                    change > 0
+                        ? "increasing"
+                        : change < 0
+                            ? "decreasing"
+                            : "unchanged"
+            };
+        }
+
+        return {
+            available: true,
+            status: "preliminary",
+            reason:
+                "Descriptive changes in self-reported condition only.",
+            observations: records.length,
+            trends
+        };
+    };
+
     function mergeREADYCheckins(local, cloud) {
         const recordsByDay = new Map();
 
