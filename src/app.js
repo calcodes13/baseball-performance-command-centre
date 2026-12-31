@@ -5017,6 +5017,126 @@ async function build() {
         };
     };
 
+    // ============================================
+    // SPRINT 21.2C
+    // COMPARATIVE TRAINING PERFORMANCE
+    // ============================================
+
+    window.compareREADYTrainingPerformance = function () {
+        const foundation =
+            window.getREADYAthleteIntelligenceFoundation();
+
+        const training = foundation.sources.training;
+
+        const records = [...training.records].sort(
+            (a, b) =>
+                Date.parse(a.finishedAt) -
+                Date.parse(b.finishedAt)
+        );
+
+        const observations = new Map();
+
+        for (const record of records) {
+            for (const exercise of record.exercises) {
+                if (!exercise.completed) {
+                    continue;
+                }
+
+                for (const [key, raw] of Object.entries(
+                    exercise.inputs
+                )) {
+                    // Compare recorded set measurements only.
+                    // Exclude difficulty, notes and state fields.
+                    if (!/_\d+$/.test(key)) {
+                        continue;
+                    }
+
+                    if (
+                        typeof raw !== "string" &&
+                        typeof raw !== "number"
+                    ) {
+                        continue;
+                    }
+
+                    const text = String(raw).trim();
+
+                    if (
+                        !text ||
+                        !/^\d+(\.\d+)?$/.test(text)
+                    ) {
+                        continue;
+                    }
+
+                    const value = Number(text);
+
+                    if (!Number.isFinite(value)) {
+                        continue;
+                    }
+
+                    const identity = [
+                        record.workout,
+                        exercise.id,
+                        key
+                    ].join("|");
+
+                    if (!observations.has(identity)) {
+                        observations.set(identity, []);
+                    }
+
+                    observations.get(identity).push({
+                        recordedAt: record.finishedAt,
+                        value
+                    });
+                }
+            }
+        }
+
+        const comparisons = [];
+
+        for (const [identity, entries] of observations) {
+            if (entries.length < 2) {
+                continue;
+            }
+
+            const [workout, exerciseId, measurement] =
+                identity.split("|");
+
+            const first = entries[0];
+            const latest = entries[entries.length - 1];
+
+            const change = latest.value - first.value;
+
+            comparisons.push({
+                workout,
+                exerciseId,
+                measurement,
+                observations: entries.length,
+                first: first.value,
+                latest: latest.value,
+                change,
+                direction:
+                    change > 0
+                        ? "increasing"
+                        : change < 0
+                            ? "decreasing"
+                            : "unchanged",
+                interpretation:
+                    "Recorded measurement change only."
+            });
+        }
+
+        return {
+            available: training.available,
+            status: comparisons.length > 0
+                ? "preliminary"
+                : "insufficient",
+            comparisons,
+            developmentEstablished: false,
+            reason:
+                "Comparable recorded measurements do not independently establish athletic development."
+        };
+    };
+
     function mergeREADYCheckins(local, cloud) {
         const recordsByDay = new Map();
 
