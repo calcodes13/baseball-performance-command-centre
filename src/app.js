@@ -5295,6 +5295,78 @@ async function build() {
         };
     };
 
+    // ============================================
+    // SPRINT 21.2G
+    // ATHLETE INTELLIGENCE INTERPRETATION POLICY
+    // ============================================
+
+    window.getREADYDevelopmentAssessment = function () {
+        const intelligence =
+            window.getREADYUnifiedIntelligence();
+
+        const trainingComparisons =
+            intelligence.training.comparisons;
+
+        const training = {
+            status: intelligence.training.status,
+            comparisons: trainingComparisons.map(item => ({
+                exerciseId: item.exerciseId,
+                measurement: item.measurement,
+                observations: item.observations,
+                direction: item.direction,
+                change: item.change,
+                classification: "recorded-change",
+                performanceMeaningEstablished: false
+            })),
+            conclusion:
+                "Recorded exercise measurements can be compared, " +
+                "but their direction alone does not establish improvement."
+        };
+
+        const practiceActivities =
+            intelligence.practice.activities;
+
+        const practice = {
+            status: intelligence.practice.status,
+            sessions: intelligence.practice.sessions,
+            activities: practiceActivities.map(item => ({
+                name: item.name,
+                observations: item.observations,
+                completed: item.completed,
+                skipped: item.skipped,
+                classification: "participation"
+            })),
+            conclusion:
+                "Practice records describe participation and consistency, " +
+                "not demonstrated skill improvement."
+        };
+
+        const condition = {
+            status: intelligence.condition.status,
+            observations: intelligence.condition.observations,
+            measurements: intelligence.condition.trends,
+            classification: "self-reported-condition",
+            conclusion:
+                "Check-In changes describe reported condition, " +
+                "not demonstrated athletic development."
+        };
+
+        return {
+            version: "3.0",
+            training,
+            practice,
+            condition,
+            development: {
+                status: "not-established",
+                improvementEstablished: false,
+                regressionEstablished: false,
+                reason:
+                    "Available evidence does not yet support a " +
+                    "defensible overall athletic-development conclusion."
+            }
+        };
+    };
+
     function mergeREADYCheckins(local, cloud) {
         const recordsByDay = new Map();
 
