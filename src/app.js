@@ -5185,6 +5185,66 @@ async function build() {
         };
     };
 
+    // ============================================
+    // SPRINT 21.2E
+    // PRACTICE PARTICIPATION COMPARISON
+    // ============================================
+
+    window.interpretREADYPracticeParticipation = function () {
+        const foundation =
+            window.getREADYAthleteIntelligenceFoundation();
+
+        const practice = foundation.sources.practice;
+
+        const records = [...practice.records].sort(
+            (a, b) =>
+                Date.parse(a.finishedAt) -
+                Date.parse(b.finishedAt)
+        );
+
+        const activityHistory = new Map();
+
+        for (const record of records) {
+            for (const activity of record.activities) {
+                if (!activityHistory.has(activity.name)) {
+                    activityHistory.set(activity.name, []);
+                }
+
+                activityHistory.get(activity.name).push({
+                    recordedAt: record.finishedAt,
+                    completed: activity.state === "complete"
+                });
+            }
+        }
+
+        const activities = [];
+
+        for (const [name, observations] of activityHistory) {
+            const completed = observations.filter(
+                item => item.completed
+            ).length;
+
+            activities.push({
+                name,
+                observations: observations.length,
+                completed,
+                skipped: observations.length - completed,
+                interpretation:
+                    "Recorded activity participation only."
+            });
+        }
+
+        return {
+            available: practice.available,
+            status: practice.status,
+            sessions: records.length,
+            activities,
+            athleticImprovementEstablished: false,
+            reason:
+                "Practice participation does not independently establish skill development."
+        };
+    };
+
     function mergeREADYCheckins(local, cloud) {
         const recordsByDay = new Map();
 
