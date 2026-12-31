@@ -5245,6 +5245,56 @@ async function build() {
         };
     };
 
+    // ============================================
+    // SPRINT 21.2F
+    // UNIFIED ATHLETE INTELLIGENCE INTERPRETATION
+    // ============================================
+
+    window.getREADYUnifiedIntelligence = function () {
+        const foundation =
+            window.getREADYAthleteIntelligenceFoundation();
+
+        const training =
+            window.interpretREADYTrainingPerformance();
+
+        const practice =
+            window.interpretREADYPracticeParticipation();
+
+        const checkin =
+            window.interpretREADYCheckinTrends();
+
+        return {
+            version: "3.0",
+            evidence: {
+                training: foundation.sources.training.status,
+                practice: foundation.sources.practice.status,
+                checkin: foundation.sources.checkin.status
+            },
+            training: {
+                status: training.status,
+                comparisons: training.comparisons,
+                interpretation: training.interpretation
+            },
+            practice: {
+                status: practice.status,
+                sessions: practice.sessions,
+                activities: practice.activities,
+                interpretation: practice.reason
+            },
+            condition: {
+                status: checkin.status,
+                observations: checkin.observations,
+                trends: checkin.trends,
+                interpretation: checkin.reason
+            },
+            development: {
+                status: "not-established",
+                reason:
+                    "Available observations describe recorded activity and condition. They do not independently establish athletic improvement or regression."
+            }
+        };
+    };
+
     function mergeREADYCheckins(local, cloud) {
         const recordsByDay = new Map();
 
