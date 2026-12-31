@@ -4784,6 +4784,48 @@ async function build() {
         return results;
     };
 
+    // ============================================
+    // SPRINT 21.1F
+    // ATHLETE INTELLIGENCE EVIDENCE SUFFICIENCY
+    // ============================================
+
+    window.assessREADYEvidenceSufficiency = function () {
+        const evidence = window.validateREADYGranularEvidence();
+
+        const results = {};
+
+        for (const [name, source] of Object.entries(evidence)) {
+            const count = source.accepted;
+
+            let status;
+            let reason;
+
+            if (!source.available) {
+                status = "unavailable";
+                reason = "Historical evidence could not be accessed.";
+            } else if (count === 0) {
+                status = "none";
+                reason = "No usable historical observations.";
+            } else if (count < 3) {
+                status = "insufficient";
+                reason = "Too few observations for comparison.";
+            } else {
+                status = "limited";
+                reason = "Enough observations for preliminary comparison.";
+            }
+
+            results[name] = {
+                status,
+                reason,
+                observations: count,
+                sufficientForPreliminaryComparison:
+                    status === "limited"
+            };
+        }
+
+        return results;
+    };
+
     function mergeREADYCheckins(local, cloud) {
         const recordsByDay = new Map();
 
