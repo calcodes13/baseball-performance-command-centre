@@ -4944,6 +4944,79 @@ async function build() {
         };
     };
 
+    // ============================================
+    // SPRINT 21.2B
+    // UNIFIED ATHLETE INTELLIGENCE INTERPRETATION
+    // ============================================
+
+    window.interpretREADYAthleteDevelopment = function () {
+        const foundation =
+            window.getREADYAthleteIntelligenceFoundation();
+
+        const condition =
+            window.interpretREADYCheckinTrends();
+
+        const training = foundation.sources.training;
+        const practice = foundation.sources.practice;
+
+        const countCompletedExercises = records =>
+            records.reduce(
+                (total, record) =>
+                    total + record.exercises.filter(
+                        exercise => exercise.completed
+                    ).length,
+                0
+            );
+
+        const countCompletedActivities = records =>
+            records.reduce(
+                (total, record) =>
+                    total + record.activities.filter(
+                        activity => activity.state === "complete"
+                    ).length,
+                0
+            );
+
+        const trainingSummary = {
+            status: training.status,
+            observations: training.observations,
+            completedExercises:
+                countCompletedExercises(training.records),
+            interpretation:
+                training.sufficientForPreliminaryComparison
+                    ? "Recorded training participation is available for review."
+                    : "Insufficient training evidence for comparison."
+        };
+
+        const practiceSummary = {
+            status: practice.status,
+            observations: practice.observations,
+            completedActivities:
+                countCompletedActivities(practice.records),
+            interpretation:
+                practice.sufficientForPreliminaryComparison
+                    ? "Recorded practice participation is available for review."
+                    : "Insufficient practice evidence for comparison."
+        };
+
+        return {
+            version: "3.0",
+            training: trainingSummary,
+            practice: practiceSummary,
+            condition: {
+                status: condition.status,
+                observations: condition.observations,
+                trends: condition.trends,
+                interpretation: condition.reason
+            },
+            development: {
+                status: "not-established",
+                reason:
+                    "Participation and self-reported condition do not independently establish athletic improvement."
+            }
+        };
+    };
+
     function mergeREADYCheckins(local, cloud) {
         const recordsByDay = new Map();
 
