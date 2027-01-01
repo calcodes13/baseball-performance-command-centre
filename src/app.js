@@ -5121,7 +5121,15 @@ async function build() {
                             ? "decreasing"
                             : "unchanged",
                 interpretation:
-                    "Recorded measurement change only."
+                    "Recorded measurement change only.",
+                measurementEligibility: {
+                    numericValueVerified: true,
+                    exerciseIdentityVerified: true,
+                    measurementUnitVerified: false,
+                    actualPerformanceVerified: false,
+                    comparableConditionsVerified: false,
+                    eligibleForDevelopmentConclusion: false
+                }
             });
         }
 
