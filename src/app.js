@@ -5218,12 +5218,17 @@ async function build() {
                         category: semantics.category,
                         preferredDirection:
                             semantics.preferredDirection,
+                        measurementType: "time",
+                        actualDurationVerified: false,
+                        unitsVerified: false,
+                        conditionsComparable: false,
+                        eligibleForDirectionalInterpretation: false,
                         performanceInterpretation:
                             "not-established",
                         reason:
-                            "Measurement direction is defined, but " +
-                            "actual achieved duration, units and " +
-                            "comparable conditions are not yet verified."
+                            "The exercise's preferred direction is known, " +
+                            "but recorded duration, units and comparable " +
+                            "conditions have not been established."
                     };
                 })(),
                 athleticImprovementEstablished: false
