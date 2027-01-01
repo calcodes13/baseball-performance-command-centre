@@ -5436,6 +5436,153 @@ async function build() {
         };
     };
 
+    // ============================================
+    // SPRINT 21.2H
+    // ESSENTIAL ATHLETE INTELLIGENCE 3.0
+    // ============================================
+
+    window.getREADYEssentialIntelligence = function () {
+        const foundation =
+            window.getREADYAthleteIntelligenceFoundation();
+
+        const WINDOW_DAYS = 30;
+        const MIN_ACTIVE_DAYS = 3;
+
+        const now = Date.now();
+        const cutoff =
+            now - WINDOW_DAYS * 86400000;
+
+        function assessParticipation(source, label, isActive) {
+            if (!source.available) {
+                return {
+                    status: "unavailable",
+                    activeDays: 0,
+                    observations: 0,
+                    message:
+                        `${label} history is currently unavailable.`,
+                    explanation:
+                        "No conclusion can be drawn while historical evidence is unavailable."
+                };
+            }
+
+            const recentRecords = source.records.filter(record => {
+                const timestamp = Date.parse(record.finishedAt);
+
+                return Number.isFinite(timestamp) &&
+                    timestamp >= cutoff &&
+                    timestamp <= now;
+            });
+
+            const activeRecords =
+                recentRecords.filter(isActive);
+
+            const activeDates = new Set(
+                activeRecords.map(record => {
+                    const date = new Date(record.finishedAt);
+
+                    return [
+                        date.getFullYear(),
+                        String(date.getMonth() + 1).padStart(2, "0"),
+                        String(date.getDate()).padStart(2, "0")
+                    ].join("-");
+                })
+            );
+
+            const activeDays = activeDates.size;
+
+            let status;
+            let message;
+
+            if (activeDays >= MIN_ACTIVE_DAYS) {
+                status = "repeated-participation";
+                message =
+                    `You've recorded ${label.toLowerCase()} activity ` +
+                    `on ${activeDays} separate days recently.`;
+            } else if (activeDays > 0) {
+                status = "limited-evidence";
+                message =
+                    `You've recorded some ${label.toLowerCase()} activity, ` +
+                    "but there isn't enough recent history to establish a pattern.";
+            } else {
+                status = "no-recorded-activity";
+                message =
+                    `No completed ${label.toLowerCase()} activity ` +
+                    "was found in the recent history.";
+            }
+
+            return {
+                status,
+                activeDays,
+                observations: activeRecords.length,
+                message,
+                explanation:
+                    `Based on validated records from the last ${WINDOW_DAYS} days. ` +
+                    "Participation does not independently establish athletic improvement."
+            };
+        }
+
+        const training = assessParticipation(
+            foundation.sources.training,
+            "Training",
+            record =>
+                record.exercises.some(exercise =>
+                    exercise.completed === true
+                )
+        );
+
+        const practice = assessParticipation(
+            foundation.sources.practice,
+            "Practice",
+            record =>
+                record.activities.some(activity =>
+                    activity.state === "complete"
+                )
+        );
+
+        const observations = [
+            {
+                source: "training",
+                ...training
+            },
+            {
+                source: "practice",
+                ...practice
+            }
+        ];
+
+        const unavailable =
+            observations.some(item =>
+                item.status === "unavailable"
+            );
+
+        const limited =
+            observations.some(item =>
+                item.status === "limited-evidence"
+            );
+
+        return {
+            version: "3.0",
+            observationWindowDays: WINDOW_DAYS,
+            training,
+            practice,
+            observations,
+            development: {
+                status: "not-established",
+                improvementEstablished: false,
+                regressionEstablished: false,
+                explanation:
+                    "Recorded participation supports observations about activity, " +
+                    "but does not independently establish athletic improvement or regression."
+            },
+            evidenceSummary: {
+                allSourcesAvailable:
+                    foundation.summary.allSourcesAvailable,
+                participationEvidenceUnavailable: unavailable,
+                limitedParticipationEvidence: limited
+            }
+        };
+    };
+
     function mergeREADYCheckins(local, cloud) {
         const recordsByDay = new Map();
 
